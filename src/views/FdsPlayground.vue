@@ -46,6 +46,16 @@
 
           <div class="pg-scoring">
             <label class="pg-channels-label">Cara menentukan skor tiap parameter</label>
+            <div class="pg-bounds">
+              <label>Batas ambang nominal per transaksi
+                <span class="pg-bound-input">Rp <input type="number" min="1" max="500" step="1" :value="Math.round(rules.amountThreshold/1000000)" @input="setAmountThresholdJuta($event.target.value)"> juta</span>
+              </label>
+              <label>Batas velocity maksimum
+                <span class="pg-bound-input"><input type="number" min="1" max="100" step="1" v-model.number="rules.velocityLimit" @input="activePreset = null"> x
+                <select v-model="rules.velocityUnit" @change="activePreset = null"><option value="hour">per jam</option><option value="day">per hari</option></select></span>
+              </label>
+              <span class="pg-channel-note">Simulator menilai tiap transaksi terhadap dua batas ini: nominal mencapai {{ formatRupiah(rules.amountThreshold) }} kena poin penuh, di atas separuhnya ({{ formatRupiah(rules.amountThreshold/2) }}) kena poin separuh. Velocity melewati {{ rules.velocityLimit }}x {{ rules.velocityUnit === 'day' ? 'per hari' : 'per jam' }} kena poin penuh, di atas separuhnya kena poin separuh. Batas velocity maksimum 100x.</span>
+            </div>
             <div class="pg-unit" role="group" aria-label="Mode skoring">
               <button type="button" :class="{ active: rules.scoringMode === 'auto' }" @click="setScoringMode('auto')">Skoring otomatis</button>
               <button type="button" :class="{ active: rules.scoringMode === 'manual' }" @click="setScoringMode('manual')">Atur skor sendiri</button>
@@ -57,13 +67,13 @@
                 <div class="pg-weight-head"><span>Parameter</span><span>Poin</span></div>
                 <div class="pg-weight-row">
                   <span>Nominal</span>
-                  <label>melewati ambang <input type="number" min="0" max="100" v-model.number="rules.weights.amountOver" @input="activePreset = null"></label>
-                  <label>di atas separuh ambang <input type="number" min="0" max="100" v-model.number="rules.weights.amountHalf" @input="activePreset = null"></label>
+                  <label>mencapai {{ formatRupiah(rules.amountThreshold) }} <input type="number" min="0" max="100" v-model.number="rules.weights.amountOver" @input="activePreset = null"></label>
+                  <label>di atas {{ formatRupiah(rules.amountThreshold/2) }} <input type="number" min="0" max="100" v-model.number="rules.weights.amountHalf" @input="activePreset = null"></label>
                 </div>
                 <div class="pg-weight-row">
                   <span>Velocity</span>
-                  <label>melewati batas <input type="number" min="0" max="100" v-model.number="rules.weights.velocityOver" @input="activePreset = null"></label>
-                  <label>di atas separuh batas <input type="number" min="0" max="100" v-model.number="rules.weights.velocityHalf" @input="activePreset = null"></label>
+                  <label>melewati {{ rules.velocityLimit }}x {{ rules.velocityUnit === 'day' ? 'per hari' : 'per jam' }} <input type="number" min="0" max="100" v-model.number="rules.weights.velocityOver" @input="activePreset = null"></label>
+                  <label>di atas {{ Math.floor(rules.velocityLimit/2) }}x <input type="number" min="0" max="100" v-model.number="rules.weights.velocityHalf" @input="activePreset = null"></label>
                 </div>
                 <div class="pg-weight-row single">
                   <span>Perangkat baru</span>
@@ -83,20 +93,6 @@
             </template>
           </div>
 
-          <div class="pg-control">
-            <label>Ambang nominal <strong>{{ formatRupiah(rules.amountThreshold) }}</strong></label>
-            <input type="range" min="1000000" max="50000000" step="1000000" v-model.number="rules.amountThreshold" @input="activePreset = null">
-            <span>Di atas ambang: +{{ activeWeights.amountOver }} skor. Di atas separuhnya: +{{ activeWeights.amountHalf }}.</span>
-          </div>
-          <div class="pg-control">
-            <label>Batas velocity <strong>{{ rules.velocityLimit }}x {{ rules.velocityUnit === 'day' ? 'per hari' : 'per jam' }}</strong></label>
-            <div class="pg-unit" role="group" aria-label="Satuan velocity">
-              <button type="button" :class="{ active: rules.velocityUnit === 'hour' }" @click="setVelocityUnit('hour')">Per jam</button>
-              <button type="button" :class="{ active: rules.velocityUnit === 'day' }" @click="setVelocityUnit('day')">Per hari</button>
-            </div>
-            <input type="range" min="1" max="100" step="1" v-model.number="rules.velocityLimit" @input="activePreset = null">
-            <span>Frekuensi transaksi dari rekening yang sama. Melewati batas: +{{ activeWeights.velocityOver }} skor. Di atas separuhnya: +{{ activeWeights.velocityHalf }}. Maksimum 100x.</span>
-          </div>
           <div class="pg-control">
             <label>Garis blokir: skor risiko minimum <strong>{{ rules.minRiskScore }}</strong></label>
             <input type="range" min="0" max="100" step="5" v-model.number="rules.minRiskScore" @input="activePreset = null">
@@ -252,6 +248,11 @@ export default {
     pad(hour) {
       return String(hour).padStart(2, '0');
     },
+    setAmountThresholdJuta(value) {
+      const juta = Math.min(500, Math.max(1, Number(value) || 1));
+      this.rules.amountThreshold = juta * 1000000;
+      this.activePreset = null;
+    },
     setScoringMode(mode) {
       this.rules.scoringMode = mode;
       if (!this.rules.weights) this.rules.weights = { ...DEFAULT_WEIGHTS };
@@ -371,7 +372,7 @@ export default {
 .pg-control span{display:block;color:var(--muted);font-size:.74rem;margin-top:.2rem}
 .pg-unit{display:inline-flex;gap:.35rem;margin:.35rem 0}.pg-unit button{border:1px solid var(--line);background:rgba(255,255,255,.75);border-radius:999px;padding:.28rem .8rem;font-size:.78rem;font-weight:700;cursor:pointer}.pg-unit button.active{background:#17324d;color:#fff;border-color:#17324d}
 .pg-channels{margin-top:.8rem}.pg-channels-label{display:block;font-weight:700;font-size:.85rem;margin-bottom:.45rem}.pg-channel-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.45rem}.pg-channel{justify-content:flex-start}.pg-channel span{margin-left:auto;color:var(--muted);font-size:.72rem}.pg-channel-note{display:block;margin-top:.45rem;color:var(--muted);font-size:.75rem;line-height:1.45}
-.pg-scoring{margin:.8rem 0}.pg-weights{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:.6rem 0;background:rgba(255,255,255,.55)}.pg-weight-head,.pg-weight-row,.pg-weight-total{display:grid;grid-template-columns:8.5rem 1fr 1fr;align-items:center;gap:.6rem;padding:.5rem .75rem}.pg-weight-head{background:rgba(15,118,110,.08);font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}.pg-weight-head span:last-child{grid-column:2/4;text-align:right}.pg-weight-row{border-top:1px solid var(--line);font-size:.82rem}.pg-weight-row>span{font-weight:700}.pg-weight-row label{display:flex;align-items:center;justify-content:flex-end;gap:.45rem;color:var(--muted);font-size:.76rem;font-weight:600}.pg-weight-row.single label{grid-column:2/4}.pg-weight-row input{width:4rem;padding:.3rem .45rem;border:1px solid var(--line);border-radius:8px;text-align:right;font-weight:700}.pg-weight-total{border-top:2px solid var(--line);background:rgba(15,118,110,.06);font-size:.82rem}.pg-weight-total span{grid-column:1/3;font-weight:700}.pg-weight-total strong{text-align:right}@media (max-width:575.98px){.pg-weight-head,.pg-weight-row,.pg-weight-total{grid-template-columns:1fr auto}.pg-weight-row label{grid-column:2}.pg-weight-row label:nth-of-type(2){grid-column:2}.pg-weight-row>span{grid-row:span 2}}
+.pg-scoring{margin:.8rem 0}.pg-bounds{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.5rem 0 .8rem}.pg-bounds>label{display:flex;flex-direction:column;gap:.35rem;font-size:.82rem;font-weight:700}.pg-bound-input{display:flex;align-items:center;gap:.4rem;font-weight:600}.pg-bound-input input,.pg-bound-input select{padding:.35rem .5rem;border:1px solid var(--line);border-radius:8px;font-weight:700}.pg-bound-input input{width:5.5rem}.pg-bounds .pg-channel-note{grid-column:1/3}@media (max-width:575.98px){.pg-bounds{grid-template-columns:1fr}.pg-bounds .pg-channel-note{grid-column:1}}.pg-weights{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:.6rem 0;background:rgba(255,255,255,.55)}.pg-weight-head,.pg-weight-row,.pg-weight-total{display:grid;grid-template-columns:8.5rem 1fr 1fr;align-items:center;gap:.6rem;padding:.5rem .75rem}.pg-weight-head{background:rgba(15,118,110,.08);font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}.pg-weight-head span:last-child{grid-column:2/4;text-align:right}.pg-weight-row{border-top:1px solid var(--line);font-size:.82rem}.pg-weight-row>span{font-weight:700}.pg-weight-row label{display:flex;align-items:center;justify-content:flex-end;gap:.45rem;color:var(--muted);font-size:.76rem;font-weight:600}.pg-weight-row.single label{grid-column:2/4}.pg-weight-row input{width:4rem;padding:.3rem .45rem;border:1px solid var(--line);border-radius:8px;text-align:right;font-weight:700}.pg-weight-total{border-top:2px solid var(--line);background:rgba(15,118,110,.06);font-size:.82rem}.pg-weight-total span{grid-column:1/3;font-weight:700}.pg-weight-total strong{text-align:right}@media (max-width:575.98px){.pg-weight-head,.pg-weight-row,.pg-weight-total{grid-template-columns:1fr auto}.pg-weight-row label{grid-column:2}.pg-weight-row label:nth-of-type(2){grid-column:2}.pg-weight-row>span{grid-row:span 2}}
 .pg-toggles{display:grid;gap:.5rem;margin-bottom:.8rem}
 .pg-toggle{display:flex;gap:.5rem;align-items:center;font-size:.84rem;cursor:pointer}
 .pg-hours{display:flex;gap:1rem;margin-bottom:.8rem;font-size:.84rem}
