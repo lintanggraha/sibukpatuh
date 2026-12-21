@@ -246,6 +246,21 @@ export default {
               label: "Anti-Fraud & Fraud Detection",
               icon: "fa-user-secret",
             },
+            {
+              routeName: "fds_playground",
+              label: "FDS Playground",
+              icon: "fa-sliders-h",
+            },
+            {
+              routeName: "anti_fraud_lab",
+              label: "Lab Skenario Fraud",
+              icon: "fa-gamepad",
+            },
+            {
+              routeName: "fraud_matrix",
+              label: "Matriks Taktik Fraud",
+              icon: "fa-chess-knight",
+            },
           ],
         },
         {

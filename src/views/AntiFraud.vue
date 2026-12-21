@@ -78,6 +78,11 @@
               </div>
             </article>
           </div>
+          <article class="sej-panel">
+            <div class="sej-head"><h3>Lab Skenario Fraud</h3><span class="sej-chip">Tabletop interaktif</span></div>
+            <p class="sej-copy">Sudah membaca polanya, sekarang uji judgement-mu. Tiga insiden bercabang: lonjakan transfer ke rekening penampung, gelombang account takeover, dan QRIS merchant gadungan. Setiap keputusan ada harganya.</p>
+            <router-link to="/anti-fraud/lab" class="btn btn-primary"><i class="fas fa-gamepad me-1"></i>Masuk lab, kamu analisnya</router-link>
+          </article>
         </div>
 
         <div v-if="activeTab === 'explorer'" key="explorer-tab">
@@ -126,7 +131,9 @@
               <p class="sej-copy">Anti-fraud tidak berdiri sendiri. Kerangka berikut adalah pasangan alaminya, dirujuk secara umum tanpa mengarang pasal spesifik.</p>
               <div class="sej-bars">
                 <router-link v-for="link in regulationLinks" :key="link.to" :to="link.to" class="sej-bar"><span><strong>{{ link.label }}</strong><em>{{ link.note }}</em></span><span class="sej-num"><i class="fas fa-arrow-right"></i></span></router-link>
+                <router-link to="/anti-fraud/matriks" class="sej-bar"><span><strong>Matriks Taktik Fraud</strong><em>Peta rantai serangan ala ATT&amp;CK: 7 taktik, 28 teknik, filter per pola fraud.</em></span><span class="sej-num"><i class="fas fa-chess-knight"></i></span></router-link>
               </div>
+              <div class="sej-note">Mau merasakan sendiri tarik-menarik ambang rule? Mainkan <router-link to="/anti-fraud/playground">FDS Playground</router-link>: geser ambang nominal, velocity, dan skor risiko pada 600 transaksi simulasi, lalu lihat detection rate melawan false positive.</div>
               <div class="sej-note">Disclaimer: seluruh isi modul ini ringkasan edukatif dan interpretasi praktik. Bukan teks regulasi resmi, bukan pengganti kebijakan anti-fraud internal, dan bukan nasihat hukum. Untuk kewajiban formal, rujuk dokumen resmi OJK, Bank Indonesia, dan standar terkait.</div>
             </article>
           </div>

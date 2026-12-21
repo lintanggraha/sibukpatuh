@@ -1,0 +1,1241 @@
+{
+  "tactics": [
+    {
+      "key": "pengintaian",
+      "label": "Pengintaian",
+      "icon": "fa-binoculars",
+      "color": "#2563eb",
+      "summary": "Mengumpulkan data nasabah dan memetakan target sebelum menyerang."
+    },
+    {
+      "key": "rekayasa-sosial",
+      "label": "Rekayasa Sosial",
+      "icon": "fa-comments",
+      "color": "#dc2626",
+      "summary": "Membujuk nasabah membuka pintu sendiri lewat rasa takut, buru-buru, atau iming-iming."
+    },
+    {
+      "key": "pengambilalihan",
+      "label": "Pengambilalihan Akses",
+      "icon": "fa-key",
+      "color": "#7c3aed",
+      "summary": "Menguasai akun, perangkat, atau kanal autentikasi nasabah."
+    },
+    {
+      "key": "eksekusi",
+      "label": "Eksekusi Transaksi",
+      "icon": "fa-money-bill-transfer",
+      "color": "#d97706",
+      "summary": "Menggerakkan dana keluar dengan pola yang menghindari perhatian."
+    },
+    {
+      "key": "penampungan",
+      "label": "Pencucian dan Penampungan",
+      "icon": "fa-layer-group",
+      "color": "#0f766e",
+      "summary": "Mengaburkan jejak dana lewat rekening penampung berlapis."
+    },
+    {
+      "key": "penghindaran",
+      "label": "Penghindaran Deteksi",
+      "icon": "fa-mask",
+      "color": "#475569",
+      "summary": "Menyesuaikan perilaku agar lolos rule, model, dan analis."
+    },
+    {
+      "key": "pencairan",
+      "label": "Pencairan",
+      "icon": "fa-hand-holding-dollar",
+      "color": "#047857",
+      "summary": "Mengubah dana hasil fraud menjadi uang tunai atau aset yang sulit ditarik kembali."
+    }
+  ],
+  "patterns": [
+    {
+      "key": "social-engineering",
+      "label": "Social Engineering",
+      "topic_id": "PF.01"
+    },
+    {
+      "key": "account-takeover",
+      "label": "Account Takeover",
+      "topic_id": "PF.02"
+    },
+    {
+      "key": "mule",
+      "label": "Mule Account",
+      "topic_id": "PF.03"
+    },
+    {
+      "key": "sim-swap",
+      "label": "SIM Swap",
+      "topic_id": "PF.04"
+    },
+    {
+      "key": "qris",
+      "label": "QRIS Fraud",
+      "topic_id": "PF.05"
+    },
+    {
+      "key": "card-not-present",
+      "label": "Card-Not-Present",
+      "topic_id": "PF.06"
+    },
+    {
+      "key": "insider",
+      "label": "Insider",
+      "topic_id": "PF.07"
+    }
+  ],
+  "techniques": [
+    {
+      "id": "MT.01",
+      "tactic": "pengintaian",
+      "chapter_title": "Pengintaian",
+      "pillar": "Matriks Taktik Fraud",
+      "title": "Panen Data dari Kebocoran dan Media Sosial",
+      "summary": "Pelaku mengumpulkan nama, nomor HP, tanggal lahir, dan kebiasaan nasabah dari kebocoran data, media sosial, dan marketplace data gelap. Data ini menjadi amunisi agar penipuan terasa personal dan meyakinkan.",
+      "signals": [
+        "Nasabah menerima pesan yang menyebut data pribadi yang akurat",
+        "Lonjakan percobaan login dengan kredensial dari kebocoran lama"
+      ],
+      "red_flags": [
+        "Pesan penipuan menyebut nama lengkap, bank, dan sebagian nomor rekening dengan benar",
+        "Banyak nasabah satu segmen menerima skrip penipuan yang sama dalam waktu berdekatan"
+      ],
+      "patterns": [
+        "social-engineering",
+        "account-takeover",
+        "card-not-present"
+      ],
+      "related_topics": [
+        "PF.01",
+        "PF.02"
+      ],
+      "frameworks": [
+        {
+          "label": "UU PDP 27/2022",
+          "route": "/frameworks/uu-pdp-27-2022",
+          "note": "Perlindungan data pribadi dan kewajiban pemberitahuan kebocoran."
+        },
+        {
+          "label": "ISO 27001:2022",
+          "route": "/frameworks/iso27001",
+          "note": "Pengelolaan aset informasi dan kontrol akses."
+        },
+        {
+          "label": "NIST CSF 2.0",
+          "route": "/frameworks/nist-csf-2",
+          "note": "Fungsi Identify untuk memetakan aset dan risiko data."
+        }
+      ]
+    },
+    {
+      "id": "MT.02",
+      "tactic": "pengintaian",
+      "chapter_title": "Pengintaian",
+      "pillar": "Matriks Taktik Fraud",
+      "title": "Pemetaan Kebiasaan dan Jam Aktif Nasabah",
+      "summary": "Pelaku mempelajari jam transaksi, kanal favorit, dan pola nominal korban, sering dari data yang bocor atau dari pengamatan transaksi kecil. Serangan lalu dijadwalkan pada jam yang terasa wajar bagi profil korban.",
+      "signals": [
+        "Transaksi uji bernilai sangat kecil sebelum transaksi besar",
+        "Aktivitas akun di jam yang tidak biasa untuk nasabah tersebut"
+      ],
+      "red_flags": [
+        "Transaksi kecil beruntun ke penerima baru lalu diikuti transfer besar",
+        "Login berhasil dari lokasi jauh pada jam tidur nasabah"
+      ],
+      "patterns": [
+        "account-takeover",
+        "card-not-present"
+      ],
+      "related_topics": [
+        "PF.02",
+        "PF.06"
+      ],
+      "frameworks": [
+        {
+          "label": "NIST CSF 2.0",
+          "route": "/frameworks/nist-csf-2",
+          "note": "Fungsi Detect untuk pemantauan perilaku anomali."
+        },
+        {
+          "label": "ISO 27001:2022",
+          "route": "/frameworks/iso27001",
+          "note": "Pencatatan dan pemantauan aktivitas."
+        },
+        {
+          "label": "SEOJK 29/2022",
+          "route": "/frameworks/seojk",
+          "note": "Pemantauan keamanan siber dan deteksi anomali."
+        }
+      ]
+    },
+    {
+      "id": "MT.03",
+      "tactic": "pengintaian",
+      "chapter_title": "Pengintaian",
+      "pillar": "Matriks Taktik Fraud",
+      "title": "Pencarian Rekening Penampung dan Jaringan Mule",
+      "summary": "Sebelum menyerang, pelaku merekrut atau membeli rekening penampung, sering lewat tawaran kerja paruh waktu dan jasa sewa rekening. Jaringan ini disiapkan agar dana bisa dipecah dan dipindahkan cepat.",
+      "signals": [
+        "Rekening baru menerima dana dari banyak pengirim tidak dikenal",
+        "Pola rekrutmen sewa rekening beredar di media sosial"
+      ],
+      "red_flags": [
+        "Rekening dorman tiba-tiba aktif dengan banyak transaksi masuk dan keluar di hari yang sama",
+        "Pemilik rekening tidak bisa menjelaskan sumber dana saat dihubungi"
+      ],
+      "patterns": [
+        "mule",
+        "insider"
+      ],
+      "related_topics": [
+        "PF.03",
+        "PF.07"
+      ],
+      "frameworks": [
+        {
+          "label": "POJK 11/2022",
+          "route": "/frameworks/pojk-11-2022",
+          "note": "Tata kelola teknologi informasi dan pengelolaan risiko operasional."
+        },
+        {
+          "label": "NIST CSF 2.0",
+          "route": "/frameworks/nist-csf-2",
+          "note": "Fungsi Detect dan Respond untuk pola jaringan penampung."
+        },
+        {
+          "label": "ISO 27001:2022",
+          "route": "/frameworks/iso27001",
+          "note": "Pengendalian akses dan pemantauan transaksi berisiko."
+        }
+      ]
+    },
+    {
+      "id": "MT.04",
+      "tactic": "pengintaian",
+      "chapter_title": "Pengintaian",
+      "pillar": "Matriks Taktik Fraud",
+      "title": "Uji Coba Kanal dan Batas Sistem",
+      "summary": "Pelaku menguji batas nominal, jam operasional, dan respons sistem dengan transaksi kecil di berbagai kanal. Hasilnya dipakai memilih jalur dengan pengawasan paling longgar.",
+      "signals": [
+        "Banyak transaksi gagal atau ditolak dalam waktu singkat",
+        "Percobaan nominal menaik bertahap sampai menemukan batas"
+      ],
+      "red_flags": [
+        "Rangkaian transaksi uji lintas kanal dari perangkat yang sama",
+        "Nominal selalu berhenti tepat di bawah ambang yang umum dipakai rule"
+      ],
+      "patterns": [
+        "account-takeover",
+        "qris",
+        "card-not-present"
+      ],
+      "related_topics": [
+        "PF.02",
+        "PF.05",
+        "PF.06"
+      ],
+      "frameworks": [
+        {
+          "label": "SEOJK 29/2022",
+          "route": "/frameworks/seojk",
+          "note": "Pengujian ketahanan dan pemantauan percobaan serangan."
+        },
+        {
+          "label": "NIST CSF 2.0",
+          "route": "/frameworks/nist-csf-2",
+          "note": "Fungsi Detect untuk pola probing."
+        },
+        {
+          "label": "ISO 27001:2022",
+          "route": "/frameworks/iso27001",
+          "note": "Pencatatan kejadian dan analisis log."
+        }
+      ]
+    },
+    {
+      "id": "MT.05",
+      "tactic": "rekayasa-sosial",
+      "chapter_title": "Rekayasa Sosial",
+      "pillar": "Matriks Taktik Fraud",
+      "title": "Impersonasi Petugas Bank dan Aparat",
+      "summary": "Pelaku mengaku petugas bank, kepolisian, atau regulator, lalu menciptakan rasa takut: rekening akan diblokir, ada transaksi mencurigakan, atau nasabah terseret kasus. Nasabah diarahkan memindahkan dana ke rekening aman yang sebenarnya milik pelaku.",
+      "signals": [
+        "Nasabah memindahkan dana besar ke penerima baru sambil tetap terhubung di telepon",
+        "Cerita nasabah saat melapor menyebut tekanan dan ancaman"
+      ],
+      "red_flags": [
+        "Transfer ke rekening baru dengan nominal hampir seluruh saldo",
+        "Nasabah menolak verifikasi ulang karena mengaku sedang dipandu petugas"
+      ],
+      "patterns": [
+        "social-engineering"
+      ],
+      "related_topics": [
+        "PF.01"
+      ],
+      "frameworks": [
+        {
+          "label": "POJK 11/2022",
+          "route": "/frameworks/pojk-11-2022",
+          "note": "Perlindungan nasabah dan edukasi keamanan kanal digital."
+        },
+        {
+          "label": "NIST CSF 2.0",
+          "route": "/frameworks/nist-csf-2",
+          "note": "Fungsi Protect untuk kesadaran keamanan."
+        },
+        {
+          "label": "ISO 27001:2022",
+          "route": "/frameworks/iso27001",
+          "note": "Kesadaran keamanan informasi bagi pengguna."
+        }
+      ]
+    },
+    {
+      "id": "MT.06",
+      "tactic": "rekayasa-sosial",
+      "chapter_title": "Rekayasa Sosial",
+      "pillar": "Matriks Taktik Fraud",
+      "title": "Phishing dan Situs Tiruan",
+      "summary": "Tautan palsu yang mirip situs atau aplikasi bank disebar lewat SMS, pesan instan, dan iklan. Nasabah yang mengisi kredensial dan OTP di halaman tiruan menyerahkan kunci akunnya sendiri.",
+      "signals": [
+        "Login berhasil dari perangkat dan jaringan baru sesaat setelah nasabah mengklik tautan",
+        "Banyak laporan tautan dengan domain mirip nama bank"
+      ],
+      "red_flags": [
+        "Kredensial benar dari IP dan perangkat yang belum pernah dipakai",
+        "Perubahan data kontak segera setelah login dari perangkat baru"
+      ],
+      "patterns": [
+        "social-engineering",
+        "account-takeover"
+      ],
+      "related_topics": [
+        "PF.01",
+        "PF.02"
+      ],
+      "frameworks": [
+        {
+          "label": "SEOJK 29/2022",
+          "route": "/frameworks/seojk",
+          "note": "Pengawasan ancaman siber dan respons insiden phishing."
+        },
+        {
+          "label": "ISO 27001:2022",
+          "route": "/frameworks/iso27001",
+          "note": "Kontrol autentikasi dan kesadaran pengguna."
+        },
+        {
+          "label": "UU PDP 27/2022",
+          "route": "/frameworks/uu-pdp-27-2022",
+          "note": "Keamanan pemrosesan data pribadi nasabah."
+        }
+      ]
+    },
+    {
+      "id": "MT.07",
+      "tactic": "rekayasa-sosial",
+      "chapter_title": "Rekayasa Sosial",
+      "pillar": "Matriks Taktik Fraud",
+      "title": "Aplikasi Palsu dan APK Berbahaya",
+      "summary": "Nasabah dibujuk memasang aplikasi undangan, kurir, atau layanan pelanggan palsu. Aplikasi itu membaca SMS OTP, mengintip layar, atau mengambil alih perangkat dari jarak jauh.",
+      "signals": [
+        "OTP terbaca tanpa nasabah mengetikkannya",
+        "Perangkat menunjukkan aplikasi aksesibilitas yang tidak dikenal"
+      ],
+      "red_flags": [
+        "Transaksi terjadi saat nasabah mengaku tidak membuka aplikasi bank",
+        "Izin baca SMS dan aksesibilitas aktif pada aplikasi baru"
+      ],
+      "patterns": [
+        "social-engineering",
+        "account-takeover"
+      ],
+      "related_topics": [
+        "PF.01",
+        "PF.02"
+      ],
+      "frameworks": [
+        {
+          "label": "SEOJK 29/2022",
+          "route": "/frameworks/seojk",
+          "note": "Keamanan aplikasi dan kanal digital perbankan."
+        },
+        {
+          "label": "NIST CSF 2.0",
+          "route": "/frameworks/nist-csf-2",
+          "note": "Fungsi Protect dan Detect pada perangkat nasabah."
+        },
+        {
+          "label": "POJK 11/2022",
+          "route": "/frameworks/pojk-11-2022",
+          "note": "Keamanan penyelenggaraan layanan perbankan digital."
+        }
+      ]
+    },
+    {
+      "id": "MT.08",
+      "tactic": "rekayasa-sosial",
+      "chapter_title": "Rekayasa Sosial",
+      "pillar": "Matriks Taktik Fraud",
+      "title": "Janji Hadiah, Investasi, dan Kerja Paruh Waktu",
+      "summary": "Iming-iming hadiah, investasi cepat kaya, atau tugas berbayar dipakai memancing setoran awal dan data pribadi. Korban yang sudah terikat secara emosional sulit berhenti meski tanda bahaya jelas.",
+      "signals": [
+        "Setoran berulang ke penerima yang sama dengan nominal menaik",
+        "Nasabah menyebut janji keuntungan saat ditanya tujuan transfer"
+      ],
+      "red_flags": [
+        "Pola setoran kecil lalu membesar ke rekening perorangan",
+        "Penerima berganti-ganti tetapi skrip cerita nasabah sama"
+      ],
+      "patterns": [
+        "social-engineering",
+        "mule"
+      ],
+      "related_topics": [
+        "PF.01",
+        "PF.03"
+      ],
+      "frameworks": [
+        {
+          "label": "POJK 11/2022",
+          "route": "/frameworks/pojk-11-2022",
+          "note": "Edukasi dan perlindungan konsumen jasa keuangan."
+        },
+        {
+          "label": "NIST CSF 2.0",
+          "route": "/frameworks/nist-csf-2",
+          "note": "Fungsi Protect untuk kesadaran risiko."
+        },
+        {
+          "label": "UU PDP 27/2022",
+          "route": "/frameworks/uu-pdp-27-2022",
+          "note": "Pembatasan pengumpulan data pribadi oleh pihak tidak berhak."
+        }
+      ]
+    },
+    {
+      "id": "MT.09",
+      "tactic": "pengambilalihan",
+      "chapter_title": "Pengambilalihan Akses",
+      "pillar": "Matriks Taktik Fraud",
+      "title": "Credential Stuffing dari Kata Sandi Bocor",
+      "summary": "Pasangan nama pengguna dan kata sandi dari kebocoran lama dicoba massal ke layanan bank. Nasabah yang memakai kata sandi sama di banyak layanan menjadi pintu masuk termurah.",
+      "signals": [
+        "Lonjakan login gagal dari banyak alamat IP",
+        "Login berhasil setelah rangkaian percobaan gagal"
+      ],
+      "red_flags": [
+        "Percobaan login berkecepatan mesin dengan pola perangkat berganti-ganti",
+        "Akun lama tidak aktif tiba-tiba login dari negara lain"
+      ],
+      "patterns": [
+        "account-takeover"
+      ],
+      "related_topics": [
+        "PF.02"
+      ],
+      "frameworks": [
+        {
+          "label": "ISO 27001:2022",
+          "route": "/frameworks/iso27001",
+          "note": "Kebijakan autentikasi dan pengelolaan kata sandi."
+        },
+        {
+          "label": "NIST CSF 2.0",
+          "route": "/frameworks/nist-csf-2",
+          "note": "Fungsi Protect untuk pengendalian akses."
+        },
+        {
+          "label": "SEOJK 29/2022",
+          "route": "/frameworks/seojk",
+          "note": "Pemantauan serangan terhadap kanal digital."
+        }
+      ]
+    },
+    {
+      "id": "MT.10",
+      "tactic": "pengambilalihan",
+      "chapter_title": "Pengambilalihan Akses",
+      "pillar": "Matriks Taktik Fraud",
+      "title": "SIM Swap dan Pengalihan OTP",
+      "summary": "Nomor HP korban dipindahkan ke kartu SIM pelaku lewat rekayasa di gerai atau bantuan orang dalam operator. OTP dan panggilan verifikasi lalu jatuh ke tangan pelaku.",
+      "signals": [
+        "Nomor HP kehilangan sinyal mendadak sebelum transaksi mencurigakan",
+        "Permintaan OTP beruntun tanpa aktivitas nasabah"
+      ],
+      "red_flags": [
+        "Ganti perangkat dan reset kata sandi berdekatan dengan hilangnya sinyal",
+        "Transaksi besar segera setelah OTP terkirim ke nomor yang sama"
+      ],
+      "patterns": [
+        "sim-swap",
+        "account-takeover"
+      ],
+      "related_topics": [
+        "PF.04",
+        "PF.02"
+      ],
+      "frameworks": [
+        {
+          "label": "POJK 11/2022",
+          "route": "/frameworks/pojk-11-2022",
+          "note": "Keamanan autentikasi dan pengelolaan risiko kanal."
+        },
+        {
+          "label": "NIST CSF 2.0",
+          "route": "/frameworks/nist-csf-2",
+          "note": "Fungsi Protect untuk autentikasi multifaktor yang kuat."
+        },
+        {
+          "label": "ISO 27001:2022",
+          "route": "/frameworks/iso27001",
+          "note": "Pengelolaan identitas dan akses."
+        }
+      ]
+    },
+    {
+      "id": "MT.11",
+      "tactic": "pengambilalihan",
+      "chapter_title": "Pengambilalihan Akses",
+      "pillar": "Matriks Taktik Fraud",
+      "title": "Penguasaan Sesi dan Perangkat Baru",
+      "summary": "Pelaku mendaftarkan perangkat baru, mengubah nomor HP dan email, lalu mengunci nasabah dari akunnya sendiri. Perubahan data kontak adalah tanda pengambilalihan yang paling sering terlewat.",
+      "signals": [
+        "Perubahan nomor HP, email, dan perangkat dalam satu sesi",
+        "Nasabah melapor tidak bisa masuk ke akunnya"
+      ],
+      "red_flags": [
+        "Tambah penerima baru segera setelah ganti data kontak",
+        "Notifikasi transaksi berhenti diterima nasabah"
+      ],
+      "patterns": [
+        "account-takeover",
+        "insider"
+      ],
+      "related_topics": [
+        "PF.02",
+        "PF.07"
+      ],
+      "frameworks": [
+        {
+          "label": "ISO 27001:2022",
+          "route": "/frameworks/iso27001",
+          "note": "Pengendalian perubahan dan pencatatan aktivitas."
+        },
+        {
+          "label": "NIST CSF 2.0",
+          "route": "/frameworks/nist-csf-2",
+          "note": "Fungsi Detect untuk perubahan berisiko pada akun."
+        },
+        {
+          "label": "SEOJK 29/2022",
+          "route": "/frameworks/seojk",
+          "note": "Pemantauan anomali akses dan respons insiden."
+        }
+      ]
+    },
+    {
+      "id": "MT.12",
+      "tactic": "pengambilalihan",
+      "chapter_title": "Pengambilalihan Akses",
+      "pillar": "Matriks Taktik Fraud",
+      "title": "Penyalahgunaan Akses Sah oleh Orang Dalam",
+      "summary": "Karyawan atau mitra dengan akses sah menyalahgunakan wewenang: membuka data nasabah, melonggarkan batas, atau menyetujui transaksi yang seharusnya ditolak. Jejaknya rapi karena memakai jalur resmi.",
+      "signals": [
+        "Akses data nasabah di luar kebutuhan tugas dan jam kerja",
+        "Persetujuan transaksi yang menyimpang dari pola normal unit"
+      ],
+      "red_flags": [
+        "Satu petugas menangani banyak kasus bernilai besar tanpa rotasi",
+        "Perubahan batas dan persetujuan dilakukan akun yang sama"
+      ],
+      "patterns": [
+        "insider"
+      ],
+      "related_topics": [
+        "PF.07"
+      ],
+      "frameworks": [
+        {
+          "label": "ISO 27001:2022",
+          "route": "/frameworks/iso27001",
+          "note": "Pemisahan tugas dan pengendalian akses istimewa."
+        },
+        {
+          "label": "NIST CSF 2.0",
+          "route": "/frameworks/nist-csf-2",
+          "note": "Fungsi Govern dan Protect untuk tata kelola akses."
+        },
+        {
+          "label": "POJK 11/2022",
+          "route": "/frameworks/pojk-11-2022",
+          "note": "Pengendalian internal dan tata kelola teknologi informasi."
+        }
+      ]
+    },
+    {
+      "id": "MT.13",
+      "tactic": "eksekusi",
+      "chapter_title": "Eksekusi Transaksi",
+      "pillar": "Matriks Taktik Fraud",
+      "title": "Transfer Beruntun ke Penerima Baru",
+      "summary": "Dana dikuras lewat banyak transfer cepat ke penerima yang baru ditambahkan. Kecepatan adalah senjatanya: sebelum nasabah sadar dan melapor, dana sudah berpindah beberapa lapis.",
+      "signals": [
+        "Penerima baru ditambahkan lalu langsung menerima transfer besar",
+        "Velocity transaksi jauh di atas kebiasaan nasabah"
+      ],
+      "red_flags": [
+        "Banyak transfer dalam hitungan menit dengan nominal menurun mengikuti sisa saldo",
+        "Penerima baru belum pernah bertransaksi dengan pengirim sebelumnya"
+      ],
+      "patterns": [
+        "account-takeover",
+        "social-engineering",
+        "mule"
+      ],
+      "related_topics": [
+        "PF.02",
+        "PF.01",
+        "PF.03"
+      ],
+      "frameworks": [
+        {
+          "label": "NIST CSF 2.0",
+          "route": "/frameworks/nist-csf-2",
+          "note": "Fungsi Detect untuk velocity dan anomali transaksi."
+        },
+        {
+          "label": "POJK 11/2022",
+          "route": "/frameworks/pojk-11-2022",
+          "note": "Pemantauan transaksi dan perlindungan nasabah."
+        },
+        {
+          "label": "ISO 27001:2022",
+          "route": "/frameworks/iso27001",
+          "note": "Pencatatan dan pemantauan aktivitas berisiko."
+        }
+      ]
+    },
+    {
+      "id": "MT.14",
+      "tactic": "eksekusi",
+      "chapter_title": "Eksekusi Transaksi",
+      "pillar": "Matriks Taktik Fraud",
+      "title": "Pemecahan Nominal di Bawah Ambang",
+      "summary": "Transaksi dipecah menjadi nominal yang terasa biasa agar tidak menyentuh ambang rule dan tidak memicu verifikasi tambahan. Polanya terlihat dari jumlah dan ritme, bukan dari satu transaksi.",
+      "signals": [
+        "Banyak transaksi bernominal mirip dalam rentang waktu pendek",
+        "Total harian besar meski tiap transaksi terlihat kecil"
+      ],
+      "red_flags": [
+        "Nominal berulang tepat di bawah batas yang umum",
+        "Jeda antar transaksi sangat teratur seperti diatur mesin"
+      ],
+      "patterns": [
+        "mule",
+        "account-takeover",
+        "card-not-present"
+      ],
+      "related_topics": [
+        "PF.03",
+        "PF.02",
+        "PF.06"
+      ],
+      "frameworks": [
+        {
+          "label": "NIST CSF 2.0",
+          "route": "/frameworks/nist-csf-2",
+          "note": "Fungsi Detect untuk pola structuring."
+        },
+        {
+          "label": "SEOJK 29/2022",
+          "route": "/frameworks/seojk",
+          "note": "Analisis anomali dan pelaporan kejadian berisiko."
+        },
+        {
+          "label": "ISO 27001:2022",
+          "route": "/frameworks/iso27001",
+          "note": "Pemantauan dan peninjauan log transaksi."
+        }
+      ]
+    },
+    {
+      "id": "MT.15",
+      "tactic": "eksekusi",
+      "chapter_title": "Eksekusi Transaksi",
+      "pillar": "Matriks Taktik Fraud",
+      "title": "QRIS Palsu dan Merchant Gadungan",
+      "summary": "Kode QR ditempel menimpa kode merchant asli, atau merchant fiktif dibuat untuk menerima pembayaran korban. Dana mengalir ke penampung dengan kedok transaksi belanja yang sah.",
+      "signals": [
+        "Keluhan pembeli bahwa pembayaran tidak masuk ke merchant",
+        "Merchant baru menerima banyak pembayaran tanpa pola usaha yang masuk akal"
+      ],
+      "red_flags": [
+        "Nama penerima QRIS tidak sesuai nama toko di lokasi",
+        "Volume merchant melonjak lalu berhenti mendadak"
+      ],
+      "patterns": [
+        "qris",
+        "mule"
+      ],
+      "related_topics": [
+        "PF.05",
+        "PF.03"
+      ],
+      "frameworks": [
+        {
+          "label": "POJK 11/2022",
+          "route": "/frameworks/pojk-11-2022",
+          "note": "Keamanan dan tata kelola layanan pembayaran."
+        },
+        {
+          "label": "NIST CSF 2.0",
+          "route": "/frameworks/nist-csf-2",
+          "note": "Fungsi Detect untuk anomali merchant."
+        },
+        {
+          "label": "ISO 27001:2022",
+          "route": "/frameworks/iso27001",
+          "note": "Pengendalian integritas data transaksi."
+        }
+      ]
+    },
+    {
+      "id": "MT.16",
+      "tactic": "eksekusi",
+      "chapter_title": "Eksekusi Transaksi",
+      "pillar": "Matriks Taktik Fraud",
+      "title": "Belanja Card-Not-Present dengan Data Kartu Curian",
+      "summary": "Nomor kartu, masa berlaku, dan kode keamanan hasil kebocoran dipakai belanja daring dan langganan. Transaksi uji kecil mendahului pembelian barang yang mudah dijual kembali.",
+      "signals": [
+        "Transaksi uji kecil di merchant luar negeri",
+        "Pembelian barang digital dan voucer dalam jumlah tidak wajar"
+      ],
+      "red_flags": [
+        "Alamat pengiriman dan IP tidak cocok dengan profil pemegang kartu",
+        "Banyak transaksi ditolak sebelum satu berhasil"
+      ],
+      "patterns": [
+        "card-not-present"
+      ],
+      "related_topics": [
+        "PF.06"
+      ],
+      "frameworks": [
+        {
+          "label": "ISO 27001:2022",
+          "route": "/frameworks/iso27001",
+          "note": "Perlindungan data pembayaran dan pemantauan transaksi."
+        },
+        {
+          "label": "NIST CSF 2.0",
+          "route": "/frameworks/nist-csf-2",
+          "note": "Fungsi Detect untuk anomali kartu."
+        },
+        {
+          "label": "UU PDP 27/2022",
+          "route": "/frameworks/uu-pdp-27-2022",
+          "note": "Keamanan data pribadi dan data pembayaran nasabah."
+        }
+      ]
+    },
+    {
+      "id": "MT.17",
+      "tactic": "penampungan",
+      "chapter_title": "Pencucian dan Penampungan",
+      "pillar": "Matriks Taktik Fraud",
+      "title": "Rekening Mule Sekali Pakai",
+      "summary": "Rekening hasil sewa atau beli dipakai menerima dana lalu segera dikosongkan dan ditinggalkan. Umur rekening pendek dan pemiliknya sering tidak tahu dana apa yang lewat.",
+      "signals": [
+        "Dana masuk lalu keluar hampir seluruhnya di hari yang sama",
+        "Saldo akhir selalu mendekati nol"
+      ],
+      "red_flags": [
+        "Rekening baru dengan aktivitas meledak lalu mati",
+        "Banyak pengirim tidak dikenal dari daerah berbeda"
+      ],
+      "patterns": [
+        "mule"
+      ],
+      "related_topics": [
+        "PF.03"
+      ],
+      "frameworks": [
+        {
+          "label": "POJK 11/2022",
+          "route": "/frameworks/pojk-11-2022",
+          "note": "Pengenalan nasabah dan pemantauan rekening berisiko."
+        },
+        {
+          "label": "NIST CSF 2.0",
+          "route": "/frameworks/nist-csf-2",
+          "note": "Fungsi Detect dan Respond untuk jaringan mule."
+        },
+        {
+          "label": "ISO 27001:2022",
+          "route": "/frameworks/iso27001",
+          "note": "Pengendalian pembukaan dan pemantauan akun."
+        }
+      ]
+    },
+    {
+      "id": "MT.18",
+      "tactic": "penampungan",
+      "chapter_title": "Pencucian dan Penampungan",
+      "pillar": "Matriks Taktik Fraud",
+      "title": "Pelapisan Antarbank dan E-Wallet",
+      "summary": "Dana dipindah berlapis antarbank, e-wallet, dan pembayaran tagihan agar jejaknya putus. Setiap lapisan menambah waktu telusur dan mengecilkan peluang dana dibekukan utuh.",
+      "signals": [
+        "Rantai transfer cepat lintas lembaga dengan nominal menyusut perlahan",
+        "Top up e-wallet besar segera setelah dana masuk"
+      ],
+      "red_flags": [
+        "Pola masuk dan keluar yang sinkron di banyak rekening",
+        "Nominal berubah sedikit di tiap lapisan seperti dipotong biaya"
+      ],
+      "patterns": [
+        "mule",
+        "account-takeover"
+      ],
+      "related_topics": [
+        "PF.03",
+        "PF.02"
+      ],
+      "frameworks": [
+        {
+          "label": "NIST CSF 2.0",
+          "route": "/frameworks/nist-csf-2",
+          "note": "Fungsi Respond untuk penelusuran dan pembekuan dana."
+        },
+        {
+          "label": "SEOJK 29/2022",
+          "route": "/frameworks/seojk",
+          "note": "Koordinasi dan pelaporan insiden lintas lembaga."
+        },
+        {
+          "label": "POJK 11/2022",
+          "route": "/frameworks/pojk-11-2022",
+          "note": "Kerja sama penanganan fraud antar penyelenggara."
+        }
+      ]
+    },
+    {
+      "id": "MT.19",
+      "tactic": "penampungan",
+      "chapter_title": "Pencucian dan Penampungan",
+      "pillar": "Matriks Taktik Fraud",
+      "title": "Pencampuran Dana dengan Transaksi Usaha",
+      "summary": "Dana fraud dicampur ke rekening usaha yang memang ramai, sehingga terlihat seperti omzet biasa. Merchant dan toko daring menjadi selimut yang meyakinkan.",
+      "signals": [
+        "Omzet melonjak tanpa kenaikan aktivitas usaha yang sepadan",
+        "Pembayaran masuk dari banyak perorangan tanpa kaitan dagang"
+      ],
+      "red_flags": [
+        "Rekening usaha menerima transfer pribadi bernilai besar di luar jam usaha",
+        "Dokumen pendukung transaksi tidak bisa ditunjukkan"
+      ],
+      "patterns": [
+        "mule",
+        "qris",
+        "insider"
+      ],
+      "related_topics": [
+        "PF.03",
+        "PF.05",
+        "PF.07"
+      ],
+      "frameworks": [
+        {
+          "label": "POJK 11/2022",
+          "route": "/frameworks/pojk-11-2022",
+          "note": "Pemantauan transaksi dan prinsip mengenal nasabah."
+        },
+        {
+          "label": "ISO 27001:2022",
+          "route": "/frameworks/iso27001",
+          "note": "Peninjauan aktivitas dan pengendalian penyimpangan."
+        },
+        {
+          "label": "NIST CSF 2.0",
+          "route": "/frameworks/nist-csf-2",
+          "note": "Fungsi Detect untuk anomali profil usaha."
+        }
+      ]
+    },
+    {
+      "id": "MT.20",
+      "tactic": "penampungan",
+      "chapter_title": "Pencucian dan Penampungan",
+      "pillar": "Matriks Taktik Fraud",
+      "title": "Penggunaan Identitas Pinjaman dan Sintetis",
+      "summary": "Rekening dibuka dengan identitas pinjaman, data orang lain, atau gabungan data asli dan palsu. Saat dana ditelusuri, pemilik resmi rekening ternyata tidak pernah mengendalikan akunnya.",
+      "signals": [
+        "Dokumen dan wajah tidak konsisten saat verifikasi",
+        "Banyak rekening memakai perangkat, alamat, atau nomor yang sama"
+      ],
+      "red_flags": [
+        "Satu perangkat mengendalikan banyak rekening berbeda nama",
+        "Pemilik rekening mengaku tidak pernah membuka akun tersebut"
+      ],
+      "patterns": [
+        "mule",
+        "insider"
+      ],
+      "related_topics": [
+        "PF.03",
+        "PF.07"
+      ],
+      "frameworks": [
+        {
+          "label": "UU PDP 27/2022",
+          "route": "/frameworks/uu-pdp-27-2022",
+          "note": "Keabsahan pemrosesan dan perlindungan identitas pribadi."
+        },
+        {
+          "label": "POJK 11/2022",
+          "route": "/frameworks/pojk-11-2022",
+          "note": "Verifikasi identitas dan pengenalan nasabah."
+        },
+        {
+          "label": "ISO 27001:2022",
+          "route": "/frameworks/iso27001",
+          "note": "Pengelolaan identitas dan pencegahan penyalahgunaan akses."
+        }
+      ]
+    },
+    {
+      "id": "MT.21",
+      "tactic": "penghindaran",
+      "chapter_title": "Penghindaran Deteksi",
+      "pillar": "Matriks Taktik Fraud",
+      "title": "Meniru Pola Transaksi Normal Nasabah",
+      "summary": "Pelaku menjaga nominal, jam, dan kanal tetap mirip kebiasaan korban agar model tidak berteriak. Yang berubah hanya penerima dan tujuannya, dan itu yang harus ditangkap konteks.",
+      "signals": [
+        "Transaksi terlihat normal kecuali penerima yang benar-benar baru",
+        "Nominal dan jam sangat mirip riwayat, tetapi tujuan dana asing"
+      ],
+      "red_flags": [
+        "Penerima baru dengan nama mirip kontak lama nasabah",
+        "Perubahan kecil beruntun pada profil sebelum transaksi besar"
+      ],
+      "patterns": [
+        "account-takeover",
+        "social-engineering"
+      ],
+      "related_topics": [
+        "PF.02",
+        "PF.01"
+      ],
+      "frameworks": [
+        {
+          "label": "NIST CSF 2.0",
+          "route": "/frameworks/nist-csf-2",
+          "note": "Fungsi Detect berbasis konteks dan perilaku."
+        },
+        {
+          "label": "ISO 27001:2022",
+          "route": "/frameworks/iso27001",
+          "note": "Pemantauan aktivitas dan analisis anomali."
+        },
+        {
+          "label": "SEOJK 29/2022",
+          "route": "/frameworks/seojk",
+          "note": "Deteksi ancaman yang menyesuaikan diri."
+        }
+      ]
+    },
+    {
+      "id": "MT.22",
+      "tactic": "penghindaran",
+      "chapter_title": "Penghindaran Deteksi",
+      "pillar": "Matriks Taktik Fraud",
+      "title": "Serangan di Jam Sepi dan Hari Libur",
+      "summary": "Eksekusi dipilih saat tim analis tipis dan nasabah sulit dihubungi: tengah malam, akhir pekan, dan hari libur panjang. Tujuannya membeli waktu sebelum ada yang menekan tombol beku.",
+      "signals": [
+        "Lonjakan alert bernilai besar di luar jam kerja",
+        "Nasabah sulit dihubungi untuk konfirmasi"
+      ],
+      "red_flags": [
+        "Transaksi besar pertama kali terjadi pada jam tidur nasabah",
+        "Pola serangan berulang pada akhir pekan yang sama"
+      ],
+      "patterns": [
+        "account-takeover",
+        "mule",
+        "insider"
+      ],
+      "related_topics": [
+        "PF.02",
+        "PF.03",
+        "PF.07"
+      ],
+      "frameworks": [
+        {
+          "label": "SEOJK 29/2022",
+          "route": "/frameworks/seojk",
+          "note": "Kesiapsiagaan respons insiden dan pemantauan berkelanjutan."
+        },
+        {
+          "label": "NIST CSF 2.0",
+          "route": "/frameworks/nist-csf-2",
+          "note": "Fungsi Respond dan Recover."
+        },
+        {
+          "label": "POJK 11/2022",
+          "route": "/frameworks/pojk-11-2022",
+          "note": "Keandalan operasional layanan perbankan."
+        }
+      ]
+    },
+    {
+      "id": "MT.23",
+      "tactic": "penghindaran",
+      "chapter_title": "Penghindaran Deteksi",
+      "pillar": "Matriks Taktik Fraud",
+      "title": "Rotasi Perangkat, IP, dan Identitas Digital",
+      "summary": "Perangkat, alamat IP, dan sidik jari browser diganti-ganti agar daftar hitam dan reputasi perangkat tidak menempel. Sinyal perangkat menjadi lemah, sehingga konteks lain harus menguat.",
+      "signals": [
+        "Satu akun diakses banyak perangkat dalam waktu singkat",
+        "Sidik jari perangkat berubah tetapi pola transaksi sama"
+      ],
+      "red_flags": [
+        "Perangkat baru untuk setiap sesi bernilai besar",
+        "Jaringan dan lokasi berpindah tidak masuk akal secara geografis"
+      ],
+      "patterns": [
+        "account-takeover",
+        "card-not-present"
+      ],
+      "related_topics": [
+        "PF.02",
+        "PF.06"
+      ],
+      "frameworks": [
+        {
+          "label": "ISO 27001:2022",
+          "route": "/frameworks/iso27001",
+          "note": "Pengendalian akses dan pencatatan perangkat."
+        },
+        {
+          "label": "NIST CSF 2.0",
+          "route": "/frameworks/nist-csf-2",
+          "note": "Fungsi Detect untuk anomali identitas digital."
+        },
+        {
+          "label": "SEOJK 29/2022",
+          "route": "/frameworks/seojk",
+          "note": "Pemantauan ancaman dan intelijen siber."
+        }
+      ]
+    },
+    {
+      "id": "MT.24",
+      "tactic": "penghindaran",
+      "chapter_title": "Penghindaran Deteksi",
+      "pillar": "Matriks Taktik Fraud",
+      "title": "Menguji dan Mempelajari Respons Analis",
+      "summary": "Pelaku memancing alert kecil untuk melihat seberapa cepat bank bereaksi dan pertanyaan apa yang diajukan ke nasabah. Respons yang bisa ditebak adalah peta jalan untuk serangan berikutnya.",
+      "signals": [
+        "Alert kecil berulang dari pola yang sama tanpa kerugian berarti",
+        "Nasabah menerima pertanyaan verifikasi yang kemudian ditiru penipu"
+      ],
+      "red_flags": [
+        "Transaksi uji berhenti tepat setelah bank menghubungi nasabah",
+        "Skrip penipuan menyebut prosedur internal bank dengan akurat"
+      ],
+      "patterns": [
+        "social-engineering",
+        "insider",
+        "account-takeover"
+      ],
+      "related_topics": [
+        "PF.01",
+        "PF.07",
+        "PF.02"
+      ],
+      "frameworks": [
+        {
+          "label": "NIST CSF 2.0",
+          "route": "/frameworks/nist-csf-2",
+          "note": "Fungsi Govern dan Detect untuk pembelajaran dari insiden."
+        },
+        {
+          "label": "ISO 27001:2022",
+          "route": "/frameworks/iso27001",
+          "note": "Pengelolaan insiden dan perbaikan berkelanjutan."
+        },
+        {
+          "label": "SEOJK 29/2022",
+          "route": "/frameworks/seojk",
+          "note": "Evaluasi pasca insiden dan berbagi intelijen ancaman."
+        }
+      ]
+    },
+    {
+      "id": "MT.25",
+      "tactic": "pencairan",
+      "chapter_title": "Pencairan",
+      "pillar": "Matriks Taktik Fraud",
+      "title": "Penarikan Tunai Cepat di ATM",
+      "summary": "Dana yang sampai di rekening penampung segera ditarik tunai, sering berpindah ATM dan kota. Begitu menjadi uang fisik, penelusuran berubah dari data menjadi kamera dan saksi.",
+      "signals": [
+        "Penarikan maksimum beruntun setelah dana masuk",
+        "Lokasi ATM jauh dari domisili pemilik rekening"
+      ],
+      "red_flags": [
+        "Tarik tunai hampir seluruh saldo dalam satu hari",
+        "Pola berpindah ATM mengikuti jalur yang sama berulang kali"
+      ],
+      "patterns": [
+        "mule"
+      ],
+      "related_topics": [
+        "PF.03"
+      ],
+      "frameworks": [
+        {
+          "label": "POJK 11/2022",
+          "route": "/frameworks/pojk-11-2022",
+          "note": "Pemantauan transaksi tunai berisiko dan perlindungan nasabah."
+        },
+        {
+          "label": "NIST CSF 2.0",
+          "route": "/frameworks/nist-csf-2",
+          "note": "Fungsi Respond untuk pembekuan sebelum pencairan."
+        },
+        {
+          "label": "ISO 27001:2022",
+          "route": "/frameworks/iso27001",
+          "note": "Pencatatan dan pemantauan aktivitas kanal."
+        }
+      ]
+    },
+    {
+      "id": "MT.26",
+      "tactic": "pencairan",
+      "chapter_title": "Pencairan",
+      "pillar": "Matriks Taktik Fraud",
+      "title": "Belanja Barang Mudah Dijual Kembali",
+      "summary": "Dana diubah menjadi gawai, emas, voucer, dan barang bernilai tinggi yang cepat dijual. Belanja ini sekaligus mencuci jejak dan mengubah bentuk aset.",
+      "signals": [
+        "Pembelian barang bernilai tinggi oleh rekening yang baru menerima dana besar",
+        "Transaksi di merchant elektronik dan perhiasan yang tidak biasa"
+      ],
+      "red_flags": [
+        "Barang dibeli lalu segera ditawarkan kembali di marketplace",
+        "Alamat pengiriman berbeda dari alamat pemilik rekening"
+      ],
+      "patterns": [
+        "card-not-present",
+        "mule"
+      ],
+      "related_topics": [
+        "PF.06",
+        "PF.03"
+      ],
+      "frameworks": [
+        {
+          "label": "NIST CSF 2.0",
+          "route": "/frameworks/nist-csf-2",
+          "note": "Fungsi Detect dan Respond untuk pola pencairan."
+        },
+        {
+          "label": "ISO 27001:2022",
+          "route": "/frameworks/iso27001",
+          "note": "Pemantauan transaksi dan peninjauan penyimpangan."
+        },
+        {
+          "label": "UU PDP 27/2022",
+          "route": "/frameworks/uu-pdp-27-2022",
+          "note": "Keamanan data transaksi nasabah."
+        }
+      ]
+    },
+    {
+      "id": "MT.27",
+      "tactic": "pencairan",
+      "chapter_title": "Pencairan",
+      "pillar": "Matriks Taktik Fraud",
+      "title": "Konversi ke Aset Kripto dan Valuta Asing",
+      "summary": "Dana dipindahkan ke platform aset kripto atau ditukar valuta asing agar keluar dari jangkauan pembekuan perbankan domestik. Kecepatan konversi menjadi penentu dana bisa ditarik kembali atau tidak.",
+      "signals": [
+        "Transfer besar ke platform aset kripto dari rekening penampung",
+        "Pembelian valuta asing segera setelah dana fraud masuk"
+      ],
+      "red_flags": [
+        "Rekening yang tidak pernah berinvestasi tiba-tiba aktif di platform kripto",
+        "Nominal konversi mengikuti jumlah dana masuk dengan selisih kecil"
+      ],
+      "patterns": [
+        "mule",
+        "account-takeover"
+      ],
+      "related_topics": [
+        "PF.03",
+        "PF.02"
+      ],
+      "frameworks": [
+        {
+          "label": "POJK 11/2022",
+          "route": "/frameworks/pojk-11-2022",
+          "note": "Pemantauan transaksi berisiko dan kerja sama lintas penyelenggara."
+        },
+        {
+          "label": "NIST CSF 2.0",
+          "route": "/frameworks/nist-csf-2",
+          "note": "Fungsi Respond untuk penelusuran aset hasil fraud."
+        },
+        {
+          "label": "SEOJK 29/2022",
+          "route": "/frameworks/seojk",
+          "note": "Pelaporan dan koordinasi insiden keuangan siber."
+        }
+      ]
+    },
+    {
+      "id": "MT.28",
+      "tactic": "pencairan",
+      "chapter_title": "Pencairan",
+      "pillar": "Matriks Taktik Fraud",
+      "title": "Pembayaran Utang dan Tagihan Pihak Lain",
+      "summary": "Dana dipakai melunasi utang, cicilan, dan tagihan orang lain dengan imbalan potongan. Korban akhir terlihat seperti penerima sah, padahal ia bagian dari rantai pencucian.",
+      "signals": [
+        "Pembayaran tagihan banyak nama berbeda dari satu rekening",
+        "Pelunasan dipercepat tanpa riwayat hubungan dengan penerima"
+      ],
+      "red_flags": [
+        "Satu rekening membayar kewajiban banyak orang tidak dikenal",
+        "Penerima mengaku membayar jasa pelunasan dengan diskon"
+      ],
+      "patterns": [
+        "mule",
+        "social-engineering"
+      ],
+      "related_topics": [
+        "PF.03",
+        "PF.01"
+      ],
+      "frameworks": [
+        {
+          "label": "POJK 11/2022",
+          "route": "/frameworks/pojk-11-2022",
+          "note": "Prinsip mengenal nasabah dan pemantauan pola pembayaran."
+        },
+        {
+          "label": "NIST CSF 2.0",
+          "route": "/frameworks/nist-csf-2",
+          "note": "Fungsi Detect untuk pola pembayaran tidak wajar."
+        },
+        {
+          "label": "ISO 27001:2022",
+          "route": "/frameworks/iso27001",
+          "note": "Peninjauan aktivitas dan pengendalian penyimpangan."
+        }
+      ]
+    }
+  ]
+}

@@ -469,6 +469,73 @@ const ROUTE_CONTENT = {
       </main>
     `,
   },
+  '/anti-fraud/playground': {
+    title: 'FDS Playground - Mainkan Ambang Rule-nya | SibukPatuh',
+    description: 'Simulasi interaktif fraud detection system: geser ambang nominal, velocity, jam tidak wajar, dan skor risiko, lalu lihat trade-off detection rate melawan false positive pada 600 transaksi simulasi.',
+    h1: 'FDS Playground - Mainkan Ambang Rule-nya',
+    body: `
+      <main>
+        <h1>FDS Playground - Mainkan Ambang Rule-nya</h1>
+        <p>Ruang kontrol mini anti-fraud: 600 transaksi simulasi mengalir, sebagian fraud dari empat pola yang umum di Indonesia, yaitu social engineering, mule velocity, account takeover, dan QRIS merchant gadungan. Pengguna menggeser ambang rule dan melihat sendiri tarik-menariknya.</p>
+        <h2>Panel Rule yang Bisa Diutak-atik</h2>
+        <ul>
+          <li>Ambang nominal transaksi.</li>
+          <li>Batas velocity, jumlah transaksi per jam.</li>
+          <li>Jam tidak wajar dan perangkat baru sebagai sinyal tambahan.</li>
+          <li>Skor risiko minimum gabungan untuk memblokir.</li>
+        </ul>
+        <h2>Trade-off Detection Rate dan False Positive</h2>
+        <p>Makin ketat ambangnya, makin banyak fraud tertangkap, tapi nasabah sah ikut terblokir. Halaman ini menampilkan fraud tertangkap, fraud lolos, nasabah sah terblokir, detection rate, false positive ratio, estimasi kerugian yang dicegah, dan biaya friksi, lengkap dengan kurva trade-off dan preset Longgar, Seimbang, dan Ketat.</p>
+        <h2>Kenapa Tidak Ada Ambang Sempurna</h2>
+        <p>Distribusi nasabah sah dan penipu tumpang tindih. Setiap ambang hanya memilih kesalahan mana yang lebih rela ditanggung: kerugian fraud, atau friksi nasabah sah. Itulah kenapa FDS sungguhan memadukan rule, model, antrean analis, dan feedback loop. Seluruh data di halaman ini simulasi edukatif, bukan data nasabah. Kembali ke <a href="/anti-fraud">modul Anti-Fraud</a> untuk teorinya.</p>
+      </main>
+    `,
+  },
+  '/anti-fraud/lab': {
+    title: 'Lab Skenario Fraud - Kamu Analisnya | SibukPatuh',
+    description: 'Tabletop exercise interaktif untuk analis fraud detection: tiga insiden bercabang, skor kerugian dicegah, friksi nasabah, dan waktu deteksi, plus pembahasan tiap keputusan.',
+    h1: 'Lab Skenario Fraud - Kamu Analisnya',
+    body: `
+      <main>
+        <h1>Lab Skenario Fraud - Kamu Analisnya</h1>
+        <p>Tabletop exercise interaktif untuk analis fraud detection. Insiden berkembang menit demi menit, setiap keputusan membuka konsekuensi berbeda, dan pilihan yang kelihatan aman sering ternyata paling mahal.</p>
+        <h2>Tiga Skenario</h2>
+        <ul>
+          <li>Lonjakan dini hari ke rekening penampung: 40 rekening pengirim, satu penampung berusia tiga hari, dan keputusan membekukan jalur keluar sebelum dana diteruskan.</li>
+          <li>Gelombang account takeover setelah phishing: login perangkat asing dan kenaikan limit sebagai aba-aba sebelum uang bergerak.</li>
+          <li>QRIS merchant gadungan di jam ramai: menahan settlement, mencabut stiker dan jaringan pendaftaran, serta memulihkan pembeli.</li>
+        </ul>
+        <h2>Skor dan Pembahasan</h2>
+        <p>Setiap skenario berisi enam titik keputusan bercabang. Skor akhir membaca tiga sisi sekaligus: kerugian yang dicegah, friksi yang dibayar nasabah sah, dan waktu yang terbuang sebelum keputusan berdampak. Setiap keputusan dibahas kenapa pilihan itu bagus atau berisiko, dengan tautan ke topik terkait di <a href="/anti-fraud">modul Anti-Fraud</a>.</p>
+        <p>Semua angka dan kejadian adalah simulasi edukatif, bukan data bank mana pun dan bukan pengganti prosedur respons insiden internal.</p>
+      </main>
+    `,
+  },
+  '/anti-fraud/matriks': {
+    title: 'Matriks Taktik Fraud - Peta Rantai Serangan Fraud Perbankan | SibukPatuh',
+    description: 'Matriks taktik dan teknik fraud perbankan ala ATT&CK berbahasa Indonesia: tujuh taktik dari pengintaian sampai pencairan, 28 teknik lengkap dengan cara kerja, sinyal, red flag, pola terkait, dan kontrol penangkal.',
+    h1: 'Matriks Taktik Fraud',
+    body: `
+      <main>
+        <h1>Matriks Taktik Fraud</h1>
+        <p>Fraud perbankan adalah rantai, bukan kejadian tunggal. Matriks ini memetakan rantai serangan fraud seperti peta ATT&amp;CK: pengintaian, rekayasa sosial, pengambilalihan akses, eksekusi transaksi, pencucian dan penampungan, penghindaran deteksi, lalu pencairan. Fraud gagal bila satu tahap saja berhasil dicegat.</p>
+        <h2>Tujuh Taktik, Dua Puluh Delapan Teknik</h2>
+        <ul>
+          <li>Pengintaian: panen data dari kebocoran, pemetaan kebiasaan nasabah, pencarian rekening penampung, uji coba kanal dan batas sistem.</li>
+          <li>Rekayasa sosial: impersonasi petugas, phishing dan situs tiruan, aplikasi palsu, janji hadiah dan investasi.</li>
+          <li>Pengambilalihan akses: credential stuffing, SIM swap, penguasaan sesi dan perangkat baru, penyalahgunaan akses sah oleh orang dalam.</li>
+          <li>Eksekusi transaksi: transfer beruntun ke penerima baru, pemecahan nominal di bawah ambang, QRIS palsu, belanja card-not-present.</li>
+          <li>Pencucian dan penampungan: rekening mule sekali pakai, pelapisan antarbank dan e-wallet, pencampuran dana usaha, identitas pinjaman dan sintetis.</li>
+          <li>Penghindaran deteksi: meniru pola normal nasabah, serangan di jam sepi, rotasi perangkat dan IP, mempelajari respons analis.</li>
+          <li>Pencairan: penarikan tunai cepat, belanja barang mudah dijual, konversi aset kripto dan valuta asing, pembayaran utang pihak lain.</li>
+        </ul>
+        <h2>Filter per Pola Fraud</h2>
+        <p>Setiap teknik terhubung ke pola fraud yang memakainya: social engineering, account takeover, mule account, SIM swap, QRIS fraud, card-not-present, dan insider. Filter pola menyorot jalur yang biasa ditempuh satu modus dari hulu ke hilir. Detail tiap pola dibaca di <a href="/anti-fraud">modul Anti-Fraud &amp; Fraud Detection</a>.</p>
+        <h2>Kontrol Penangkal</h2>
+        <p>Tiap teknik dilengkapi sinyal yang terlihat sistem, red flag untuk analis, dan kontrol penangkal yang dirujuk secara umum ke <a href="/frameworks/iso27001">ISO 27001:2022</a>, <a href="/frameworks/nist-csf-2">NIST CSF 2.0</a>, <a href="/frameworks/seojk">SEOJK 29/2022</a>, <a href="/frameworks/pojk-11-2022">POJK 11/2022</a>, dan <a href="/frameworks/uu-pdp-27-2022">UU PDP 27/2022</a>. Seluruh isi matriks ini ringkasan edukatif dan interpretasi praktik, bukan teks regulasi resmi dan bukan pengganti kebijakan anti-fraud internal bank.</p>
+      </main>
+    `,
+  },
 };
 
 export async function prerender(data) {

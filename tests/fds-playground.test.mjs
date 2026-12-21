@@ -1,0 +1,82 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  generateTransactions,
+  evaluateRules,
+  tradeoffCurve,
+  riskScore,
+  PRESETS,
+  DEFAULT_RULES,
+} from '../src/services/fdsPlaygroundService.js';
+
+test('generator deterministik untuk seed yang sama', () => {
+  const a = generateTransactions(42);
+  const b = generateTransactions(42);
+  assert.deepEqual(a, b);
+  assert.equal(a.length, 600);
+});
+
+test('seed berbeda menghasilkan aliran berbeda', () => {
+  assert.notDeepEqual(generateTransactions(42), generateTransactions(7));
+});
+
+test('proporsi fraud sesuai parameter dan pola lengkap', () => {
+  const tx = generateTransactions(42, 600, 0.08);
+  const fraud = tx.filter((t) => t.label === 'fraud');
+  assert.equal(fraud.length, 48);
+  const patterns = new Set(fraud.map((t) => t.pattern));
+  assert.equal(patterns.size, 4);
+});
+
+test('metrik konsisten: TP+FN total fraud, FP+TN total sah', () => {
+  const tx = generateTransactions(42);
+  const result = evaluateRules(tx, DEFAULT_RULES);
+  assert.equal(result.tp + result.fn, result.totalFraud);
+  assert.equal(result.fp + result.tn, result.totalLegit);
+  assert.equal(result.totalFraud + result.totalLegit, tx.length);
+  assert.ok(result.detectionRate >= 0 && result.detectionRate <= 1);
+  assert.ok(result.falsePositiveRatio >= 0 && result.falsePositiveRatio <= 1);
+});
+
+test('preset ketat menangkap lebih banyak fraud tapi FP lebih tinggi dari longgar', () => {
+  const tx = generateTransactions(42);
+  const longgar = evaluateRules(tx, PRESETS.longgar.rules);
+  const seimbang = evaluateRules(tx, PRESETS.seimbang.rules);
+  const ketat = evaluateRules(tx, PRESETS.ketat.rules);
+  assert.ok(ketat.tp > seimbang.tp && seimbang.tp > longgar.tp);
+  assert.ok(ketat.fp > seimbang.fp && seimbang.fp >= longgar.fp);
+  assert.ok(ketat.detectionRate > longgar.detectionRate);
+  assert.ok(ketat.falsePositiveRatio > longgar.falsePositiveRatio);
+});
+
+test('kerugian dicegah plus lolos sama dengan total nilai fraud', () => {
+  const tx = generateTransactions(42);
+  const totalFraudValue = tx
+    .filter((t) => t.label === 'fraud')
+    .reduce((sum, t) => sum + t.amount, 0);
+  const result = evaluateRules(tx, DEFAULT_RULES);
+  assert.equal(result.preventedLoss + result.escapedLoss, totalFraudValue);
+});
+
+test('skor risiko dalam rentang 0-100 dan rule mati tidak menyumbang', () => {
+  const tx = generateTransactions(42);
+  for (const row of tx) {
+    const score = riskScore(row, DEFAULT_RULES);
+    assert.ok(score >= 0 && score <= 100);
+  }
+  const oddHourTx = { amount: 100000, velocityPerHour: 1, hour: 2, newDevice: true, beneficiaryNew: false };
+  const off = riskScore(oddHourTx, { ...DEFAULT_RULES, oddHourEnabled: false, newDeviceEnabled: false });
+  const on = riskScore(oddHourTx, DEFAULT_RULES);
+  assert.equal(off, 0);
+  assert.ok(on > off);
+});
+
+test('kurva trade-off monoton: skor minimum naik, deteksi dan FP turun', () => {
+  const tx = generateTransactions(42);
+  const curve = tradeoffCurve(tx, DEFAULT_RULES);
+  assert.equal(curve.length, 21);
+  for (let i = 1; i < curve.length; i += 1) {
+    assert.ok(curve[i].detectionRate <= curve[i - 1].detectionRate);
+    assert.ok(curve[i].falsePositiveRatio <= curve[i - 1].falsePositiveRatio);
+  }
+});

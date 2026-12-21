@@ -213,6 +213,36 @@ export const routes = [
         }
     },
     {
+        path: '/anti-fraud/playground',
+        name: 'fds_playground',
+        component: () => import('../views/FdsPlayground.vue'),
+        meta: {
+            title: 'FDS Playground - Mainkan Ambang Rule-nya | SibukPatuh',
+            description: 'Simulasi interaktif fraud detection system: geser ambang nominal, velocity, jam tidak wajar, dan skor risiko, lalu lihat trade-off detection rate melawan false positive pada 600 transaksi simulasi.',
+            keywords: 'FDS playground, simulasi fraud detection, ambang rule, false positive, detection rate, alert tuning, rule engine, fraud perbankan'
+        }
+    },
+    {
+        path: '/anti-fraud/lab',
+        name: 'anti_fraud_lab',
+        component: () => import('../views/FraudLab.vue'),
+        meta: {
+            title: 'Lab Skenario Fraud - Kamu Analisnya | SibukPatuh',
+            description: 'Tabletop exercise interaktif untuk analis fraud detection: hadapi lonjakan transfer ke rekening penampung, gelombang account takeover setelah phishing, dan QRIS merchant gadungan dengan keputusan bercabang, skor kerugian dicegah, friksi nasabah, dan waktu deteksi.',
+            keywords: 'lab skenario fraud, tabletop exercise fraud, simulasi fraud detection, latihan analis fraud, mule account, account takeover, QRIS fraud, anti fraud Indonesia'
+        }
+    },
+    {
+        path: '/anti-fraud/matriks',
+        name: 'fraud_matrix',
+        component: () => import('../views/FraudMatrix.vue'),
+        meta: {
+            title: 'Matriks Taktik Fraud - Peta Rantai Serangan Fraud Perbankan | SibukPatuh',
+            description: 'Matriks taktik dan teknik fraud perbankan ala ATT&CK berbahasa Indonesia: pengintaian, rekayasa sosial, pengambilalihan akses, eksekusi transaksi, pencucian dan penampungan, penghindaran deteksi, dan pencairan. Tiap teknik lengkap dengan cara kerja, sinyal, red flag, pola terkait, dan kontrol penangkal.',
+            keywords: 'matriks taktik fraud, fraud ATT&CK, teknik fraud perbankan, rantai serangan fraud, red flag fraud, mule account, account takeover, social engineering, SIM swap, QRIS fraud'
+        }
+    },
+    {
         path: '/cross-mapping',
         name: 'cross_mapping',
         component: () => import('../views/CrossMapping.vue'),
