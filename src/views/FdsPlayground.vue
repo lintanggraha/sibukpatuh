@@ -74,9 +74,8 @@
             <div class="pg-cell neutral"><label>Sah lolos (TN)</label><strong>{{ result.tn }}</strong></div>
           </div>
           <div class="pg-money">
-            <div><label>Kerugian dicegah</label><strong>{{ formatRupiah(result.preventedLoss) }}</strong></div>
-            <div><label>Kerugian lolos</label><strong>{{ formatRupiah(result.escapedLoss) }}</strong></div>
-            <div><label>Biaya friksi simulasi</label><strong>{{ formatRupiah(result.frictionCost) }}</strong><span>asumsi Rp150 rb per nasabah sah terblokir</span></div>
+            <div><label>Estimasi kerugian dicegah</label><strong>{{ formatRupiah(result.preventedLoss) }}</strong><span>total nominal fraud yang terblokir</span></div>
+            <div><label>Estimasi kerugian lolos</label><strong>{{ formatRupiah(result.escapedLoss) }}</strong><span>total nominal fraud yang tidak tertangkap</span></div>
           </div>
 
           <h4 class="pg-subtitle">Kurva trade-off skor minimum</h4>
@@ -298,7 +297,7 @@ export default {
 .pg-cell.bad{background:rgba(185,28,28,.09)}
 .pg-cell.warn{background:rgba(217,119,6,.12)}
 .pg-cell.neutral{background:rgba(20,38,59,.05)}
-.pg-money{display:grid;grid-template-columns:repeat(3,1fr);gap:.65rem;margin-bottom:1rem}
+.pg-money{display:grid;grid-template-columns:repeat(2,1fr);gap:.65rem;margin-bottom:1rem}
 .pg-money label{display:block;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .pg-money strong{display:block;margin-top:.25rem;font-size:1.05rem;font-weight:800}
 .pg-money span{display:block;color:var(--muted);font-size:.7rem;margin-top:.15rem}
