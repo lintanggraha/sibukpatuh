@@ -348,3 +348,81 @@ export function formatRupiah(value) {
   if (value >= 1e3) return `Rp${Math.round(value / 1e3)} rb`;
   return `Rp${value}`;
 }
+
+/* -------------------------------------------------------------------------- */
+/* Export transaksi dummy                                                     */
+/* -------------------------------------------------------------------------- */
+
+// Kolom export, urutan tetap agar file mudah dibandingkan antar seed.
+export const EXPORT_COLUMNS = [
+  'id',
+  'seed',
+  'jam',
+  'kanal',
+  'nominal_rupiah',
+  'velocity_per_jam',
+  'velocity_per_hari',
+  'perangkat_baru',
+  'penerima_baru',
+  'label',
+  'pola_fraud',
+  'skor_risiko',
+  'keputusan',
+];
+
+/**
+ * Baris export untuk aliran transaksi saat ini: label asli/fraud dibuka,
+ * skor dan keputusan dihitung dengan rule yang sedang aktif.
+ */
+export function buildExportRows(transactions, rules, seed) {
+  return transactions.map((tx) => {
+    const score = riskScore(tx, rules);
+    const fraud = tx.label === 'fraud';
+    return {
+      id: tx.id,
+      seed,
+      jam: `${String(tx.hour).padStart(2, '0')}.00`,
+      kanal: tx.channel,
+      nominal_rupiah: tx.amount,
+      velocity_per_jam: tx.velocityPerHour,
+      velocity_per_hari: tx.velocityPerDay,
+      perangkat_baru: tx.newDevice ? 'YA' : 'TIDAK',
+      penerima_baru: tx.beneficiaryNew ? 'YA' : 'TIDAK',
+      label: fraud ? 'FRAUD' : 'ASLI',
+      pola_fraud: fraud ? (PATTERN_LABELS[tx.pattern] || tx.pattern) : '-',
+      skor_risiko: score,
+      keputusan: score >= rules.minRiskScore ? 'BLOKIR' : 'LOLOS',
+    };
+  });
+}
+
+function csvCell(value) {
+  const text = String(value ?? '');
+  return /[";\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+/**
+ * CSV ramah Excel Indonesia: pemisah titik koma dan BOM UTF-8, jadi
+ * langsung terbuka rapi per kolom tanpa wizard impor.
+ */
+export function transactionsToCsv(transactions, rules, seed) {
+  const rows = buildExportRows(transactions, rules, seed);
+  const lines = [EXPORT_COLUMNS.join(';')];
+  for (const row of rows) {
+    lines.push(EXPORT_COLUMNS.map((column) => csvCell(row[column])).join(';'));
+  }
+  return `\uFEFF${lines.join('\r\n')}\r\n`;
+}
+
+export function transactionsToJson(transactions, rules, seed) {
+  return JSON.stringify(
+    {
+      seed,
+      jumlah_transaksi: transactions.length,
+      catatan: 'Transaksi dummy simulasi FDS Playground. Label ASLI/FRAUD adalah label sebenarnya, skor dan keputusan mengikuti aturan yang sedang aktif saat export.',
+      transaksi: buildExportRows(transactions, rules, seed),
+    },
+    null,
+    2,
+  );
+}

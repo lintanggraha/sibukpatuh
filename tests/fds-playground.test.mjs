@@ -7,6 +7,10 @@ import {
   riskScore,
   PRESETS,
   DEFAULT_RULES,
+  EXPORT_COLUMNS,
+  buildExportRows,
+  transactionsToCsv,
+  transactionsToJson,
 } from '../src/services/fdsPlaygroundService.js';
 
 test('generator deterministik untuk seed yang sama', () => {
@@ -112,4 +116,37 @@ test('skoring manual memakai bobot pengguna, otomatis memakai bobot bawaan', asy
   assert.equal(riskScore(tx, manual), 70);
   const autoWithWeights = { ...manual, scoringMode: 'auto' };
   assert.equal(riskScore(tx, autoWithWeights), 65);
+});
+
+test('export berisi semua transaksi, label asli/fraud cocok simulasi', () => {
+  const tx = generateTransactions(42);
+  const rows = buildExportRows(tx, DEFAULT_RULES, 42);
+  assert.equal(rows.length, 600);
+  assert.equal(rows.filter((r) => r.label === 'FRAUD').length, tx.filter((t) => t.label === 'fraud').length);
+  assert.equal(rows.filter((r) => r.label === 'ASLI').length, tx.filter((t) => t.label === 'sah').length);
+  assert.ok(rows.every((r) => r.seed === 42));
+  assert.ok(rows.filter((r) => r.label === 'FRAUD').every((r) => r.pola_fraud !== '-'));
+  assert.ok(rows.filter((r) => r.label === 'ASLI').every((r) => r.pola_fraud === '-'));
+  const result = evaluateRules(tx, DEFAULT_RULES);
+  assert.equal(rows.filter((r) => r.keputusan === 'BLOKIR').length, result.tp + result.fp);
+  assert.equal(rows.filter((r) => r.keputusan === 'LOLOS').length, result.fn + result.tn);
+});
+
+test('export CSV titik koma ramah Excel, header dan jumlah baris benar', () => {
+  const tx = generateTransactions(42);
+  const csv = transactionsToCsv(tx, DEFAULT_RULES, 42);
+  const lines = csv.replace(/^\uFEFF/, '').trimEnd().split('\r\n');
+  assert.equal(lines[0], EXPORT_COLUMNS.join(';'));
+  assert.equal(lines.length, 601);
+  assert.ok(lines.slice(1).every((line) => line.split(';').length === EXPORT_COLUMNS.length));
+});
+
+test('export JSON memuat seed dan 600 transaksi berlabel', () => {
+  const tx = generateTransactions(7);
+  const parsed = JSON.parse(transactionsToJson(tx, DEFAULT_RULES, 7));
+  assert.equal(parsed.seed, 7);
+  assert.equal(parsed.jumlah_transaksi, 600);
+  assert.equal(parsed.transaksi.length, 600);
+  assert.ok(parsed.transaksi.every((r) => ['ASLI', 'FRAUD'].includes(r.label)));
+  assert.ok(parsed.transaksi.every((r) => ['BLOKIR', 'LOLOS'].includes(r.keputusan)));
 });
