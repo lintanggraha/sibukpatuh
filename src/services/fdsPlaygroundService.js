@@ -167,16 +167,20 @@ export function generateTransactions(seed = 42, total = 600, fraudRate = 0.08) {
 /* Rule dan skor risiko                                                       */
 /* -------------------------------------------------------------------------- */
 
-// Bobot bawaan dinormalisasi: jumlah sinyal terkuat tepat 100,
-// jadi skor terbaca sebagai persentase keyakinan, bukan angka lepas.
+// Bobot bawaan mengikuti praktik FDS nyata dan berjumlah tepat 100.
+// Sinyal perilaku paling berat: velocity dan perangkat baru adalah
+// penanda pengambilalihan dan penampungan yang paling sulit dipalsukan.
+// Nominal di tengah karena nasabah sah juga transfer besar. Penerima
+// baru menengah. Jam tidak wajar paling ringan karena banyak nasabah
+// sah bertransaksi malam, sinyal ini hanya penguat, bukan penentu.
 export const DEFAULT_WEIGHTS = {
-  amountOver: 30,
-  amountHalf: 15,
-  velocityOver: 25,
-  velocityHalf: 10,
-  oddHour: 15,
-  newDevice: 20,
-  beneficiaryNew: 10,
+  amountOver: 25,
+  amountHalf: 10,
+  velocityOver: 30,
+  velocityHalf: 15,
+  oddHour: 5,
+  newDevice: 25,
+  beneficiaryNew: 15,
 };
 
 export const DEFAULT_RULES = {
@@ -188,7 +192,7 @@ export const DEFAULT_RULES = {
   oddHourStart: 0, // jam mulai tidak wajar (inklusif)
   oddHourEnd: 5, // jam selesai tidak wajar (eksklusif)
   newDeviceEnabled: true,
-  minRiskScore: 35, // 0-100
+  minRiskScore: 40, // 0-100
   scoringMode: 'auto', // 'auto' bobot bawaan, 'manual' bobot diatur pengguna
   weights: { ...DEFAULT_WEIGHTS },
 };
@@ -205,19 +209,19 @@ export const PRESETS = {
       oddHourStart: 0,
       oddHourEnd: 5,
       newDeviceEnabled: false,
-      minRiskScore: 40,
+      minRiskScore: 45,
     },
   },
   seimbang: {
     label: 'Seimbang',
     description: 'Titik tengah yang biasa dicari tim anti-fraud.',
-    why: 'Semua sinyal dinyalakan dengan ambang menengah dan garis blokir 35, sehingga kombinasi dua sinyal sedang saja sudah cukup memblokir. Mayoritas fraud tertangkap dengan friksi kecil. Inilah wilayah kerja FDS sungguhan: bukan mengejar nol fraud, melainkan kerugian dicegah terbesar per nasabah sah yang terganggu.',
+    why: 'Semua sinyal dinyalakan dengan ambang menengah dan garis blokir 40, sehingga kombinasi dua sinyal sedang saja sudah cukup memblokir. Mayoritas fraud tertangkap dengan friksi kecil. Inilah wilayah kerja FDS sungguhan: bukan mengejar nol fraud, melainkan kerugian dicegah terbesar per nasabah sah yang terganggu.',
     rules: { ...DEFAULT_RULES },
   },
   ketat: {
     label: 'Ketat',
     description: 'Hampir semua fraud tertangkap, nasabah sah ikut banyak terblokir.',
-    why: 'Ambang diturunkan, rentang jam tidak wajar dilebarkan, garis blokir cuma 25 sehingga satu sinyal kuat saja hampir cukup. Detection rate mendekati sempurna, tetapi seperempat nasabah sah ikut terblokir dan antrean review meledak. Preset ini menunjukkan kenapa mengejar nol fraud itu mahal: alarm yang terlalu cerewet membuat analis berhenti mendengarkan.',
+    why: 'Ambang diturunkan, rentang jam tidak wajar dilebarkan, garis blokir cuma 30 sehingga satu sinyal kuat saja hampir cukup. Detection rate mendekati sempurna, tetapi seperempat nasabah sah ikut terblokir dan antrean review meledak. Preset ini menunjukkan kenapa mengejar nol fraud itu mahal: alarm yang terlalu cerewet membuat analis berhenti mendengarkan.',
     rules: {
       amountThreshold: 2000000,
       velocityLimit: 4,
@@ -225,7 +229,7 @@ export const PRESETS = {
       oddHourStart: 22,
       oddHourEnd: 6,
       newDeviceEnabled: true,
-      minRiskScore: 25,
+      minRiskScore: 30,
     },
   },
 };

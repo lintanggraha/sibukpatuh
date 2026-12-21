@@ -49,7 +49,7 @@
               <button type="button" :class="{ active: rules.scoringMode === 'auto' }" @click="setScoringMode('auto')">Skoring otomatis</button>
               <button type="button" :class="{ active: rules.scoringMode === 'manual' }" @click="setScoringMode('manual')">Atur skor sendiri</button>
             </div>
-            <span class="pg-channel-note" v-if="rules.scoringMode === 'auto'">Bobot bawaan dipakai dan jumlah sinyal terkuatnya tepat 100: nominal +30, velocity +25, perangkat baru +20, jam tidak wajar +15, penerima baru +10. Skor jadi terbaca sebagai persentase keyakinan. Kamu cukup menggeser garis blokir di atas.</span>
+            <span class="pg-channel-note" v-if="rules.scoringMode === 'auto'">Bobot bawaan mengikuti praktik FDS nyata dan berjumlah tepat 100: velocity +30 dan perangkat baru +25 paling berat karena sinyal perilaku paling sulit dipalsukan, nominal +25, penerima baru +15, jam tidak wajar cuma +5 karena banyak nasabah sah bertransaksi malam. Kamu cukup menggeser garis blokir di atas.</span>
             <template v-else>
               <span class="pg-channel-note">Tentukan sendiri berapa poin tiap parameter berdasarkan realita di tempatmu, lalu garis blokir di atas menentukan total minimum untuk memblokir. Skor total tetap mentok 100.</span>
               <div class="pg-weights">
