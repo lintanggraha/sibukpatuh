@@ -217,6 +217,7 @@ export const DEFAULT_RULES = {
   scoringMode: 'auto', // 'auto' bobot bawaan, 'manual' bobot diatur pengguna
   weights: { ...DEFAULT_WEIGHTS },
   channelRules: JSON.parse(JSON.stringify(DEFAULT_CHANNEL_RULES)),
+  channelWeights: {}, // bobot manual per kanal, kosong berarti ikut bobot umum
 };
 
 export const PRESETS = {
@@ -270,8 +271,9 @@ function isOddHour(hour, rules) {
  */
 export function riskScore(tx, rules) {
   if (tx.channel && Array.isArray(rules.channels) && !rules.channels.includes(tx.channel)) return 0;
+  const channelWeights = rules.channelWeights && tx.channel ? rules.channelWeights[tx.channel] : null;
   const w = rules.scoringMode === 'manual'
-    ? { ...DEFAULT_WEIGHTS, ...(rules.weights || {}) }
+    ? { ...DEFAULT_WEIGHTS, ...(rules.weights || {}), ...(channelWeights || {}) }
     : DEFAULT_WEIGHTS;
   const bounds = channelBounds(rules, tx.channel);
   let score = 0;

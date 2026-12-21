@@ -174,3 +174,11 @@ test('tiap kanal dinilai dengan batas ambang dan frekuensinya sendiri', async ()
   custom.channelRules['Mobile Banking'].amountThreshold = 100000000;
   assert.equal(riskScore({ ...base, channel: 'Mobile Banking' }, custom), 0);
 });
+
+test('bobot manual per kanal hanya berlaku di kanal itu', async () => {
+  const { riskScore, DEFAULT_RULES, DEFAULT_WEIGHTS } = await import('../src/services/fdsPlaygroundService.js');
+  const tx = { amount: 20000000, velocityPerHour: 1, velocityPerDay: 1, hour: 12, newDevice: false, beneficiaryNew: false, channel: 'Mobile Banking' };
+  const rules = { ...DEFAULT_RULES, scoringMode: 'manual', weights: { ...DEFAULT_WEIGHTS }, channelWeights: { 'Mobile Banking': { ...DEFAULT_WEIGHTS, amountOver: 5 } } };
+  assert.equal(riskScore(tx, rules), 5);
+  assert.equal(riskScore({ ...tx, channel: 'ATM' }, rules), 25);
+});
