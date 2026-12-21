@@ -50,6 +50,10 @@
                   <label>Frekuensi maks <input type="number" min="1" max="100" step="1" v-model.number="rules.channelRules[channel].velocityLimit" @input="activePreset = null"> x
                     <select v-model="rules.channelRules[channel].velocityUnit" @change="activePreset = null"><option value="hour">per jam</option><option value="day">per hari</option></select>
                   </label>
+                  <label class="pg-service-off"><input type="checkbox" v-model="rules.channelRules[channel].serviceOffEnabled" @change="activePreset = null"> Service dinonaktifkan jam
+                    <input type="number" min="0" max="23" v-model.number="rules.channelRules[channel].serviceOffStart" @input="activePreset = null" :disabled="!rules.channelRules[channel].serviceOffEnabled">.00 s/d
+                    <input type="number" min="0" max="23" v-model.number="rules.channelRules[channel].serviceOffEnd" @input="activePreset = null" :disabled="!rules.channelRules[channel].serviceOffEnabled">.00
+                  </label>
                 </div>
               </div>
             </div>
@@ -100,13 +104,12 @@
           </div>
           <div class="pg-toggles">
             <label class="pg-toggle"><input type="checkbox" v-model="rules.oddHourEnabled" @change="activePreset = null"> Jam tidak wajar ({{ pad(rules.oddHourStart) }}.00-{{ pad(rules.oddHourEnd) }}.00) <strong>+{{ activeWeights.oddHour }}</strong></label>
-            <label class="pg-toggle"><input type="checkbox" v-model="rules.oddHourServiceOff" @change="activePreset = null"> Service dimatikan di jam tidak wajar <strong>tolak total</strong></label>
             <label class="pg-toggle"><input type="checkbox" v-model="rules.newDeviceEnabled" @change="activePreset = null"> Perangkat baru <strong>+{{ activeWeights.newDevice }}</strong></label>
           </div>
           <div class="pg-hours" v-if="rules.oddHourEnabled">
             <label>Jam tidak wajar mulai pukul <input type="number" min="0" max="23" v-model.number="rules.oddHourStart" @input="activePreset = null"></label>
             <label>sampai pukul <input type="number" min="0" max="23" v-model.number="rules.oddHourEnd" @input="activePreset = null"></label>
-            <span>Transaksi di rentang jam ini dapat +{{ activeWeights.oddHour }} skor, atau ditolak total bila service dimatikan di jam tidak wajar. Bawaan 00.00-05.00, preset Ketat memakai 22.00-06.00.</span>
+            <span>Transaksi di rentang jam ini dapat +{{ activeWeights.oddHour }} skor. Bawaan 00.00-05.00, preset Ketat memakai 22.00-06.00.</span>
           </div>
           <p class="sej-copy pg-note">Penerima baru selalu menyumbang +{{ activeWeights.beneficiaryNew }}. Di dunia nyata sinyalnya ratusan, tapi rasa trade-off-nya sama.</p>
         </article>
@@ -312,7 +315,7 @@ export default {
       for (const channel of CHANNELS) {
         channelRules[channel] = key === 'seimbang'
           ? { ...DEFAULT_CHANNEL_RULES[channel] }
-          : { amountThreshold: preset.amountThreshold, velocityLimit: preset.velocityLimit, velocityUnit: preset.velocityUnit || 'hour' };
+          : { amountThreshold: preset.amountThreshold, velocityLimit: preset.velocityLimit, velocityUnit: preset.velocityUnit || 'hour', serviceOffEnabled: false, serviceOffStart: 0, serviceOffEnd: 5 };
       }
       this.rules = { ...DEFAULT_RULES, ...preset, channels: [...CHANNELS], scoringMode: 'auto', weights: { ...DEFAULT_WEIGHTS }, channelRules, channelWeights: {} };
     },

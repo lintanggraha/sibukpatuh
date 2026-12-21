@@ -187,12 +187,12 @@ export const DEFAULT_WEIGHTS = {
 // nominalnya besar dan frekuensinya harian, laku pandai nominal kecil
 // tapi frekuensi tinggi, ATM dibatasi tarik tunai.
 export const DEFAULT_CHANNEL_RULES = {
-  'Mobile Banking': { amountThreshold: 5000000, velocityLimit: 8, velocityUnit: 'hour' },
-  'Laku Pandai': { amountThreshold: 2000000, velocityLimit: 20, velocityUnit: 'hour' },
-  'Internet Banking Corporate': { amountThreshold: 50000000, velocityLimit: 20, velocityUnit: 'day' },
-  'Internet Banking Individual': { amountThreshold: 10000000, velocityLimit: 8, velocityUnit: 'hour' },
-  ATM: { amountThreshold: 5000000, velocityLimit: 10, velocityUnit: 'hour' },
-  CRM: { amountThreshold: 10000000, velocityLimit: 20, velocityUnit: 'day' },
+  'Mobile Banking': { amountThreshold: 5000000, velocityLimit: 8, velocityUnit: 'hour', serviceOffEnabled: false, serviceOffStart: 0, serviceOffEnd: 5 },
+  'Laku Pandai': { amountThreshold: 2000000, velocityLimit: 20, velocityUnit: 'hour', serviceOffEnabled: false, serviceOffStart: 0, serviceOffEnd: 5 },
+  'Internet Banking Corporate': { amountThreshold: 50000000, velocityLimit: 20, velocityUnit: 'day', serviceOffEnabled: false, serviceOffStart: 0, serviceOffEnd: 5 },
+  'Internet Banking Individual': { amountThreshold: 10000000, velocityLimit: 8, velocityUnit: 'hour', serviceOffEnabled: false, serviceOffStart: 0, serviceOffEnd: 5 },
+  ATM: { amountThreshold: 5000000, velocityLimit: 10, velocityUnit: 'hour', serviceOffEnabled: false, serviceOffStart: 0, serviceOffEnd: 5 },
+  CRM: { amountThreshold: 10000000, velocityLimit: 20, velocityUnit: 'day', serviceOffEnabled: false, serviceOffStart: 0, serviceOffEnd: 5 },
 };
 
 export function channelBounds(rules, channel) {
@@ -210,7 +210,6 @@ export const DEFAULT_RULES = {
   velocityUnit: 'hour', // 'hour' per jam atau 'day' per hari
   channels: [...CHANNELS], // kanal yang diawasi rule; di luar ini transaksi lolos tanpa skor
   oddHourEnabled: true,
-  oddHourServiceOff: false, // service dimatikan total di jam tidak wajar
   oddHourStart: 0, // jam mulai tidak wajar (inklusif)
   oddHourEnd: 5, // jam selesai tidak wajar (eksklusif)
   newDeviceEnabled: true,
@@ -272,9 +271,14 @@ function isOddHour(hour, rules) {
  */
 export function riskScore(tx, rules) {
   if (tx.channel && Array.isArray(rules.channels) && !rules.channels.includes(tx.channel)) return 0;
-  // Service dimatikan di jam tidak wajar: transaksi di rentang itu
-  // ditolak total, bukan sekadar kena poin.
-  if (rules.oddHourServiceOff && isOddHour(tx.hour, { ...rules, oddHourEnabled: true })) return 100;
+  // Service kanal ini dinonaktifkan pada jam tertentu: transaksi di
+  // rentang itu ditolak total, bukan sekadar kena poin.
+  const channelRule = rules.channelRules && tx.channel ? rules.channelRules[tx.channel] : null;
+  if (channelRule?.serviceOffEnabled && isOddHour(tx.hour, {
+    oddHourEnabled: true,
+    oddHourStart: channelRule.serviceOffStart ?? 0,
+    oddHourEnd: channelRule.serviceOffEnd ?? 5,
+  })) return 100;
   const channelWeights = rules.channelWeights && tx.channel ? rules.channelWeights[tx.channel] : null;
   const w = rules.scoringMode === 'manual'
     ? { ...DEFAULT_WEIGHTS, ...(rules.weights || {}), ...(channelWeights || {}) }
