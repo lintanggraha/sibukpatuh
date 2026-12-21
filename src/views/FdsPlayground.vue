@@ -22,7 +22,7 @@
 
       <article class="sej-panel">
         <div class="sej-head"><h3>Preset skenario</h3><span class="sej-chip">klik untuk memasang</span></div>
-        <p class="sej-copy">Preset adalah paket pengaturan panel rule di bawah. Angka hasil tiap preset dihitung langsung dari aliran transaksi yang sama, jadi perbandingannya adil. Pasang satu, lalu geser kenopnya untuk merasakan bedanya.</p>
+        <p class="sej-copy">Preset adalah paket pengaturan panel rule di bawah. Angka hasil tiap preset dihitung langsung dari aliran transaksi yang sama, jadi perbandingannya adil. Pasang satu, lalu geser kenopnya untuk merasakan bedanya. Setelah rule ditentukan, data fraud yang tertangkap dan yang lolos dapat diekspor di bagian <a href="#dummy-sampling">Dummy Sampling</a> di bawah.</p>
         <div class="pg-presets">
           <button v-for="(preset, key) in presets" :key="key" type="button" class="pg-preset" :class="{ active: activePreset === key }" @click="applyPreset(key)">
             <strong>{{ preset.label }}</strong>
@@ -184,7 +184,7 @@
         </article>
       </div>
 
-      <article class="sej-panel">
+      <article class="sej-panel" id="dummy-sampling">
         <div class="sej-head"><h3>Dummy Sampling</h3><span class="sej-chip">seed {{ seed }}</span></div>
         <p class="sej-copy">Setelah rule FDS-mu ditentukan di atas, unduh dummy sampling-nya: 600 transaksi dari aliran ini lengkap dengan rekening dummy asal dan tujuan, label mana yang asli dan mana yang fraud, pola fraud-nya, plus skor risiko dan keputusan blokir atau lolos menurut rule yang baru kamu pasang. Ini sampling kasusnya, buka di Excel, saring yang fraud, dan lihat sendiri seperti apa transaksi yang tertangkap dan yang lolos dari rule-mu.</p>
         <div class="pg-export">
