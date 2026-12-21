@@ -192,10 +192,14 @@ test('fraud QRIS tidak pernah lewat ATM atau CRM', async () => {
   }
 });
 
-test('service dimatikan di jam tidak wajar menolak total', async () => {
+test('service dinonaktifkan per kanal menolak total di jamnya', async () => {
   const { riskScore, DEFAULT_RULES } = await import('../src/services/fdsPlaygroundService.js');
   const tx = { amount: 100000, velocityPerHour: 1, velocityPerDay: 1, hour: 2, newDevice: false, beneficiaryNew: false, channel: 'Mobile Banking' };
-  assert.equal(riskScore(tx, { ...DEFAULT_RULES, oddHourServiceOff: true }), 100);
-  assert.ok(riskScore({ ...tx, hour: 12 }, { ...DEFAULT_RULES, oddHourServiceOff: true }) < 100);
-  assert.ok(riskScore(tx, DEFAULT_RULES) < 100);
+  const rules = JSON.parse(JSON.stringify(DEFAULT_RULES));
+  rules.channelRules['Mobile Banking'].serviceOffEnabled = true;
+  rules.channelRules['Mobile Banking'].serviceOffStart = 0;
+  rules.channelRules['Mobile Banking'].serviceOffEnd = 5;
+  assert.equal(riskScore(tx, rules), 100);
+  assert.ok(riskScore({ ...tx, hour: 12 }, rules) < 100);
+  assert.ok(riskScore({ ...tx, channel: 'ATM' }, rules) < 100);
 });
