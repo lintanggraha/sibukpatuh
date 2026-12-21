@@ -133,21 +133,25 @@
           </div>
 
           <h4 class="pg-subtitle">Kurva trade-off skor minimum</h4>
-          <svg class="pg-curve" viewBox="0 0 320 180" role="img" aria-label="Kurva detection rate dan false positive ratio terhadap skor risiko minimum">
-            <line x1="34" y1="10" x2="34" y2="150" class="pg-axis" />
+          <p class="pg-curve-guide">Cara baca: ke kanan artinya skor minimum untuk blokir makin tinggi, jadi blokirnya makin longgar. Ke atas artinya persentasenya makin besar. Makin ke kanan, nasabah sah yang ikut terblokir turun, tapi fraud yang tertangkap juga ikut turun. Titik adalah posisi kenopmu sekarang.</p>
+          <svg class="pg-curve" viewBox="0 0 320 196" role="img" aria-label="Kurva persentase fraud tertangkap dan persentase nasabah sah terblokir terhadap skor risiko minimum untuk blokir">
+            <text x="34" y="10" class="pg-axis-title">Persentase</text>
+            <line x1="34" y1="26" x2="34" y2="150" class="pg-axis" />
             <line x1="34" y1="150" x2="310" y2="150" class="pg-axis" />
             <polyline :points="curvePoints('detectionRate')" class="pg-line det" fill="none" />
             <polyline :points="curvePoints('falsePositiveRatio')" class="pg-line fpr" fill="none" />
             <circle :cx="markerX" :cy="markerY('detectionRate')" r="4" class="pg-dot det" />
             <circle :cx="markerX" :cy="markerY('falsePositiveRatio')" r="4" class="pg-dot fpr" />
-            <text x="34" y="168" class="pg-axis-label">skor min 0</text>
-            <text x="262" y="168" class="pg-axis-label">skor min 100</text>
-            <text x="2" y="20" class="pg-axis-label">100%</text>
+            <text x="2" y="30" class="pg-axis-label">100%</text>
+            <text x="8" y="152" class="pg-axis-label">0%</text>
+            <text x="34" y="166" class="pg-axis-label">0 - blokir semua</text>
+            <text x="232" y="166" class="pg-axis-label">100 - hampir tidak blokir</text>
+            <text x="172" y="184" text-anchor="middle" class="pg-axis-title">Skor risiko minimum untuk blokir</text>
           </svg>
           <div class="pg-legend">
-            <span><i class="pg-swatch det"></i>Detection rate</span>
-            <span><i class="pg-swatch fpr"></i>False positive ratio</span>
-            <span>Titik = posisi kenopmu sekarang</span>
+            <span><i class="pg-swatch det"></i>Hijau: fraud tertangkap</span>
+            <span><i class="pg-swatch fpr"></i>Oranye: nasabah sah ikut terblokir</span>
+            <span>Titik: posisi kamu sekarang</span>
           </div>
         </article>
       </div>
@@ -288,13 +292,13 @@ export default {
     },
     curvePoints(field) {
       return this.curve
-        .map((point) => `${34 + (point.minRiskScore / 100) * 276},${150 - point[field] * 140}`)
+        .map((point) => `${34 + (point.minRiskScore / 100) * 276},${150 - point[field] * 124}`)
         .join(' ');
     },
     markerY(field) {
       const point = this.curve.find((p) => p.minRiskScore === this.rules.minRiskScore)
         || this.curve[this.curve.length - 1];
-      return 150 - point[field] * 140;
+      return 150 - point[field] * 124;
     },
   },
 };
@@ -366,6 +370,8 @@ export default {
 .pg-curve{width:100%;height:auto}
 .pg-axis{stroke:rgba(20,38,59,.25);stroke-width:1}
 .pg-axis-label{font-size:9px;fill:var(--muted)}
+.pg-axis-title{font-size:10px;font-weight:700;fill:var(--muted)}
+.pg-curve-guide{margin:0 0 .5rem;color:var(--muted);line-height:1.55;font-size:.8rem}
 .pg-line{stroke-width:2.5;stroke-linejoin:round}
 .pg-line.det{stroke:#0f766e}
 .pg-line.fpr{stroke:#d97706}
