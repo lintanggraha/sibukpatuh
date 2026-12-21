@@ -359,6 +359,8 @@ export const EXPORT_COLUMNS = [
   'seed',
   'jam',
   'kanal',
+  'rekening_asal_dummy',
+  'rekening_tujuan_dummy',
   'nominal_rupiah',
   'velocity_per_jam',
   'velocity_per_hari',
@@ -374,8 +376,20 @@ export const EXPORT_COLUMNS = [
  * Baris export untuk aliran transaksi saat ini: label asli/fraud dibuka,
  * skor dan keputusan dihitung dengan rule yang sedang aktif.
  */
+// Nomor rekening dummy deterministik dari seed dan urutan transaksi,
+// format 10 digit berawalan 9 agar jelas bukan rekening nasabah sungguhan.
+function dummyAccount(seed, index, salt) {
+  let h = (seed * 2654435761 + index * 40503 + salt * 65599) >>> 0;
+  let digits = '';
+  for (let i = 0; i < 9; i += 1) {
+    h = (h * 1103515245 + 12345) >>> 0;
+    digits += String(h % 10);
+  }
+  return `9${digits}`;
+}
+
 export function buildExportRows(transactions, rules, seed) {
-  return transactions.map((tx) => {
+  return transactions.map((tx, index) => {
     const score = riskScore(tx, rules);
     const fraud = tx.label === 'fraud';
     return {
@@ -383,6 +397,8 @@ export function buildExportRows(transactions, rules, seed) {
       seed,
       jam: `${String(tx.hour).padStart(2, '0')}.00`,
       kanal: tx.channel,
+      rekening_asal_dummy: dummyAccount(seed, index, 1),
+      rekening_tujuan_dummy: dummyAccount(seed, index, 2),
       nominal_rupiah: tx.amount,
       velocity_per_jam: tx.velocityPerHour,
       velocity_per_hari: tx.velocityPerDay,
@@ -419,7 +435,7 @@ export function transactionsToJson(transactions, rules, seed) {
     {
       seed,
       jumlah_transaksi: transactions.length,
-      catatan: 'Transaksi dummy simulasi FDS Playground. Label ASLI/FRAUD adalah label sebenarnya, skor dan keputusan mengikuti aturan yang sedang aktif saat export.',
+      catatan: 'Dummy sampling FDS Playground, sampling kasus dari rule yang ditentukan pengguna. Rekening asal dan tujuan adalah nomor dummy. Transaksi dummy simulasi. Label ASLI/FRAUD adalah label sebenarnya, skor dan keputusan mengikuti aturan yang sedang aktif saat export.',
       transaksi: buildExportRows(transactions, rules, seed),
     },
     null,

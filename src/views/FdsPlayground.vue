@@ -15,11 +15,6 @@
         </div>
         <div class="sej-side-stack">
           <div class="sej-side"><label>Cara Main</label><p>Atur panel rule di bawah, baca hasilnya, baru bandingkan dengan tiga preset skenario di bawah panel hasil. Tiap preset dijelaskan isinya dan kenapa hasilnya begitu.</p><button type="button" class="pg-reseed" @click="reseed"><i class="fas fa-dice"></i> Acak ulang aliran (seed {{ seed }})</button>
-            <div class="pg-export">
-              <button type="button" class="pg-reseed" @click="exportTransactions('csv')"><i class="fas fa-file-csv"></i> Export transaksi (CSV)</button>
-              <button type="button" class="pg-reseed" @click="exportTransactions('json')"><i class="fas fa-file-code"></i> Export transaksi (JSON)</button>
-              <p>Isinya 600 transaksi dummy dari seed ini, lengkap mana yang asli dan mana yang fraud, pola fraud-nya, plus skor risiko dan keputusan blokir/lolos menurut aturanmu sekarang. CSV-nya siap dibuka di Excel.</p>
-            </div>
           </div>
           <div class="sej-side"><label>Catatan</label><p>Seluruh data di halaman ini simulasi edukatif dengan seed tetap, bukan data nasabah dan bukan ambang rule bank mana pun. Kembali ke <router-link to="/anti-fraud">modul Anti-Fraud</router-link> untuk teorinya.</p></div>
         </div>
@@ -185,6 +180,15 @@
       </div>
 
       <article class="sej-panel">
+        <div class="sej-head"><h3>Dummy Sampling</h3><span class="sej-chip">seed {{ seed }}</span></div>
+        <p class="sej-copy">Setelah rule FDS-mu ditentukan di atas, unduh dummy sampling-nya: 600 transaksi dari aliran ini lengkap dengan rekening dummy asal dan tujuan, label mana yang asli dan mana yang fraud, pola fraud-nya, plus skor risiko dan keputusan blokir atau lolos menurut rule yang baru kamu pasang. Ini sampling kasusnya, buka di Excel, saring yang fraud, dan lihat sendiri seperti apa transaksi yang tertangkap dan yang lolos dari rule-mu.</p>
+        <div class="pg-export">
+          <button type="button" class="pg-reseed" @click="exportTransactions('csv')"><i class="fas fa-file-csv"></i> Export dummy sampling (CSV)</button>
+          <button type="button" class="pg-reseed" @click="exportTransactions('json')"><i class="fas fa-file-code"></i> Export dummy sampling (JSON)</button>
+        </div>
+      </article>
+
+      <article class="sej-panel">
         <div class="sej-head"><h3>Kenapa tidak ada ambang sempurna</h3></div>
         <p class="sej-copy">Karena distribusi nasabah sah dan penipu itu tumpang tindih. Nasabah yang baru ganti HP lalu transfer besar tengah malam untuk keperluan keluarga terlihat persis seperti account takeover. Penipu yang sabar, nominal kecil, jam wajar, terlihat persis seperti nasabah biasa. Setiap ambang hanya memilih kesalahan mana yang lebih rela ditanggung: kerugian fraud, atau friksi dan komplain nasabah sah.</p>
         <p class="sej-copy">Itulah kenapa FDS sungguhan tidak berhenti di rule. Skor menengah masuk antrean analis, bukan langsung diblokir. Feedback dari keputusan analis menggeser ambang dari waktu ke waktu. Dan metriknya selalu dibaca berpasangan, detection rate bersama false positive ratio, tidak pernah sendirian. Lanjut baca di <router-link to="/anti-fraud">modul Anti-Fraud</router-link>, terutama topik alert tuning dan metrik yang sehat.</p>
@@ -308,7 +312,7 @@ export default {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `transaksi-dummy-fds-seed-${this.seed}.${format}`;
+      link.download = `dummy-sampling-fds-seed-${this.seed}.${format}`;
       document.body.appendChild(link);
       link.click();
       link.remove();
