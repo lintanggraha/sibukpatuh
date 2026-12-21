@@ -59,32 +59,35 @@
             </div>
             <span class="pg-channel-note" v-if="rules.scoringMode === 'auto'">Bobot bawaan mengikuti praktik FDS nyata dan berjumlah tepat 100: velocity +30 dan perangkat baru +25 paling berat karena sinyal perilaku paling sulit dipalsukan, nominal +25, penerima baru +15, jam tidak wajar cuma +5 karena banyak nasabah sah bertransaksi malam. Kamu cukup menggeser garis blokir di bawah.</span>
             <template v-else>
-              <span class="pg-channel-note">Tentukan sendiri berapa poin tiap parameter berdasarkan realita di tempatmu, lalu garis blokir di bawah menentukan total minimum untuk memblokir. Skor total tetap mentok 100.</span>
+              <span class="pg-channel-note">Tentukan sendiri berapa poin tiap parameter berdasarkan realita di tempatmu, per kanal. Pilih kanalnya, tabel di bawah berubah mengikuti batas kanal itu. Garis blokir di bawah menentukan total minimum untuk memblokir. Skor total tetap mentok 100.</span>
+              <div class="pg-unit pg-channel-pick" role="group" aria-label="Kanal yang diatur skornya">
+                <button v-for="channel in channelOptions" :key="channel" type="button" :class="{ active: weightChannel === channel }" @click="weightChannel = channel">{{ channel }}</button>
+              </div>
               <div class="pg-weights">
                 <div class="pg-weight-head"><span>Parameter</span><span>Poin</span></div>
                 <div class="pg-weight-row">
                   <span>Nominal</span>
-                  <label>melewati ambang kanal <input type="number" min="0" max="100" v-model.number="rules.weights.amountOver" @input="activePreset = null"></label>
-                  <label>di atas separuh ambang <input type="number" min="0" max="100" v-model.number="rules.weights.amountHalf" @input="activePreset = null"></label>
+                  <label>melewati ambang {{ weightChannel }} ({{ formatRupiah(rules.channelRules[weightChannel].amountThreshold) }}) <input type="number" min="0" max="100" v-model.number="selectedWeights.amountOver" @input="activePreset = null"></label>
+                  <label>di atas separuh ambang ({{ formatRupiah(rules.channelRules[weightChannel].amountThreshold/2) }}) <input type="number" min="0" max="100" v-model.number="selectedWeights.amountHalf" @input="activePreset = null"></label>
                 </div>
                 <div class="pg-weight-row">
                   <span>Velocity</span>
-                  <label>melewati batas kanal <input type="number" min="0" max="100" v-model.number="rules.weights.velocityOver" @input="activePreset = null"></label>
-                  <label>di atas separuh batas <input type="number" min="0" max="100" v-model.number="rules.weights.velocityHalf" @input="activePreset = null"></label>
+                  <label>melewati batas {{ weightChannel }} ({{ rules.channelRules[weightChannel].velocityLimit }}x {{ rules.channelRules[weightChannel].velocityUnit === 'day' ? 'per hari' : 'per jam' }}) <input type="number" min="0" max="100" v-model.number="selectedWeights.velocityOver" @input="activePreset = null"></label>
+                  <label>di atas separuh batas ({{ Math.floor(rules.channelRules[weightChannel].velocityLimit/2) }}x) <input type="number" min="0" max="100" v-model.number="selectedWeights.velocityHalf" @input="activePreset = null"></label>
                 </div>
                 <div class="pg-weight-row single">
                   <span>Perangkat baru</span>
-                  <label><input type="number" min="0" max="100" v-model.number="rules.weights.newDevice" @input="activePreset = null"></label>
+                  <label><input type="number" min="0" max="100" v-model.number="selectedWeights.newDevice" @input="activePreset = null"></label>
                 </div>
                 <div class="pg-weight-row single">
                   <span>Penerima baru</span>
-                  <label><input type="number" min="0" max="100" v-model.number="rules.weights.beneficiaryNew" @input="activePreset = null"></label>
+                  <label><input type="number" min="0" max="100" v-model.number="selectedWeights.beneficiaryNew" @input="activePreset = null"></label>
                 </div>
                 <div class="pg-weight-row single">
                   <span>Jam tidak wajar</span>
-                  <label><input type="number" min="0" max="100" v-model.number="rules.weights.oddHour" @input="activePreset = null"></label>
+                  <label><input type="number" min="0" max="100" v-model.number="selectedWeights.oddHour" @input="activePreset = null"></label>
                 </div>
-                <div class="pg-weight-total"><span>Total sinyal terkuat</span><strong>{{ weightTotal }} poin</strong></div>
+                <div class="pg-weight-total"><span>Total sinyal terkuat {{ weightChannel }}</span><strong>{{ weightTotal }} poin</strong></div>
               </div>
               <button type="button" class="btn btn-outline-secondary btn-sm" @click="resetWeights">Kembalikan bobot bawaan</button>
             </template>
@@ -133,7 +136,7 @@
             <text x="2" y="30" class="pg-axis-label">100%</text>
             <text x="8" y="152" class="pg-axis-label">0%</text>
             <text x="34" y="166" class="pg-axis-label">0 - blokir semua</text>
-            <text x="232" y="166" class="pg-axis-label">100 - hampir tidak blokir</text>
+            <text x="310" y="166" text-anchor="end" class="pg-axis-label">100 - hampir tidak blokir</text>
             <text x="172" y="184" text-anchor="middle" class="pg-axis-title">Skor risiko minimum untuk blokir</text>
           </svg>
           <div class="pg-legend">
@@ -210,6 +213,7 @@ export default {
     return {
       seed: 42,
       presets: PRESETS,
+      weightChannel: 'Mobile Banking',
       activePreset: 'seimbang',
       rules: { ...DEFAULT_RULES, ...PRESETS.seimbang.rules, channels: [...CHANNELS], weights: { ...DEFAULT_WEIGHTS }, channelRules: JSON.parse(JSON.stringify(DEFAULT_CHANNEL_RULES)) },
       channelOptions: CHANNELS,
@@ -223,8 +227,15 @@ export default {
     curve() {
       return tradeoffCurve(this.transactions, this.rules);
     },
+    selectedWeights() {
+      if (!this.rules.channelWeights) this.rules.channelWeights = {};
+      if (!this.rules.channelWeights[this.weightChannel]) {
+        this.rules.channelWeights[this.weightChannel] = { ...DEFAULT_WEIGHTS, ...(this.rules.weights || {}) };
+      }
+      return this.rules.channelWeights[this.weightChannel];
+    },
     weightTotal() {
-      const w = this.activeWeights;
+      const w = this.rules.scoringMode === 'manual' ? this.selectedWeights : this.activeWeights;
       return w.amountOver + w.velocityOver + w.newDevice + w.beneficiaryNew + w.oddHour;
     },
     activeWeights() {
@@ -261,6 +272,7 @@ export default {
     },
     resetWeights() {
       this.rules.weights = { ...DEFAULT_WEIGHTS };
+      if (this.rules.channelWeights) this.rules.channelWeights[this.weightChannel] = { ...DEFAULT_WEIGHTS };
       this.activePreset = null;
     },
     setVelocityUnit(unit) {
@@ -301,7 +313,7 @@ export default {
           ? { ...DEFAULT_CHANNEL_RULES[channel] }
           : { amountThreshold: preset.amountThreshold, velocityLimit: preset.velocityLimit, velocityUnit: preset.velocityUnit || 'hour' };
       }
-      this.rules = { ...DEFAULT_RULES, ...preset, channels: [...CHANNELS], scoringMode: 'auto', weights: { ...DEFAULT_WEIGHTS }, channelRules };
+      this.rules = { ...DEFAULT_RULES, ...preset, channels: [...CHANNELS], scoringMode: 'auto', weights: { ...DEFAULT_WEIGHTS }, channelRules, channelWeights: {} };
     },
     reseed() {
       this.seed = (this.seed * 9301 + 49297) % 233280;
@@ -378,7 +390,7 @@ export default {
 .pg-control label{display:flex;justify-content:space-between;font-size:.84rem;font-weight:700;margin-bottom:.3rem}
 .pg-control input[type=range]{width:100%}
 .pg-control span{display:block;color:var(--muted);font-size:.74rem;margin-top:.2rem}
-.pg-unit{display:inline-flex;gap:.35rem;margin:.35rem 0}.pg-unit button{border:1px solid var(--line);background:rgba(255,255,255,.75);border-radius:999px;padding:.28rem .8rem;font-size:.78rem;font-weight:700;cursor:pointer}.pg-unit button.active{background:#17324d;color:#fff;border-color:#17324d}
+.pg-channel-pick{flex-wrap:wrap}.pg-unit{display:inline-flex;gap:.35rem;margin:.35rem 0}.pg-unit button{border:1px solid var(--line);background:rgba(255,255,255,.75);border-radius:999px;padding:.28rem .8rem;font-size:.78rem;font-weight:700;cursor:pointer}.pg-unit button.active{background:#17324d;color:#fff;border-color:#17324d}
 .pg-channels{margin-top:.8rem}.pg-channel-rows{display:grid;gap:.5rem;margin:.5rem 0}.pg-channel-row{border:1px solid var(--line);border-radius:12px;padding:.55rem .7rem}.pg-channel-row.off{opacity:.45}.pg-channel-row .pg-toggle span{color:var(--muted);font-size:.72rem}.pg-channel-bounds{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:.45rem}.pg-channel-bounds label{display:flex;align-items:center;gap:.35rem;font-size:.78rem;font-weight:600}.pg-channel-bounds input,.pg-channel-bounds select{padding:.28rem .45rem;border:1px solid var(--line);border-radius:8px;font-weight:700}.pg-channel-bounds input{width:4.5rem}.pg-channels-label{display:block;font-weight:700;font-size:.85rem;margin-bottom:.45rem}.pg-channel-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.45rem}.pg-channel{justify-content:flex-start}.pg-channel span{margin-left:auto;color:var(--muted);font-size:.72rem}.pg-channel-note{display:block;margin-top:.45rem;color:var(--muted);font-size:.75rem;line-height:1.45}
 .pg-scoring{margin:.8rem 0}.pg-bounds{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.5rem 0 .8rem}.pg-bounds>label{display:flex;flex-direction:column;gap:.35rem;font-size:.82rem;font-weight:700}.pg-bound-input{display:flex;align-items:center;gap:.4rem;font-weight:600}.pg-bound-input input,.pg-bound-input select{padding:.35rem .5rem;border:1px solid var(--line);border-radius:8px;font-weight:700}.pg-bound-input input{width:5.5rem}.pg-bounds .pg-channel-note{grid-column:1/3}@media (max-width:575.98px){.pg-bounds{grid-template-columns:1fr}.pg-bounds .pg-channel-note{grid-column:1}}.pg-weights{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:.6rem 0;background:rgba(255,255,255,.55)}.pg-weight-head,.pg-weight-row,.pg-weight-total{display:grid;grid-template-columns:8.5rem 1fr 1fr;align-items:center;gap:.6rem;padding:.5rem .75rem}.pg-weight-head{background:rgba(15,118,110,.08);font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}.pg-weight-head span:last-child{grid-column:2/4;text-align:right}.pg-weight-row{border-top:1px solid var(--line);font-size:.82rem}.pg-weight-row>span{font-weight:700}.pg-weight-row label{display:flex;align-items:center;justify-content:flex-end;gap:.45rem;color:var(--muted);font-size:.76rem;font-weight:600}.pg-weight-row.single label{grid-column:2/4}.pg-weight-row input{width:4rem;padding:.3rem .45rem;border:1px solid var(--line);border-radius:8px;text-align:right;font-weight:700}.pg-weight-total{border-top:2px solid var(--line);background:rgba(15,118,110,.06);font-size:.82rem}.pg-weight-total span{grid-column:1/3;font-weight:700}.pg-weight-total strong{text-align:right}@media (max-width:575.98px){.pg-weight-head,.pg-weight-row,.pg-weight-total{grid-template-columns:1fr auto}.pg-weight-row label{grid-column:2}.pg-weight-row label:nth-of-type(2){grid-column:2}.pg-weight-row>span{grid-row:span 2}}
 .pg-toggles{display:grid;gap:.5rem;margin-bottom:.8rem}
