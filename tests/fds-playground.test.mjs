@@ -163,3 +163,14 @@ test('export dummy sampling punya rekening dummy asal dan tujuan', async () => {
   const again = buildExportRows(generateTransactions(42), DEFAULT_RULES, 42);
   assert.equal(again[0].rekening_asal_dummy, rows[0].rekening_asal_dummy);
 });
+
+test('tiap kanal dinilai dengan batas ambang dan frekuensinya sendiri', async () => {
+  const { riskScore, DEFAULT_RULES } = await import('../src/services/fdsPlaygroundService.js');
+  const base = { amount: 20000000, velocityPerHour: 1, velocityPerDay: 1, hour: 12, newDevice: false, beneficiaryNew: false };
+  // Rp20 jt melewati ambang Mobile Banking (Rp5 jt) tapi di bawah separuh ambang Corporate (Rp50 jt)
+  assert.equal(riskScore({ ...base, channel: 'Mobile Banking' }, DEFAULT_RULES), 25);
+  assert.equal(riskScore({ ...base, channel: 'Internet Banking Corporate' }, DEFAULT_RULES), 0);
+  const custom = JSON.parse(JSON.stringify(DEFAULT_RULES));
+  custom.channelRules['Mobile Banking'].amountThreshold = 100000000;
+  assert.equal(riskScore({ ...base, channel: 'Mobile Banking' }, custom), 0);
+});
