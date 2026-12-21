@@ -14,7 +14,13 @@
           </div>
         </div>
         <div class="sej-side-stack">
-          <div class="sej-side"><label>Cara Main</label><p>Atur panel rule di bawah, baca hasilnya, baru bandingkan dengan tiga preset skenario di bawah panel hasil. Tiap preset dijelaskan isinya dan kenapa hasilnya begitu.</p><button type="button" class="pg-reseed" @click="reseed"><i class="fas fa-dice"></i> Acak ulang aliran (seed {{ seed }})</button></div>
+          <div class="sej-side"><label>Cara Main</label><p>Atur panel rule di bawah, baca hasilnya, baru bandingkan dengan tiga preset skenario di bawah panel hasil. Tiap preset dijelaskan isinya dan kenapa hasilnya begitu.</p><button type="button" class="pg-reseed" @click="reseed"><i class="fas fa-dice"></i> Acak ulang aliran (seed {{ seed }})</button>
+            <div class="pg-export">
+              <button type="button" class="pg-reseed" @click="exportTransactions('csv')"><i class="fas fa-file-csv"></i> Export transaksi (CSV)</button>
+              <button type="button" class="pg-reseed" @click="exportTransactions('json')"><i class="fas fa-file-code"></i> Export transaksi (JSON)</button>
+              <p>Isinya 600 transaksi dummy dari seed ini, lengkap mana yang asli dan mana yang fraud, pola fraud-nya, plus skor risiko dan keputusan blokir/lolos menurut aturanmu sekarang. CSV-nya siap dibuka di Excel.</p>
+            </div>
+          </div>
           <div class="sej-side"><label>Catatan</label><p>Seluruh data di halaman ini simulasi edukatif dengan seed tetap, bukan data nasabah dan bukan ambang rule bank mana pun. Kembali ke <router-link to="/anti-fraud">modul Anti-Fraud</router-link> untuk teorinya.</p></div>
         </div>
       </section>
@@ -202,6 +208,8 @@ import {
   CHANNELS,
   DEFAULT_RULES,
   DEFAULT_WEIGHTS,
+  transactionsToCsv,
+  transactionsToJson,
 } from '../services/fdsPlaygroundService';
 
 export default {
@@ -290,6 +298,21 @@ export default {
       this.seed = (this.seed * 9301 + 49297) % 233280;
       this.transactions = generateTransactions(this.seed);
     },
+    exportTransactions(format) {
+      const isCsv = format === 'csv';
+      const content = isCsv
+        ? transactionsToCsv(this.transactions, this.rules, this.seed)
+        : transactionsToJson(this.transactions, this.rules, this.seed);
+      const blob = new Blob([content], { type: isCsv ? 'text/csv;charset=utf-8' : 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `transaksi-dummy-fds-seed-${this.seed}.${format}`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    },
     curvePoints(field) {
       return this.curve
         .map((point) => `${34 + (point.minRiskScore / 100) * 276},${150 - point[field] * 124}`)
@@ -341,7 +364,7 @@ export default {
 .pg-preset.active{border-color:rgba(15,118,110,.45);background:rgba(238,245,245,.9);box-shadow:0 10px 20px rgba(15,118,110,.1)}
 .pg-preset strong{display:block;font-size:.86rem;font-weight:800;color:var(--ink)}
 .pg-preset span{display:block;margin-top:.1rem;color:var(--muted);font-size:.74rem;line-height:1.4}
-.pg-reseed{margin-top:.6rem;padding:.5rem .8rem;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:.8rem;cursor:pointer}
+.pg-export{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.45rem}.pg-export p{flex-basis:100%}.pg-reseed{margin-top:.6rem;padding:.5rem .8rem;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:.8rem;cursor:pointer}
 .pg-control{margin-bottom:1rem}
 .pg-control label{display:flex;justify-content:space-between;font-size:.84rem;font-weight:700;margin-bottom:.3rem}
 .pg-control input[type=range]{width:100%}
