@@ -182,3 +182,12 @@ test('bobot manual per kanal hanya berlaku di kanal itu', async () => {
   assert.equal(riskScore(tx, rules), 5);
   assert.equal(riskScore({ ...tx, channel: 'ATM' }, rules), 25);
 });
+
+test('fraud QRIS tidak pernah lewat ATM atau CRM', async () => {
+  const { generateTransactions } = await import('../src/services/fdsPlaygroundService.js');
+  for (const seed of [42, 7, 12345]) {
+    const qris = generateTransactions(seed).filter((tx) => tx.pattern === 'qris-gadungan');
+    assert.ok(qris.length > 0);
+    for (const tx of qris) assert.ok(['Mobile Banking', 'Laku Pandai', 'Internet Banking Individual'].includes(tx.channel), tx.channel);
+  }
+});
