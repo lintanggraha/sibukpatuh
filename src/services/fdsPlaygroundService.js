@@ -183,6 +183,7 @@ export const PRESETS = {
   longgar: {
     label: 'Longgar',
     description: 'Friksi minimum, fraud kecil dan samar banyak yang lolos.',
+    why: 'Preset ini meniru bank yang paling takut mengganggu nasabah: ambang nominal tinggi, velocity longgar, sinyal jam ganjil dan perangkat baru dimatikan, garis blokir tinggi. Hasilnya hampir tidak ada nasabah sah terblokir, tetapi hanya fraud yang sangat mencolok yang tertangkap. Cocok sebagai pembanding harga kenyamanan, berbahaya bila dijadikan satu-satunya pagar.',
     rules: {
       amountThreshold: 25000000,
       velocityLimit: 20,
@@ -196,11 +197,13 @@ export const PRESETS = {
   seimbang: {
     label: 'Seimbang',
     description: 'Titik tengah yang biasa dicari tim anti-fraud.',
+    why: 'Semua sinyal dinyalakan dengan ambang menengah dan garis blokir 45, sehingga kombinasi dua sinyal sedang saja sudah cukup memblokir. Mayoritas fraud tertangkap dengan friksi kecil. Inilah wilayah kerja FDS sungguhan: bukan mengejar nol fraud, melainkan kerugian dicegah terbesar per nasabah sah yang terganggu.',
     rules: { ...DEFAULT_RULES },
   },
   ketat: {
     label: 'Ketat',
     description: 'Hampir semua fraud tertangkap, nasabah sah ikut banyak terblokir.',
+    why: 'Ambang diturunkan, rentang jam tidak wajar dilebarkan, garis blokir cuma 30 sehingga satu sinyal kuat saja hampir cukup. Detection rate mendekati sempurna, tetapi seperempat nasabah sah ikut terblokir dan antrean review meledak. Preset ini menunjukkan kenapa mengejar nol fraud itu mahal: alarm yang terlalu cerewet membuat analis berhenti mendengarkan.',
     rules: {
       amountThreshold: 2000000,
       velocityLimit: 4,
