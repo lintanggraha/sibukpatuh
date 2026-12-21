@@ -80,3 +80,31 @@ test('run tidak mengubah data skenario asli', () => {
   assert.equal(JSON.stringify(scenario), snapshot);
   assert.equal(run.history.length, 1);
 });
+
+test('reviewStep mengurutkan ketiga jawaban dan menandai yang paling benar', async () => {
+  const { reviewStep, reviewRun } = await import('../src/services/scenarioEngine.js');
+  for (const scenario of fraudScenarios) {
+    let run = createRun(scenario);
+    while (!run.finished) {
+      const node = getNode(scenario, run.currentNodeId);
+      run = choose(scenario, run, node.choices[node.choices.length - 1].id);
+    }
+    const reviews = reviewRun(scenario, run);
+    assert.equal(reviews.length, run.history.length);
+    for (const review of reviews) {
+      assert.equal(review.choices.length, 3);
+      assert.equal(review.choices[0].isBest, true);
+      assert.equal(review.choices[0].rankLabel, 'Paling benar');
+      assert.ok(review.choices[0].value >= review.choices[1].value);
+      assert.ok(review.choices[1].value >= review.choices[2].value);
+      assert.equal(review.choices.filter((c) => c.chosen).length, 1);
+      assert.ok(review.verdict.length > 0);
+      for (const choice of review.choices) {
+        assert.ok(choice.consequence.length > 0);
+        assert.ok(choice.lesson.length > 0);
+      }
+    }
+    const first = reviewStep(scenario, run.history[0]);
+    assert.equal(first.bestChoiceId, first.choices[0].id);
+  }
+});

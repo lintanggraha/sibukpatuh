@@ -49,10 +49,14 @@
 
       <article class="sej-panel">
         <div class="sej-head"><h3>Rantai taktik dan teknik fraud</h3><span class="sej-chip">{{ visibleCount }} teknik tampil</span></div>
+        <p class="sej-copy">Baca dari kiri ke kanan mengikuti perjalanan serangan: tahap 1 pengintaian sampai tahap 7 pencairan. Tiap kolom satu tahap, kartu di bawahnya teknik yang dipakai pada tahap itu. Klik kartu untuk cara kerja, red flag, dan kontrol penangkalnya.</p>
+        <p v-if="activePattern" class="sej-copy"><span class="mtx-legend matched"></span> Kartu berbingkai merah tebal adalah teknik yang dipakai pola <strong>{{ patternLabel(activePattern) }}</strong>. <span class="mtx-legend dimmed"></span> Kartu pucat bukan bagian pola itu, tetap bisa diklik. Pilih <strong>Semua Pola</strong> untuk melihat semuanya sama terang.</p>
+        <p v-else class="sej-copy">Semua teknik tampil sama terang. Pilih satu pola fraud di atas untuk menyorot jalur teknik yang biasa ditempuh modus tersebut.</p>
         <div class="mtx-scroll">
           <div class="mtx-grid" :style="{ '--mtx-cols': tactics.length }">
-            <section v-for="tactic in tactics" :key="tactic.key" class="mtx-col" :style="{ '--accent': tactic.color }">
+            <section v-for="(tactic, tacticIndex) in tactics" :key="tactic.key" class="mtx-col" :style="{ '--accent': tactic.color }">
               <header class="mtx-col-head">
+                <span class="mtx-step">Tahap {{ tacticIndex + 1 }} dari {{ tactics.length }}{{ tacticIndex < tactics.length - 1 ? ' →' : '' }}</span>
                 <span class="sej-icon"><i :class="'fas ' + tactic.icon"></i></span>
                 <strong>{{ tactic.label }}</strong>
                 <span>{{ tactic.summary }}</span>
@@ -67,7 +71,7 @@
                   :data-search-id="tech.id"
                   @click="activeTechniqueId = tech.id"
                 >
-                  <span class="mtx-cell-top"><span class="mtx-code">{{ tech.id }}</span><span class="mtx-dots"><i v-for="p in tech.patterns" :key="p" :title="patternLabel(p)"></i></span></span>
+                  <span class="mtx-cell-top"><span class="mtx-code">{{ tech.id }}</span><span v-if="isMatched(tech)" class="mtx-badge">dipakai pola ini</span></span>
                   <strong>{{ tech.title }}</strong>
                   <span class="mtx-cell-patterns">{{ tech.patterns.map(patternLabel).join(', ') }}</span>
                 </button>
@@ -76,7 +80,7 @@
             </section>
           </div>
         </div>
-        <p class="sej-copy mt-3 mb-0">Titik kecil pada kartu menandai pola fraud yang memakai teknik tersebut. Di layar sempit matriks berubah menjadi daftar per taktik agar tetap terbaca tanpa teks bertumpuk.</p>
+        <p class="sej-copy mt-3 mb-0">Tulisan kecil di bawah nama teknik adalah pola fraud yang memakai teknik tersebut. Di layar sempit matriks berubah menjadi daftar per tahap agar tetap terbaca tanpa teks bertumpuk.</p>
       </article>
 
       <article v-if="activeTechnique" class="sej-panel sej-inspector">
@@ -297,12 +301,15 @@ a.sej-bar{text-decoration:none;color:inherit}
 .mtx-cell{display:block;width:100%;padding:.66rem .7rem;border-radius:14px;border:1px solid var(--line);border-left:.28rem solid var(--accent);background:rgba(255,255,255,.82);text-align:left;cursor:pointer;transition:opacity .15s ease,border-color .15s ease,box-shadow .15s ease}
 .mtx-cell:hover{border-color:rgba(20,78,114,.28);box-shadow:0 10px 20px rgba(20,78,114,.08)}
 .mtx-cell.active{border-color:rgba(15,118,110,.45);background:rgba(238,245,245,.85);box-shadow:0 12px 24px rgba(15,118,110,.12)}
-.mtx-cell.matched{border-color:rgba(220,38,38,.45);box-shadow:0 10px 20px rgba(220,38,38,.1)}
-.mtx-cell.dimmed{opacity:.32}
+.mtx-cell.matched{border:2px solid rgba(220,38,38,.75);box-shadow:0 10px 20px rgba(220,38,38,.14)}
+.mtx-cell.dimmed{opacity:.58}
 .mtx-cell-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .mtx-code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Courier New",monospace;font-size:.72rem;font-weight:800;color:var(--accent)}
-.mtx-dots{display:inline-flex;gap:.22rem}
-.mtx-dots i{width:.42rem;height:.42rem;border-radius:999px;background:var(--accent);opacity:.55}
+.mtx-badge{font-size:.6rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#b91c1c;background:rgba(220,38,38,.1);border-radius:999px;padding:.12rem .45rem;white-space:nowrap}
+.mtx-step{display:block;margin-bottom:.45rem;font-size:.64rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.mtx-legend{display:inline-block;width:.85rem;height:.85rem;border-radius:.25rem;vertical-align:-.12rem;margin-right:.3rem;background:rgba(255,255,255,.9)}
+.mtx-legend.matched{border:2px solid rgba(220,38,38,.75)}
+.mtx-legend.dimmed{border:1px solid var(--line);opacity:.45}
 .mtx-cell strong{display:block;margin-top:.34rem;font-size:.82rem;font-weight:800;line-height:1.35;color:var(--ink)}
 .mtx-cell-patterns{display:block;margin-top:.3rem;color:var(--muted);font-size:.68rem;line-height:1.4}
 .mtx-detail-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem}

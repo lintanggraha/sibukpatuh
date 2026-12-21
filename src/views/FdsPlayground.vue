@@ -43,17 +43,18 @@
             <span>Melewati batas: +35 skor. Di atas separuhnya: +12.</span>
           </div>
           <div class="pg-control">
-            <label>Skor risiko minimum untuk blokir <strong>{{ rules.minRiskScore }}</strong></label>
+            <label>Garis blokir: skor risiko minimum <strong>{{ rules.minRiskScore }}</strong></label>
             <input type="range" min="0" max="100" step="5" v-model.number="rules.minRiskScore" @input="activePreset = null">
-            <span>Inilah kenop utama trade-off di kurva sebelah.</span>
+            <span>Tiap transaksi mengumpulkan skor 0-100 dari sinyal di atas dan bawah. Bila skornya mencapai angka ini, transaksi diblokir. Makin rendah garisnya, makin banyak fraud tertangkap tapi nasabah sah ikut kena. Inilah kenop utama trade-off di kurva sebelah.</span>
           </div>
           <div class="pg-toggles">
             <label class="pg-toggle"><input type="checkbox" v-model="rules.oddHourEnabled" @change="activePreset = null"> Jam tidak wajar ({{ pad(rules.oddHourStart) }}.00-{{ pad(rules.oddHourEnd) }}.00) <strong>+20</strong></label>
             <label class="pg-toggle"><input type="checkbox" v-model="rules.newDeviceEnabled" @change="activePreset = null"> Perangkat baru <strong>+25</strong></label>
           </div>
           <div class="pg-hours" v-if="rules.oddHourEnabled">
-            <label>Mulai <input type="number" min="0" max="23" v-model.number="rules.oddHourStart" @input="activePreset = null"></label>
-            <label>Selesai <input type="number" min="0" max="23" v-model.number="rules.oddHourEnd" @input="activePreset = null"></label>
+            <label>Jam tidak wajar mulai pukul <input type="number" min="0" max="23" v-model.number="rules.oddHourStart" @input="activePreset = null"></label>
+            <label>sampai pukul <input type="number" min="0" max="23" v-model.number="rules.oddHourEnd" @input="activePreset = null"></label>
+            <span>Transaksi di rentang jam ini dapat +20 skor. Bawaan 00.00-05.00, preset Ketat memakai 22.00-06.00.</span>
           </div>
           <p class="sej-copy pg-note">Penerima baru selalu menyumbang +10. Di dunia nyata sinyalnya ratusan, tapi rasa trade-off-nya sama.</p>
         </article>
