@@ -130,7 +130,7 @@ function fraudTransaction(rng, id, pattern) {
     // QRIS merchant gadungan: nominal kecil-menengah, berulang.
     base.amount = Math.max(50000, logNormalAmount(rng, 750000, 0.7));
     base.hour = 7 + Math.floor(rng() * 16);
-    base.channel = pick(rng, ['Laku Pandai', 'Mobile Banking', 'CRM', 'ATM']);
+    base.channel = pick(rng, ['Mobile Banking', 'Laku Pandai', 'Internet Banking Individual']); // QRIS dibayar dari aplikasi, bukan ATM/CRM
     base.velocityPerHour = 4 + Math.floor(rng() * 10); // 4-13
     base.velocityPerDay = 15 + Math.floor(rng() * 66); // 15-80 per hari
     base.beneficiaryNew = rng() < 0.8;
