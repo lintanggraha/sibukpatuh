@@ -1,0 +1,302 @@
+/**
+ * FDS Playground Service
+ *
+ * Logika inti simulasi fraud detection system: generator aliran transaksi
+ * deterministik (seed tetap), evaluasi rule, dan metrik trade-off.
+ * Semua fungsi murni agar bisa diuji dan hasilnya konsisten.
+ *
+ * Data ini simulasi edukatif, bukan data nasabah dan bukan ambang rule
+ * bank mana pun.
+ */
+
+/* -------------------------------------------------------------------------- */
+/* RNG deterministik (mulberry32)                                             */
+/* -------------------------------------------------------------------------- */
+
+export function createRng(seed = 42) {
+  let state = seed >>> 0;
+  return function next() {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Generator transaksi                                                        */
+/* -------------------------------------------------------------------------- */
+
+const CHANNELS = ['Mobile Banking', 'Internet Banking', 'QRIS', 'Kartu Debit', 'E-Wallet'];
+
+const FRAUD_PATTERNS = [
+  'social-engineering',
+  'mule-velocity',
+  'account-takeover',
+  'qris-gadungan',
+];
+
+export const PATTERN_LABELS = {
+  sah: 'Nasabah sah',
+  'social-engineering': 'Social engineering',
+  'mule-velocity': 'Mule velocity',
+  'account-takeover': 'Account takeover',
+  'qris-gadungan': 'QRIS merchant gadungan',
+};
+
+function pick(rng, list) {
+  return list[Math.floor(rng() * list.length)];
+}
+
+function logNormalAmount(rng, median, spread) {
+  // Pendekatan sederhana: median dikali faktor eksponensial dari rng.
+  const u = Math.max(rng(), 0.0001);
+  const v = Math.max(rng(), 0.0001);
+  const gauss = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  return Math.round((median * Math.exp(spread * gauss)) / 1000) * 1000;
+}
+
+function legitTransaction(rng, id) {
+  // Jam sah terkonsentrasi di jam aktif, sesekali malam.
+  const hourRoll = rng();
+  const hour = hourRoll < 0.85
+    ? 6 + Math.floor(rng() * 17) // 06.00 - 22.59
+    : Math.floor(rng() * 24);
+  return {
+    id,
+    label: 'sah',
+    pattern: 'sah',
+    amount: Math.max(10000, logNormalAmount(rng, 350000, 0.9)),
+    hour,
+    channel: pick(rng, CHANNELS),
+    newDevice: rng() < 0.04,
+    velocityPerHour: 1 + Math.floor(Math.pow(rng(), 2) * 6), // 1-6, condong rendah
+    beneficiaryNew: rng() < 0.12,
+  };
+}
+
+function fraudTransaction(rng, id, pattern) {
+  const base = {
+    id,
+    label: 'fraud',
+    pattern,
+    amount: 0,
+    hour: 0,
+    channel: 'Mobile Banking',
+    newDevice: false,
+    velocityPerHour: 1,
+    beneficiaryNew: true,
+  };
+  if (pattern === 'social-engineering') {
+    // Nasabah ditipu transfer besar, sering di luar jam wajar, penerima baru.
+    base.amount = Math.max(2000000, logNormalAmount(rng, 18000000, 0.7));
+    base.hour = rng() < 0.55 ? Math.floor(rng() * 6) : 6 + Math.floor(rng() * 17);
+    base.channel = pick(rng, ['Mobile Banking', 'Internet Banking']);
+    base.velocityPerHour = 1 + Math.floor(rng() * 3);
+  } else if (pattern === 'mule-velocity') {
+    // Rekening penampung: banyak transaksi menengah dalam sejam.
+    base.amount = Math.max(500000, logNormalAmount(rng, 4500000, 0.6));
+    base.hour = 6 + Math.floor(rng() * 18);
+    base.channel = pick(rng, ['Mobile Banking', 'E-Wallet']);
+    base.velocityPerHour = 8 + Math.floor(rng() * 18); // 8-25
+  } else if (pattern === 'account-takeover') {
+    // Akun diambil alih: perangkat baru, jam ganjil, nominal menguras saldo.
+    base.amount = Math.max(1000000, logNormalAmount(rng, 9000000, 0.8));
+    base.hour = rng() < 0.7 ? Math.floor(rng() * 7) : Math.floor(rng() * 24);
+    base.channel = pick(rng, ['Mobile Banking', 'Internet Banking']);
+    base.newDevice = rng() < 0.9;
+    base.velocityPerHour = 2 + Math.floor(rng() * 6);
+  } else {
+    // QRIS merchant gadungan: nominal kecil-menengah, berulang.
+    base.amount = Math.max(50000, logNormalAmount(rng, 750000, 0.7));
+    base.hour = 7 + Math.floor(rng() * 16);
+    base.channel = 'QRIS';
+    base.velocityPerHour = 4 + Math.floor(rng() * 10); // 4-13
+    base.beneficiaryNew = rng() < 0.8;
+  }
+  return base;
+}
+
+/**
+ * Bangun aliran transaksi simulasi.
+ * @param {number} seed
+ * @param {number} total jumlah transaksi (default 600)
+ * @param {number} fraudRate proporsi fraud (default 0.08)
+ */
+export function generateTransactions(seed = 42, total = 600, fraudRate = 0.08) {
+  const rng = createRng(seed);
+  const fraudCount = Math.round(total * fraudRate);
+  const transactions = [];
+  for (let i = 0; i < total - fraudCount; i += 1) {
+    transactions.push(legitTransaction(rng, `TX-${String(i + 1).padStart(4, '0')}`));
+  }
+  for (let i = 0; i < fraudCount; i += 1) {
+    const pattern = FRAUD_PATTERNS[i % FRAUD_PATTERNS.length];
+    transactions.push(fraudTransaction(rng, `TX-${String(total - fraudCount + i + 1).padStart(4, '0')}`, pattern));
+  }
+  // Acak urutan secara deterministik agar fraud tersebar di aliran.
+  for (let i = transactions.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    [transactions[i], transactions[j]] = [transactions[j], transactions[i]];
+  }
+  return transactions;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Rule dan skor risiko                                                       */
+/* -------------------------------------------------------------------------- */
+
+export const DEFAULT_RULES = {
+  amountThreshold: 5000000, // rupiah
+  velocityLimit: 8, // transaksi per jam
+  oddHourEnabled: true,
+  oddHourStart: 0, // jam mulai tidak wajar (inklusif)
+  oddHourEnd: 5, // jam selesai tidak wajar (eksklusif)
+  newDeviceEnabled: true,
+  minRiskScore: 45, // 0-100
+};
+
+export const PRESETS = {
+  longgar: {
+    label: 'Longgar',
+    description: 'Friksi minimum, fraud kecil dan samar banyak yang lolos.',
+    rules: {
+      amountThreshold: 25000000,
+      velocityLimit: 20,
+      oddHourEnabled: false,
+      oddHourStart: 0,
+      oddHourEnd: 5,
+      newDeviceEnabled: false,
+      minRiskScore: 55,
+    },
+  },
+  seimbang: {
+    label: 'Seimbang',
+    description: 'Titik tengah yang biasa dicari tim anti-fraud.',
+    rules: { ...DEFAULT_RULES },
+  },
+  ketat: {
+    label: 'Ketat',
+    description: 'Hampir semua fraud tertangkap, nasabah sah ikut banyak terblokir.',
+    rules: {
+      amountThreshold: 2000000,
+      velocityLimit: 4,
+      oddHourEnabled: true,
+      oddHourStart: 22,
+      oddHourEnd: 6,
+      newDeviceEnabled: true,
+      minRiskScore: 30,
+    },
+  },
+};
+
+function isOddHour(hour, rules) {
+  if (!rules.oddHourEnabled) return false;
+  const { oddHourStart: start, oddHourEnd: end } = rules;
+  if (start === end) return false;
+  if (start < end) return hour >= start && hour < end;
+  return hour >= start || hour < end; // rentang melewati tengah malam
+}
+
+/**
+ * Skor risiko gabungan 0-100 dari sinyal transaksi terhadap rule aktif.
+ * Sinyal yang rule-nya mati tidak menyumbang skor.
+ */
+export function riskScore(tx, rules) {
+  let score = 0;
+  if (tx.amount >= rules.amountThreshold) score += 45;
+  else if (tx.amount >= rules.amountThreshold / 2) score += 20;
+  if (tx.velocityPerHour > rules.velocityLimit) score += 35;
+  else if (tx.velocityPerHour > rules.velocityLimit / 2) score += 12;
+  if (isOddHour(tx.hour, rules)) score += 20;
+  if (rules.newDeviceEnabled && tx.newDevice) score += 25;
+  if (tx.beneficiaryNew) score += 10;
+  return Math.min(100, score);
+}
+
+export function isBlocked(tx, rules) {
+  return riskScore(tx, rules) >= rules.minRiskScore;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Metrik                                                                     */
+/* -------------------------------------------------------------------------- */
+
+// Asumsi simulasi: tiap nasabah sah terblokir menimbulkan biaya friksi
+// (komplain, gagal transaksi, churn) senilai ini. Angka edukatif.
+export const FRICTION_COST_PER_FP = 150000;
+
+export function evaluateRules(transactions, rules) {
+  let tp = 0;
+  let fn = 0;
+  let fp = 0;
+  let tn = 0;
+  let preventedLoss = 0;
+  let escapedLoss = 0;
+  const blocked = [];
+  const escaped = [];
+
+  for (const tx of transactions) {
+    const score = riskScore(tx, rules);
+    const hit = score >= rules.minRiskScore;
+    const row = { ...tx, score, blocked: hit };
+    if (tx.label === 'fraud' && hit) {
+      tp += 1;
+      preventedLoss += tx.amount;
+      blocked.push(row);
+    } else if (tx.label === 'fraud') {
+      fn += 1;
+      escapedLoss += tx.amount;
+      escaped.push(row);
+    } else if (hit) {
+      fp += 1;
+      blocked.push(row);
+    } else {
+      tn += 1;
+    }
+  }
+
+  const totalFraud = tp + fn;
+  const totalLegit = fp + tn;
+  return {
+    tp,
+    fn,
+    fp,
+    tn,
+    totalFraud,
+    totalLegit,
+    detectionRate: totalFraud ? tp / totalFraud : 0,
+    falsePositiveRatio: totalLegit ? fp / totalLegit : 0,
+    precision: tp + fp ? tp / (tp + fp) : 0,
+    preventedLoss,
+    escapedLoss,
+    frictionCost: fp * FRICTION_COST_PER_FP,
+    blocked,
+    escaped,
+  };
+}
+
+/**
+ * Kurva trade-off: sapu skor risiko minimum dari 0 sampai 100,
+ * kembalikan detection rate dan false positive ratio di tiap titik.
+ */
+export function tradeoffCurve(transactions, rules) {
+  const points = [];
+  for (let minRiskScore = 0; minRiskScore <= 100; minRiskScore += 5) {
+    const result = evaluateRules(transactions, { ...rules, minRiskScore });
+    points.push({
+      minRiskScore,
+      detectionRate: result.detectionRate,
+      falsePositiveRatio: result.falsePositiveRatio,
+    });
+  }
+  return points;
+}
+
+export function formatRupiah(value) {
+  if (value >= 1e9) return `Rp${(value / 1e9).toFixed(2).replace('.', ',')} M`;
+  if (value >= 1e6) return `Rp${(value / 1e6).toFixed(1).replace('.', ',')} jt`;
+  if (value >= 1e3) return `Rp${Math.round(value / 1e3)} rb`;
+  return `Rp${value}`;
+}

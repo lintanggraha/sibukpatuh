@@ -1,0 +1,269 @@
+<template>
+  <div class="sej-page">
+    <div class="sej-shell">
+      <section class="sej-hero">
+        <div>
+          <span class="sej-kicker"><i class="fas fa-sliders-h"></i>FDS Playground</span>
+          <h1 class="sej-title">Mainkan Ambang Rule-nya</h1>
+          <p class="sej-lede">Ini ruang kontrol mini: 600 transaksi simulasi mengalir, sebagian fraud dari empat pola yang umum di Indonesia. Geser ambang rule-nya dan lihat sendiri tarik-menariknya. Makin ketat, makin banyak fraud tertangkap, tapi nasabah sah ikut terblokir. Tidak ada ambang yang sempurna, yang ada ambang yang jujur soal harganya.</p>
+          <div class="sej-metrics">
+            <div class="sej-metric"><label>Transaksi</label><strong>{{ transactions.length }}</strong><span>Aliran simulasi satu hari.</span></div>
+            <div class="sej-metric"><label>Fraud di Aliran</label><strong>{{ result.totalFraud }}</strong><span>Empat pola, label tersembunyi dari rule.</span></div>
+            <div class="sej-metric"><label>Detection Rate</label><strong>{{ pct(result.detectionRate) }}</strong><span>{{ result.tp }} tertangkap, {{ result.fn }} lolos.</span></div>
+            <div class="sej-metric"><label>False Positive</label><strong>{{ pct(result.falsePositiveRatio) }}</strong><span>{{ result.fp }} nasabah sah ikut terblokir.</span></div>
+          </div>
+        </div>
+        <div class="sej-side-stack">
+          <div class="sej-side">
+            <label>Preset Skenario</label>
+            <div class="pg-presets">
+              <button v-for="(preset, key) in presets" :key="key" type="button" class="pg-preset" :class="{ active: activePreset === key }" @click="applyPreset(key)">
+                <strong>{{ preset.label }}</strong><span>{{ preset.description }}</span>
+              </button>
+            </div>
+            <button type="button" class="pg-reseed" @click="reseed"><i class="fas fa-dice"></i> Acak ulang aliran (seed {{ seed }})</button>
+          </div>
+          <div class="sej-side"><label>Catatan</label><p>Seluruh data di halaman ini simulasi edukatif dengan seed tetap, bukan data nasabah dan bukan ambang rule bank mana pun. Kembali ke <router-link to="/anti-fraud">modul Anti-Fraud</router-link> untuk teorinya.</p></div>
+        </div>
+      </section>
+
+      <div class="sej-grid two">
+        <article class="sej-panel">
+          <div class="sej-head"><h3>Panel Rule</h3><span class="sej-chip">langsung menghitung ulang</span></div>
+          <p class="sej-copy">Setiap sinyal menyumbang skor risiko. Transaksi diblokir bila skor gabungannya mencapai skor minimum. Matikan sinyalnya, sumbangannya hilang.</p>
+
+          <div class="pg-control">
+            <label>Ambang nominal <strong>{{ formatRupiah(rules.amountThreshold) }}</strong></label>
+            <input type="range" min="1000000" max="50000000" step="1000000" v-model.number="rules.amountThreshold" @input="activePreset = null">
+            <span>Di atas ambang: +45 skor. Di atas separuhnya: +20.</span>
+          </div>
+          <div class="pg-control">
+            <label>Batas velocity <strong>{{ rules.velocityLimit }} transaksi/jam</strong></label>
+            <input type="range" min="2" max="25" step="1" v-model.number="rules.velocityLimit" @input="activePreset = null">
+            <span>Melewati batas: +35 skor. Di atas separuhnya: +12.</span>
+          </div>
+          <div class="pg-control">
+            <label>Skor risiko minimum untuk blokir <strong>{{ rules.minRiskScore }}</strong></label>
+            <input type="range" min="0" max="100" step="5" v-model.number="rules.minRiskScore" @input="activePreset = null">
+            <span>Inilah kenop utama trade-off di kurva sebelah.</span>
+          </div>
+          <div class="pg-toggles">
+            <label class="pg-toggle"><input type="checkbox" v-model="rules.oddHourEnabled" @change="activePreset = null"> Jam tidak wajar ({{ pad(rules.oddHourStart) }}.00-{{ pad(rules.oddHourEnd) }}.00) <strong>+20</strong></label>
+            <label class="pg-toggle"><input type="checkbox" v-model="rules.newDeviceEnabled" @change="activePreset = null"> Perangkat baru <strong>+25</strong></label>
+          </div>
+          <div class="pg-hours" v-if="rules.oddHourEnabled">
+            <label>Mulai <input type="number" min="0" max="23" v-model.number="rules.oddHourStart" @input="activePreset = null"></label>
+            <label>Selesai <input type="number" min="0" max="23" v-model.number="rules.oddHourEnd" @input="activePreset = null"></label>
+          </div>
+          <p class="sej-copy pg-note">Penerima baru selalu menyumbang +10. Di dunia nyata sinyalnya ratusan, tapi rasa trade-off-nya sama.</p>
+        </article>
+
+        <article class="sej-panel">
+          <div class="sej-head"><h3>Hasilnya</h3><span class="sej-chip">presisi {{ pct(result.precision) }}</span></div>
+          <div class="pg-matrix">
+            <div class="pg-cell good"><label>Fraud tertangkap (TP)</label><strong>{{ result.tp }}</strong></div>
+            <div class="pg-cell bad"><label>Fraud lolos (FN)</label><strong>{{ result.fn }}</strong></div>
+            <div class="pg-cell warn"><label>Sah terblokir (FP)</label><strong>{{ result.fp }}</strong></div>
+            <div class="pg-cell neutral"><label>Sah lolos (TN)</label><strong>{{ result.tn }}</strong></div>
+          </div>
+          <div class="pg-money">
+            <div><label>Kerugian dicegah</label><strong>{{ formatRupiah(result.preventedLoss) }}</strong></div>
+            <div><label>Kerugian lolos</label><strong>{{ formatRupiah(result.escapedLoss) }}</strong></div>
+            <div><label>Biaya friksi simulasi</label><strong>{{ formatRupiah(result.frictionCost) }}</strong><span>asumsi Rp150 rb per nasabah sah terblokir</span></div>
+          </div>
+
+          <h4 class="pg-subtitle">Kurva trade-off skor minimum</h4>
+          <svg class="pg-curve" viewBox="0 0 320 180" role="img" aria-label="Kurva detection rate dan false positive ratio terhadap skor risiko minimum">
+            <line x1="34" y1="10" x2="34" y2="150" class="pg-axis" />
+            <line x1="34" y1="150" x2="310" y2="150" class="pg-axis" />
+            <polyline :points="curvePoints('detectionRate')" class="pg-line det" fill="none" />
+            <polyline :points="curvePoints('falsePositiveRatio')" class="pg-line fpr" fill="none" />
+            <circle :cx="markerX" :cy="markerY('detectionRate')" r="4" class="pg-dot det" />
+            <circle :cx="markerX" :cy="markerY('falsePositiveRatio')" r="4" class="pg-dot fpr" />
+            <text x="34" y="168" class="pg-axis-label">skor min 0</text>
+            <text x="262" y="168" class="pg-axis-label">skor min 100</text>
+            <text x="2" y="20" class="pg-axis-label">100%</text>
+          </svg>
+          <div class="pg-legend">
+            <span><i class="pg-swatch det"></i>Detection rate</span>
+            <span><i class="pg-swatch fpr"></i>False positive ratio</span>
+            <span>Titik = posisi kenopmu sekarang</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="sej-grid two">
+        <article class="sej-panel">
+          <div class="sej-head"><h3>Contoh yang terblokir</h3><span class="sej-chip">{{ result.blocked.length }} transaksi</span></div>
+          <div class="sej-cards">
+            <div v-for="tx in result.blocked.slice(0, 6)" :key="tx.id" class="sej-card">
+              <div class="sej-card-top"><span class="sej-icon"><i class="fas fa-ban"></i></span><span>{{ tx.id }} - skor {{ tx.score }}</span></div>
+              <strong>{{ formatRupiah(tx.amount) }} - {{ patternLabel(tx) }}</strong>
+              <p>{{ tx.channel }}, jam {{ pad(tx.hour) }}.00, {{ tx.velocityPerHour }}x/jam{{ tx.newDevice ? ', perangkat baru' : '' }}{{ tx.beneficiaryNew ? ', penerima baru' : '' }}.</p>
+            </div>
+            <p v-if="!result.blocked.length" class="sej-copy">Tidak ada yang terblokir. Rule se-longgar ini sama saja tidak punya pagar.</p>
+          </div>
+        </article>
+        <article class="sej-panel">
+          <div class="sej-head"><h3>Fraud yang lolos</h3><span class="sej-chip">{{ result.escaped.length }} transaksi</span></div>
+          <div class="sej-cards">
+            <div v-for="tx in result.escaped.slice(0, 6)" :key="tx.id" class="sej-card">
+              <div class="sej-card-top"><span class="sej-icon"><i class="fas fa-ghost"></i></span><span>{{ tx.id }} - skor {{ tx.score }}</span></div>
+              <strong>{{ formatRupiah(tx.amount) }} - {{ patternLabel(tx) }}</strong>
+              <p>{{ tx.channel }}, jam {{ pad(tx.hour) }}.00, {{ tx.velocityPerHour }}x/jam{{ tx.newDevice ? ', perangkat baru' : '' }}{{ tx.beneficiaryNew ? ', penerima baru' : '' }}. Di bawah ambang, jadi lewat.</p>
+            </div>
+            <p v-if="!result.escaped.length" class="sej-copy">Tidak ada fraud yang lolos. Cek harga friksinya di panel hasil sebelum merayakan.</p>
+          </div>
+        </article>
+      </div>
+
+      <article class="sej-panel">
+        <div class="sej-head"><h3>Kenapa tidak ada ambang sempurna</h3></div>
+        <p class="sej-copy">Karena distribusi nasabah sah dan penipu itu tumpang tindih. Nasabah yang baru ganti HP lalu transfer besar tengah malam untuk keperluan keluarga terlihat persis seperti account takeover. Penipu yang sabar, nominal kecil, jam wajar, terlihat persis seperti nasabah biasa. Setiap ambang hanya memilih kesalahan mana yang lebih rela ditanggung: kerugian fraud, atau friksi dan komplain nasabah sah.</p>
+        <p class="sej-copy">Itulah kenapa FDS sungguhan tidak berhenti di rule. Skor menengah masuk antrean analis, bukan langsung diblokir. Feedback dari keputusan analis menggeser ambang dari waktu ke waktu. Dan metriknya selalu dibaca berpasangan, detection rate bersama false positive ratio, tidak pernah sendirian. Lanjut baca di <router-link to="/anti-fraud">modul Anti-Fraud</router-link>, terutama topik alert tuning dan metrik yang sehat.</p>
+      </article>
+    </div>
+  </div>
+</template>
+
+<script>
+import {
+  generateTransactions,
+  evaluateRules,
+  tradeoffCurve,
+  formatRupiah,
+  PRESETS,
+  PATTERN_LABELS,
+} from '../services/fdsPlaygroundService';
+
+export default {
+  name: 'FdsPlayground',
+  data() {
+    return {
+      seed: 42,
+      presets: PRESETS,
+      activePreset: 'seimbang',
+      rules: { ...PRESETS.seimbang.rules },
+      transactions: generateTransactions(42),
+    };
+  },
+  computed: {
+    result() {
+      return evaluateRules(this.transactions, this.rules);
+    },
+    curve() {
+      return tradeoffCurve(this.transactions, this.rules);
+    },
+    markerX() {
+      return 34 + (this.rules.minRiskScore / 100) * 276;
+    },
+  },
+  methods: {
+    formatRupiah,
+    pct(value) {
+      return `${(value * 100).toFixed(1).replace('.', ',')}%`;
+    },
+    pad(hour) {
+      return String(hour).padStart(2, '0');
+    },
+    patternLabel(tx) {
+      return PATTERN_LABELS[tx.pattern] || tx.pattern;
+    },
+    applyPreset(key) {
+      this.activePreset = key;
+      this.rules = { ...PRESETS[key].rules };
+    },
+    reseed() {
+      this.seed = (this.seed * 9301 + 49297) % 233280;
+      this.transactions = generateTransactions(this.seed);
+    },
+    curvePoints(field) {
+      return this.curve
+        .map((point) => `${34 + (point.minRiskScore / 100) * 276},${150 - point[field] * 140}`)
+        .join(' ');
+    },
+    markerY(field) {
+      const point = this.curve.find((p) => p.minRiskScore === this.rules.minRiskScore)
+        || this.curve[this.curve.length - 1];
+      return 150 - point[field] * 140;
+    },
+  },
+};
+</script>
+
+<style scoped>
+.sej-page{--ink:#14263b;--muted:#5c6776;--line:rgba(20,38,59,.1);--shell:linear-gradient(180deg,#f6f1e8 0%,#edf5f4 100%);color:var(--ink);padding:.25rem;border-radius:32px;background:var(--shell)}
+.sej-shell{display:grid;gap:1rem}
+.sej-hero{display:grid;grid-template-columns:1.55fr .9fr;gap:1.2rem;align-items:stretch;padding:1.45rem;border-radius:28px;overflow:hidden;position:relative;background:radial-gradient(circle at top right,rgba(247,208,156,.86),transparent 30%),radial-gradient(circle at bottom left,rgba(155,214,205,.68),transparent 28%),linear-gradient(135deg,#17324d 0%,#1f4d6f 48%,#f2e0bf 100%);box-shadow:0 20px 44px rgba(15,23,42,.09)}
+.sej-hero>*{position:relative;z-index:1}
+.sej-kicker{display:inline-flex;align-items:center;gap:.45rem;padding:.35rem .7rem;border-radius:999px;background:rgba(255,250,242,.18);color:rgba(255,250,242,.92);font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.sej-title{margin:1rem 0 .7rem;color:#fffaf2;font-size:clamp(2rem,3.8vw,3rem);font-weight:800;line-height:1.04}
+.sej-lede{margin:0;max-width:700px;color:rgba(255,250,242,.82);line-height:1.7}
+.sej-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:.65rem;margin-top:1.1rem}
+.sej-metric,.sej-side,.sej-panel{border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,251,245,.98) 0%,rgba(246,251,252,.98) 100%);box-shadow:0 14px 28px rgba(15,23,42,.05)}
+.sej-metric{padding:.68rem .74rem;border-radius:16px;background:rgba(255,250,242,.12);border-color:rgba(255,255,255,.18);min-height:96px;display:flex;flex-direction:column}
+.sej-metric label,.sej-side label{display:block;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.sej-metric label{color:rgba(255,250,242,.7);margin-bottom:.35rem}
+.sej-metric strong{display:block;color:#fffaf2;font-size:1.5rem;font-weight:800;line-height:1}
+.sej-metric span{display:block;margin-top:.34rem;color:rgba(255,250,242,.72);font-size:.76rem}
+.sej-side-stack{display:grid;gap:.85rem}
+.sej-side{padding:.8rem .86rem;border-radius:18px;background:rgba(255,250,242,.78);border-color:rgba(255,255,255,.24)}
+.sej-side label{color:var(--muted);margin-bottom:.4rem}
+.sej-side p{margin:.55rem 0 0;color:var(--muted);line-height:1.55;font-size:.84rem}
+.sej-grid{display:grid;gap:1rem}
+.sej-grid.two{grid-template-columns:1.06fr .94fr}
+.sej-panel{padding:1rem;border-radius:20px}
+.sej-head{display:flex;align-items:center;justify-content:space-between;gap:.85rem;margin-bottom:.7rem}
+.sej-head h3{margin:0;font-size:.98rem;font-weight:800}
+.sej-chip{display:inline-flex;align-items:center;padding:.24rem .52rem;border-radius:999px;background:rgba(20,38,59,.08);font-size:.7rem;font-weight:700}
+.sej-copy{margin:0 0 .85rem;color:var(--muted);line-height:1.6;font-size:.84rem}
+.sej-cards{display:grid;gap:.65rem;grid-template-columns:repeat(2,1fr)}
+.sej-card{display:block;width:100%;padding:.76rem .8rem;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.75);text-align:left}
+.sej-card-top{display:flex;align-items:center;justify-content:space-between;gap:.55rem;color:var(--muted);font-size:.64rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.sej-icon{width:1.9rem;height:1.9rem;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(20,78,114,.12);font-size:.8rem}
+.sej-card strong{display:block;margin-top:.42rem;font-size:.86rem;font-weight:800}
+.sej-card p{margin:.22rem 0 0;color:var(--muted);font-size:.72rem;line-height:1.4}
+.pg-presets{display:grid;gap:.5rem}
+.pg-preset{display:block;width:100%;padding:.55rem .7rem;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.75);text-align:left;cursor:pointer}
+.pg-preset.active{border-color:rgba(15,118,110,.45);background:rgba(238,245,245,.9);box-shadow:0 10px 20px rgba(15,118,110,.1)}
+.pg-preset strong{display:block;font-size:.86rem;font-weight:800;color:var(--ink)}
+.pg-preset span{display:block;margin-top:.1rem;color:var(--muted);font-size:.74rem;line-height:1.4}
+.pg-reseed{margin-top:.6rem;padding:.5rem .8rem;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:.8rem;cursor:pointer}
+.pg-control{margin-bottom:1rem}
+.pg-control label{display:flex;justify-content:space-between;font-size:.84rem;font-weight:700;margin-bottom:.3rem}
+.pg-control input[type=range]{width:100%}
+.pg-control span{display:block;color:var(--muted);font-size:.74rem;margin-top:.2rem}
+.pg-toggles{display:grid;gap:.5rem;margin-bottom:.8rem}
+.pg-toggle{display:flex;gap:.5rem;align-items:center;font-size:.84rem;cursor:pointer}
+.pg-hours{display:flex;gap:1rem;margin-bottom:.8rem;font-size:.84rem}
+.pg-hours input{width:4.5rem;padding:.3rem .45rem;border-radius:10px;border:1px solid var(--line)}
+.pg-note{margin-top:.4rem}
+.pg-matrix{display:grid;grid-template-columns:repeat(2,1fr);gap:.65rem;margin-bottom:.9rem}
+.pg-cell{display:block;padding:.7rem .8rem;border-radius:16px;border:1px solid var(--line)}
+.pg-cell label{display:block;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.pg-cell strong{display:block;margin-top:.25rem;font-size:1.6rem;font-weight:800;line-height:1}
+.pg-cell.good{background:rgba(15,118,110,.1)}
+.pg-cell.bad{background:rgba(185,28,28,.09)}
+.pg-cell.warn{background:rgba(217,119,6,.12)}
+.pg-cell.neutral{background:rgba(20,38,59,.05)}
+.pg-money{display:grid;grid-template-columns:repeat(3,1fr);gap:.65rem;margin-bottom:1rem}
+.pg-money label{display:block;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.pg-money strong{display:block;margin-top:.25rem;font-size:1.05rem;font-weight:800}
+.pg-money span{display:block;color:var(--muted);font-size:.7rem;margin-top:.15rem}
+.pg-subtitle{margin:0 0 .4rem;font-size:.86rem;font-weight:800}
+.pg-curve{width:100%;height:auto}
+.pg-axis{stroke:rgba(20,38,59,.25);stroke-width:1}
+.pg-axis-label{font-size:9px;fill:var(--muted)}
+.pg-line{stroke-width:2.5;stroke-linejoin:round}
+.pg-line.det{stroke:#0f766e}
+.pg-line.fpr{stroke:#d97706}
+.pg-dot.det{fill:#0f766e}
+.pg-dot.fpr{fill:#d97706}
+.pg-legend{display:flex;flex-wrap:wrap;gap:1rem;color:var(--muted);font-size:.76rem;margin-top:.3rem}
+.pg-swatch{display:inline-block;width:.8rem;height:.28rem;border-radius:999px;margin-right:.35rem;vertical-align:middle}
+.pg-swatch.det{background:#0f766e}
+.pg-swatch.fpr{background:#d97706}
+@media (max-width:1199.98px){.sej-hero,.sej-grid.two,.sej-metrics,.sej-cards{grid-template-columns:1fr}.pg-money{grid-template-columns:1fr}}
+[data-bs-theme="dark"] .sej-card,[data-bs-theme="dark"] .pg-preset{background:rgba(30,41,59,.6);border-color:rgba(255,255,255,.1)}
+[data-bs-theme="dark"] .sej-panel{background:rgba(30,41,59,.55)}
+</style>

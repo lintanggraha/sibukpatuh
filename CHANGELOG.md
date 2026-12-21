@@ -4,6 +4,10 @@ Semua perubahan signifikan pada proyek **SibukPatuh** akan dicatat di file ini.
 
 ## [2026-12-21]
 
+- 🎮 **Feature:** FDS Playground di `/anti-fraud/playground`: simulasi interaktif 600 transaksi deterministik dengan panel rule (ambang nominal, velocity, jam tidak wajar, perangkat baru, skor risiko minimum), preset Longgar/Seimbang/Ketat, kurva trade-off detection rate melawan false positive, dan estimasi kerugian dicegah lawan biaya friksi. Logika inti di `fdsPlaygroundService` dengan unit test.
+- 🎮 **Feature:** Lab Skenario Fraud di `/anti-fraud/lab`: tabletop exercise interaktif tiga skenario (lonjakan transfer ke rekening penampung, gelombang account takeover setelah phishing, QRIS merchant gadungan) dengan enam titik keputusan bercabang, skor kerugian dicegah, friksi nasabah, dan waktu deteksi, plus pembahasan tiap keputusan. Mesin state murni di `scenarioEngine.js` dengan unit test yang memvalidasi semua jalur.
+
+- ♟️ **Feature:** Matriks Taktik Fraud di `/anti-fraud/matriks`: peta rantai serangan fraud ala ATT&CK dengan 7 taktik dan 28 teknik, filter per pola fraud, pencarian, panel detail berisi cara kerja, sinyal, red flag, pola terkait, dan kontrol penangkal yang dirujuk umum ke ISO 27001, NIST CSF, SEOJK, POJK, serta UU PDP. Terdaftar di navigasi, sitemap, prerender, dan pencarian global, dengan unit test integritas data matriks.
 - ✨ **Feature:** Modul Anti-Fraud & Fraud Detection di `/anti-fraud`: anatomi FDS, rule vs model, alert tuning, tujuh pola fraud umum di Indonesia beserta red flag, respons dan eskalasi, metrik yang sehat, dan pemetaan ke SEOJK, POJK, UU PDP, ISO 27001, serta NIST CSF. Terdaftar di navigasi, sitemap, prerender, dan pencarian global.
 - 🛡️ **Security:** Sanitasi output AI pada Checklist Tools dengan DOMPurify sebelum dirender sebagai HTML.
 - 🔍 **SEO:** Sitemap dilengkapi halaman Panduan Praktis dan Panduan Resiliensi OJK (24 URL, selaras dengan halaman prerender), lastmod diperbarui.

@@ -230,6 +230,15 @@ const SOURCES = [
     shape: 'requirement',
   },
   {
+    file: 'fraud_matrix',
+    framework: 'fraud_matrix',
+    label: 'Matriks Taktik Fraud',
+    route: 'fraud_matrix',
+    icon: 'fa-chess-knight',
+    color: '#dc2626',
+    shape: 'requirement',
+  },
+  {
     file: 'breaches',
     framework: 'breaches',
     label: 'Pusat Intelijen',
@@ -400,6 +409,9 @@ const NORMALIZERS = {
         item.summary,
         item.focus,
         item.evidence,
+        item.signals,
+        item.red_flags,
+        item.patterns,
         item.owner,
         item.cadence,
         item.scoring,
@@ -564,7 +576,7 @@ function normalizeSource(source, raw, lang) {
   const normalizer = NORMALIZERS[source.shape];
   if (!normalizer) return [];
 
-  const items = Array.isArray(raw) ? raw : raw?.controls || [];
+  const items = Array.isArray(raw) ? raw : raw?.controls || raw?.techniques || [];
   return items
     .map((item) => {
       const normalized = normalizer(item);
