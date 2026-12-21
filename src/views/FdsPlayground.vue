@@ -27,7 +27,7 @@
           <div class="pg-control">
             <label>Ambang nominal <strong>{{ formatRupiah(rules.amountThreshold) }}</strong></label>
             <input type="range" min="1000000" max="50000000" step="1000000" v-model.number="rules.amountThreshold" @input="activePreset = null">
-            <span>Di atas ambang: +45 skor. Di atas separuhnya: +20.</span>
+            <span>Di atas ambang: +{{ activeWeights.amountOver }} skor. Di atas separuhnya: +{{ activeWeights.amountHalf }}.</span>
           </div>
           <div class="pg-control">
             <label>Batas velocity <strong>{{ rules.velocityLimit }}x {{ rules.velocityUnit === 'day' ? 'per hari' : 'per jam' }}</strong></label>
@@ -36,21 +36,42 @@
               <button type="button" :class="{ active: rules.velocityUnit === 'day' }" @click="setVelocityUnit('day')">Per hari</button>
             </div>
             <input type="range" min="1" max="100" step="1" v-model.number="rules.velocityLimit" @input="activePreset = null">
-            <span>Frekuensi transaksi dari rekening yang sama. Melewati batas {{ rules.velocityLimit }}x {{ rules.velocityUnit === 'day' ? 'sehari' : 'sejam' }}: +35 skor. Di atas separuhnya: +12. Maksimum 100x.</span>
+            <span>Frekuensi transaksi dari rekening yang sama. Melewati batas: +{{ activeWeights.velocityOver }} skor. Di atas separuhnya: +{{ activeWeights.velocityHalf }}. Maksimum 100x.</span>
           </div>
           <div class="pg-control">
             <label>Garis blokir: skor risiko minimum <strong>{{ rules.minRiskScore }}</strong></label>
             <input type="range" min="0" max="100" step="5" v-model.number="rules.minRiskScore" @input="activePreset = null">
             <span>Tiap transaksi mengumpulkan skor 0-100 dari sinyal di atas dan bawah. Bila skornya mencapai angka ini, transaksi diblokir. Makin rendah garisnya, makin banyak fraud tertangkap tapi nasabah sah ikut kena. Inilah kenop utama trade-off di kurva sebelah.</span>
           </div>
+          <div class="pg-scoring">
+            <label class="pg-channels-label">Cara menentukan skor tiap parameter</label>
+            <div class="pg-unit" role="group" aria-label="Mode skoring">
+              <button type="button" :class="{ active: rules.scoringMode === 'auto' }" @click="setScoringMode('auto')">Skoring otomatis</button>
+              <button type="button" :class="{ active: rules.scoringMode === 'manual' }" @click="setScoringMode('manual')">Atur skor sendiri</button>
+            </div>
+            <span class="pg-channel-note" v-if="rules.scoringMode === 'auto'">Bobot bawaan dipakai: nominal +45, velocity +35, perangkat baru +25, jam tidak wajar +20, penerima baru +10. Kamu cukup menggeser garis blokir di atas.</span>
+            <template v-else>
+              <span class="pg-channel-note">Tentukan sendiri berapa poin tiap parameter berdasarkan realita di tempatmu, lalu garis blokir di atas menentukan total minimum untuk memblokir. Skor total tetap mentok 100.</span>
+              <div class="pg-weights">
+                <label>Nominal melewati ambang <input type="number" min="0" max="100" v-model.number="rules.weights.amountOver" @input="activePreset = null"> poin</label>
+                <label>Nominal di atas separuh ambang <input type="number" min="0" max="100" v-model.number="rules.weights.amountHalf" @input="activePreset = null"> poin</label>
+                <label>Velocity melewati batas <input type="number" min="0" max="100" v-model.number="rules.weights.velocityOver" @input="activePreset = null"> poin</label>
+                <label>Velocity di atas separuh batas <input type="number" min="0" max="100" v-model.number="rules.weights.velocityHalf" @input="activePreset = null"> poin</label>
+                <label>Jam tidak wajar <input type="number" min="0" max="100" v-model.number="rules.weights.oddHour" @input="activePreset = null"> poin</label>
+                <label>Perangkat baru <input type="number" min="0" max="100" v-model.number="rules.weights.newDevice" @input="activePreset = null"> poin</label>
+                <label>Penerima baru <input type="number" min="0" max="100" v-model.number="rules.weights.beneficiaryNew" @input="activePreset = null"> poin</label>
+              </div>
+              <button type="button" class="btn btn-outline-secondary btn-sm" @click="resetWeights">Kembalikan bobot bawaan</button>
+            </template>
+          </div>
           <div class="pg-toggles">
-            <label class="pg-toggle"><input type="checkbox" v-model="rules.oddHourEnabled" @change="activePreset = null"> Jam tidak wajar ({{ pad(rules.oddHourStart) }}.00-{{ pad(rules.oddHourEnd) }}.00) <strong>+20</strong></label>
-            <label class="pg-toggle"><input type="checkbox" v-model="rules.newDeviceEnabled" @change="activePreset = null"> Perangkat baru <strong>+25</strong></label>
+            <label class="pg-toggle"><input type="checkbox" v-model="rules.oddHourEnabled" @change="activePreset = null"> Jam tidak wajar ({{ pad(rules.oddHourStart) }}.00-{{ pad(rules.oddHourEnd) }}.00) <strong>+{{ activeWeights.oddHour }}</strong></label>
+            <label class="pg-toggle"><input type="checkbox" v-model="rules.newDeviceEnabled" @change="activePreset = null"> Perangkat baru <strong>+{{ activeWeights.newDevice }}</strong></label>
           </div>
           <div class="pg-hours" v-if="rules.oddHourEnabled">
             <label>Jam tidak wajar mulai pukul <input type="number" min="0" max="23" v-model.number="rules.oddHourStart" @input="activePreset = null"></label>
             <label>sampai pukul <input type="number" min="0" max="23" v-model.number="rules.oddHourEnd" @input="activePreset = null"></label>
-            <span>Transaksi di rentang jam ini dapat +20 skor. Bawaan 00.00-05.00, preset Ketat memakai 22.00-06.00.</span>
+            <span>Transaksi di rentang jam ini dapat +{{ activeWeights.oddHour }} skor. Bawaan 00.00-05.00, preset Ketat memakai 22.00-06.00.</span>
           </div>
           <div class="pg-channels">
             <label class="pg-channels-label">Kanal yang diawasi rule</label>
@@ -63,7 +84,7 @@
             </div>
             <span class="pg-channel-note">Transaksi dari kanal yang tidak dipilih lolos tanpa skor, seolah rule tidak dipasang di kanal itu. Matikan satu kanal dan lihat fraud yang ikut lolos.</span>
           </div>
-          <p class="sej-copy pg-note">Penerima baru selalu menyumbang +10. Di dunia nyata sinyalnya ratusan, tapi rasa trade-off-nya sama.</p>
+          <p class="sej-copy pg-note">Penerima baru selalu menyumbang +{{ activeWeights.beneficiaryNew }}. Di dunia nyata sinyalnya ratusan, tapi rasa trade-off-nya sama.</p>
         </article>
 
         <article class="sej-panel">
@@ -157,6 +178,7 @@ import {
   PATTERN_LABELS,
   CHANNELS,
   DEFAULT_RULES,
+  DEFAULT_WEIGHTS,
 } from '../services/fdsPlaygroundService';
 
 export default {
@@ -166,7 +188,7 @@ export default {
       seed: 42,
       presets: PRESETS,
       activePreset: 'seimbang',
-      rules: { ...DEFAULT_RULES, ...PRESETS.seimbang.rules, channels: [...CHANNELS] },
+      rules: { ...DEFAULT_RULES, ...PRESETS.seimbang.rules, channels: [...CHANNELS], weights: { ...DEFAULT_WEIGHTS } },
       channelOptions: CHANNELS,
       transactions: generateTransactions(42),
     };
@@ -177,6 +199,11 @@ export default {
     },
     curve() {
       return tradeoffCurve(this.transactions, this.rules);
+    },
+    activeWeights() {
+      return this.rules.scoringMode === 'manual'
+        ? { ...DEFAULT_WEIGHTS, ...(this.rules.weights || {}) }
+        : DEFAULT_WEIGHTS;
     },
     markerX() {
       return 34 + (this.rules.minRiskScore / 100) * 276;
@@ -189,6 +216,15 @@ export default {
     },
     pad(hour) {
       return String(hour).padStart(2, '0');
+    },
+    setScoringMode(mode) {
+      this.rules.scoringMode = mode;
+      if (!this.rules.weights) this.rules.weights = { ...DEFAULT_WEIGHTS };
+      this.activePreset = null;
+    },
+    resetWeights() {
+      this.rules.weights = { ...DEFAULT_WEIGHTS };
+      this.activePreset = null;
     },
     setVelocityUnit(unit) {
       if (this.rules.velocityUnit === unit) return;
@@ -221,7 +257,7 @@ export default {
     },
     applyPreset(key) {
       this.activePreset = key;
-      this.rules = { ...DEFAULT_RULES, ...PRESETS[key].rules, channels: [...CHANNELS] };
+      this.rules = { ...DEFAULT_RULES, ...PRESETS[key].rules, channels: [...CHANNELS], scoringMode: 'auto', weights: { ...DEFAULT_WEIGHTS } };
     },
     reseed() {
       this.seed = (this.seed * 9301 + 49297) % 233280;
@@ -285,6 +321,7 @@ export default {
 .pg-control span{display:block;color:var(--muted);font-size:.74rem;margin-top:.2rem}
 .pg-unit{display:inline-flex;gap:.35rem;margin:.35rem 0}.pg-unit button{border:1px solid var(--line);background:rgba(255,255,255,.75);border-radius:999px;padding:.28rem .8rem;font-size:.78rem;font-weight:700;cursor:pointer}.pg-unit button.active{background:#17324d;color:#fff;border-color:#17324d}
 .pg-channels{margin-top:.8rem}.pg-channels-label{display:block;font-weight:700;font-size:.85rem;margin-bottom:.45rem}.pg-channel-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.45rem}.pg-channel{justify-content:flex-start}.pg-channel span{margin-left:auto;color:var(--muted);font-size:.72rem}.pg-channel-note{display:block;margin-top:.45rem;color:var(--muted);font-size:.75rem;line-height:1.45}
+.pg-scoring{margin:.8rem 0}.pg-weights{display:grid;grid-template-columns:repeat(2,1fr);gap:.45rem;margin:.6rem 0}.pg-weights label{display:flex;align-items:center;gap:.4rem;font-size:.8rem;font-weight:600}.pg-weights input{width:4.2rem;margin-left:auto;padding:.25rem .4rem;border:1px solid var(--line);border-radius:8px}
 .pg-toggles{display:grid;gap:.5rem;margin-bottom:.8rem}
 .pg-toggle{display:flex;gap:.5rem;align-items:center;font-size:.84rem;cursor:pointer}
 .pg-hours{display:flex;gap:1rem;margin-bottom:.8rem;font-size:.84rem}

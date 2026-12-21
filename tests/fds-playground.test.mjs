@@ -103,3 +103,13 @@ test('kanal yang tidak diawasi lolos tanpa skor, enam kanal tersedia', async () 
   assert.ok(txs.every((t) => CHANNELS.includes(t.channel)));
   for (const channel of CHANNELS) assert.ok(txs.some((t) => t.channel === channel), channel);
 });
+
+test('skoring manual memakai bobot pengguna, otomatis memakai bobot bawaan', async () => {
+  const { riskScore, DEFAULT_RULES, DEFAULT_WEIGHTS } = await import('../src/services/fdsPlaygroundService.js');
+  const tx = { amount: 10000000, velocityPerHour: 1, velocityPerDay: 1, hour: 12, newDevice: true, beneficiaryNew: true, channel: 'Mobile Banking' };
+  assert.equal(riskScore(tx, DEFAULT_RULES), 45 + 25 + 10);
+  const manual = { ...DEFAULT_RULES, scoringMode: 'manual', weights: { ...DEFAULT_WEIGHTS, amountOver: 10, newDevice: 60, beneficiaryNew: 0 } };
+  assert.equal(riskScore(tx, manual), 70);
+  const autoWithWeights = { ...manual, scoringMode: 'auto' };
+  assert.equal(riskScore(tx, autoWithWeights), 80);
+});
