@@ -60,6 +60,16 @@
             <label>sampai pukul <input type="number" min="0" max="23" v-model.number="rules.oddHourEnd" @input="activePreset = null"></label>
             <span>Transaksi di rentang jam ini dapat +20 skor. Bawaan 00.00-05.00, preset Ketat memakai 22.00-06.00.</span>
           </div>
+          <div class="pg-channels">
+            <label class="pg-channels-label">Kanal yang diawasi rule</label>
+            <div class="pg-channel-grid">
+              <label v-for="channel in channelOptions" :key="channel" class="pg-toggle pg-channel">
+                <input type="checkbox" :value="channel" v-model="rules.channels" @change="activePreset = null"> {{ channel }}
+                <span>{{ channelCount(channel) }} trx</span>
+              </label>
+            </div>
+            <span class="pg-channel-note">Transaksi dari kanal yang tidak dipilih lolos tanpa skor, seolah rule tidak dipasang di kanal itu. Matikan satu kanal dan lihat fraud yang ikut lolos.</span>
+          </div>
           <p class="sej-copy pg-note">Penerima baru selalu menyumbang +10. Di dunia nyata sinyalnya ratusan, tapi rasa trade-off-nya sama.</p>
         </article>
 
@@ -139,6 +149,8 @@ import {
   formatRupiah,
   PRESETS,
   PATTERN_LABELS,
+  CHANNELS,
+  DEFAULT_RULES,
 } from '../services/fdsPlaygroundService';
 
 export default {
@@ -148,7 +160,8 @@ export default {
       seed: 42,
       presets: PRESETS,
       activePreset: 'seimbang',
-      rules: { ...PRESETS.seimbang.rules },
+      rules: { ...DEFAULT_RULES, ...PRESETS.seimbang.rules, channels: [...CHANNELS] },
+      channelOptions: CHANNELS,
       transactions: generateTransactions(42),
     };
   },
@@ -184,12 +197,15 @@ export default {
         ? `${tx.velocityPerDay}x/hari`
         : `${tx.velocityPerHour}x/jam`;
     },
+    channelCount(channel) {
+      return this.transactions.filter((tx) => tx.channel === channel).length;
+    },
     patternLabel(tx) {
       return PATTERN_LABELS[tx.pattern] || tx.pattern;
     },
     applyPreset(key) {
       this.activePreset = key;
-      this.rules = { ...PRESETS[key].rules };
+      this.rules = { ...DEFAULT_RULES, ...PRESETS[key].rules, channels: [...CHANNELS] };
     },
     reseed() {
       this.seed = (this.seed * 9301 + 49297) % 233280;
@@ -252,6 +268,7 @@ export default {
 .pg-control input[type=range]{width:100%}
 .pg-control span{display:block;color:var(--muted);font-size:.74rem;margin-top:.2rem}
 .pg-unit{display:inline-flex;gap:.35rem;margin:.35rem 0}.pg-unit button{border:1px solid var(--line);background:rgba(255,255,255,.75);border-radius:999px;padding:.28rem .8rem;font-size:.78rem;font-weight:700;cursor:pointer}.pg-unit button.active{background:#17324d;color:#fff;border-color:#17324d}
+.pg-channels{margin-top:.8rem}.pg-channels-label{display:block;font-weight:700;font-size:.85rem;margin-bottom:.45rem}.pg-channel-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.45rem}.pg-channel{justify-content:flex-start}.pg-channel span{margin-left:auto;color:var(--muted);font-size:.72rem}.pg-channel-note{display:block;margin-top:.45rem;color:var(--muted);font-size:.75rem;line-height:1.45}
 .pg-toggles{display:grid;gap:.5rem;margin-bottom:.8rem}
 .pg-toggle{display:flex;gap:.5rem;align-items:center;font-size:.84rem;cursor:pointer}
 .pg-hours{display:flex;gap:1rem;margin-bottom:.8rem;font-size:.84rem}
