@@ -14,15 +14,7 @@
           </div>
         </div>
         <div class="sej-side-stack">
-          <div class="sej-side">
-            <label>Preset Skenario</label>
-            <div class="pg-presets">
-              <button v-for="(preset, key) in presets" :key="key" type="button" class="pg-preset" :class="{ active: activePreset === key }" @click="applyPreset(key)">
-                <strong>{{ preset.label }}</strong><span>{{ preset.description }}</span>
-              </button>
-            </div>
-            <button type="button" class="pg-reseed" @click="reseed"><i class="fas fa-dice"></i> Acak ulang aliran (seed {{ seed }})</button>
-          </div>
+          <div class="sej-side"><label>Cara Main</label><p>Atur panel rule di bawah, baca hasilnya, baru bandingkan dengan tiga preset skenario di bawah panel hasil. Tiap preset dijelaskan isinya dan kenapa hasilnya begitu.</p><button type="button" class="pg-reseed" @click="reseed"><i class="fas fa-dice"></i> Acak ulang aliran (seed {{ seed }})</button></div>
           <div class="sej-side"><label>Catatan</label><p>Seluruh data di halaman ini simulasi edukatif dengan seed tetap, bukan data nasabah dan bukan ambang rule bank mana pun. Kembali ke <router-link to="/anti-fraud">modul Anti-Fraud</router-link> untuk teorinya.</p></div>
         </div>
       </section>
@@ -82,9 +74,8 @@
             <div class="pg-cell neutral"><label>Sah lolos (TN)</label><strong>{{ result.tn }}</strong></div>
           </div>
           <div class="pg-money">
-            <div><label>Kerugian dicegah</label><strong>{{ formatRupiah(result.preventedLoss) }}</strong></div>
-            <div><label>Kerugian lolos</label><strong>{{ formatRupiah(result.escapedLoss) }}</strong></div>
-            <div><label>Biaya friksi simulasi</label><strong>{{ formatRupiah(result.frictionCost) }}</strong><span>asumsi Rp150 rb per nasabah sah terblokir</span></div>
+            <div><label>Estimasi kerugian dicegah</label><strong>{{ formatRupiah(result.preventedLoss) }}</strong><span>total nominal fraud yang terblokir</span></div>
+            <div><label>Estimasi kerugian lolos</label><strong>{{ formatRupiah(result.escapedLoss) }}</strong><span>total nominal fraud yang tidak tertangkap</span></div>
           </div>
 
           <h4 class="pg-subtitle">Kurva trade-off skor minimum</h4>
@@ -106,6 +97,20 @@
           </div>
         </article>
       </div>
+
+      <article class="sej-panel">
+        <div class="sej-head"><h3>Preset skenario</h3><span class="sej-chip">klik untuk memasang</span></div>
+        <p class="sej-copy">Preset adalah paket pengaturan panel rule di atas. Angka hasil tiap preset dihitung langsung dari aliran transaksi yang sama, jadi perbandingannya adil. Pasang satu, lalu geser kenopnya untuk merasakan bedanya.</p>
+        <div class="pg-presets">
+          <button v-for="(preset, key) in presets" :key="key" type="button" class="pg-preset" :class="{ active: activePreset === key }" @click="applyPreset(key)">
+            <strong>{{ preset.label }}</strong>
+            <span>{{ preset.description }}</span>
+            <span class="pg-preset-settings">{{ presetSettings(preset) }}</span>
+            <span>{{ preset.why }}</span>
+            <span class="pg-preset-result">Hasil di aliran ini: detection rate {{ pct(presetResult(key).detectionRate) }}, false positive {{ pct(presetResult(key).falsePositiveRatio) }} ({{ presetResult(key).fp }} nasabah sah terblokir), kerugian dicegah {{ formatRupiah(presetResult(key).preventedLoss) }}.</span>
+          </button>
+        </div>
+      </article>
 
       <div class="sej-grid two">
         <article class="sej-panel">
@@ -203,6 +208,16 @@ export default {
     patternLabel(tx) {
       return PATTERN_LABELS[tx.pattern] || tx.pattern;
     },
+    presetResult(key) {
+      const rules = { ...DEFAULT_RULES, ...PRESETS[key].rules, channels: [...CHANNELS] };
+      return evaluateRules(this.transactions, rules);
+    },
+    presetSettings(preset) {
+      const r = { ...DEFAULT_RULES, ...preset.rules };
+      const jam = r.oddHourEnabled ? `jam tidak wajar ${this.pad(r.oddHourStart)}.00-${this.pad(r.oddHourEnd)}.00` : 'jam tidak wajar mati';
+      const perangkat = r.newDeviceEnabled ? 'perangkat baru nyala' : 'perangkat baru mati';
+      return `Isinya: ambang nominal ${formatRupiah(r.amountThreshold)}, velocity ${r.velocityLimit}x per jam, ${jam}, ${perangkat}, garis blokir ${r.minRiskScore}.`;
+    },
     applyPreset(key) {
       this.activePreset = key;
       this.rules = { ...DEFAULT_RULES, ...PRESETS[key].rules, channels: [...CHANNELS] };
@@ -257,7 +272,7 @@ export default {
 .sej-icon{width:1.9rem;height:1.9rem;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(20,78,114,.12);font-size:.8rem}
 .sej-card strong{display:block;margin-top:.42rem;font-size:.86rem;font-weight:800}
 .sej-card p{margin:.22rem 0 0;color:var(--muted);font-size:.72rem;line-height:1.4}
-.pg-presets{display:grid;gap:.5rem}
+.pg-presets{display:grid;grid-template-columns:repeat(3,1fr);gap:.65rem}@media (max-width:991.98px){.pg-presets{grid-template-columns:1fr}}.pg-preset span{display:block;margin-top:.35rem;font-size:.78rem;line-height:1.5;color:var(--muted)}.pg-preset-settings{font-weight:700;color:var(--ink)!important}.pg-preset-result{border-top:1px solid var(--line);padding-top:.45rem}
 .pg-preset{display:block;width:100%;padding:.55rem .7rem;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.75);text-align:left;cursor:pointer}
 .pg-preset.active{border-color:rgba(15,118,110,.45);background:rgba(238,245,245,.9);box-shadow:0 10px 20px rgba(15,118,110,.1)}
 .pg-preset strong{display:block;font-size:.86rem;font-weight:800;color:var(--ink)}
@@ -282,7 +297,7 @@ export default {
 .pg-cell.bad{background:rgba(185,28,28,.09)}
 .pg-cell.warn{background:rgba(217,119,6,.12)}
 .pg-cell.neutral{background:rgba(20,38,59,.05)}
-.pg-money{display:grid;grid-template-columns:repeat(3,1fr);gap:.65rem;margin-bottom:1rem}
+.pg-money{display:grid;grid-template-columns:repeat(2,1fr);gap:.65rem;margin-bottom:1rem}
 .pg-money label{display:block;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .pg-money strong{display:block;margin-top:.25rem;font-size:1.05rem;font-weight:800}
 .pg-money span{display:block;color:var(--muted);font-size:.7rem;margin-top:.15rem}
