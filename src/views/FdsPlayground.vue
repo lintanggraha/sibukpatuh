@@ -19,10 +19,46 @@
         </div>
       </section>
 
+      <article class="sej-panel">
+        <div class="sej-head"><h3>Preset skenario</h3><span class="sej-chip">klik untuk memasang</span></div>
+        <p class="sej-copy">Preset adalah paket pengaturan panel rule di bawah. Angka hasil tiap preset dihitung langsung dari aliran transaksi yang sama, jadi perbandingannya adil. Pasang satu, lalu geser kenopnya untuk merasakan bedanya.</p>
+        <div class="pg-presets">
+          <button v-for="(preset, key) in presets" :key="key" type="button" class="pg-preset" :class="{ active: activePreset === key }" @click="applyPreset(key)">
+            <strong>{{ preset.label }}</strong>
+            <span>{{ preset.description }}</span>
+            <span class="pg-preset-settings">{{ presetSettings(preset) }}</span>
+            <span>{{ preset.why }}</span>
+            <span class="pg-preset-result">Hasil di aliran ini: detection rate {{ pct(presetResult(key).detectionRate) }}, false positive {{ pct(presetResult(key).falsePositiveRatio) }} ({{ presetResult(key).fp }} nasabah sah terblokir), kerugian dicegah {{ formatRupiah(presetResult(key).preventedLoss) }}.</span>
+          </button>
+        </div>
+      </article>
+
       <div class="sej-grid two">
         <article class="sej-panel">
           <div class="sej-head"><h3>Panel Rule</h3><span class="sej-chip">langsung menghitung ulang</span></div>
           <p class="sej-copy">Setiap sinyal menyumbang skor risiko. Transaksi diblokir bila skor gabungannya mencapai skor minimum. Matikan sinyalnya, sumbangannya hilang.</p>
+
+          <div class="pg-scoring">
+            <label class="pg-channels-label">Cara menentukan skor tiap parameter</label>
+            <div class="pg-unit" role="group" aria-label="Mode skoring">
+              <button type="button" :class="{ active: rules.scoringMode === 'auto' }" @click="setScoringMode('auto')">Skoring otomatis</button>
+              <button type="button" :class="{ active: rules.scoringMode === 'manual' }" @click="setScoringMode('manual')">Atur skor sendiri</button>
+            </div>
+            <span class="pg-channel-note" v-if="rules.scoringMode === 'auto'">Bobot bawaan mengikuti praktik FDS nyata dan berjumlah tepat 100: velocity +30 dan perangkat baru +25 paling berat karena sinyal perilaku paling sulit dipalsukan, nominal +25, penerima baru +15, jam tidak wajar cuma +5 karena banyak nasabah sah bertransaksi malam. Kamu cukup menggeser garis blokir di bawah.</span>
+            <template v-else>
+              <span class="pg-channel-note">Tentukan sendiri berapa poin tiap parameter berdasarkan realita di tempatmu, lalu garis blokir di bawah menentukan total minimum untuk memblokir. Skor total tetap mentok 100.</span>
+              <div class="pg-weights">
+                <label>Nominal melewati ambang <input type="number" min="0" max="100" v-model.number="rules.weights.amountOver" @input="activePreset = null"> poin</label>
+                <label>Nominal di atas separuh ambang <input type="number" min="0" max="100" v-model.number="rules.weights.amountHalf" @input="activePreset = null"> poin</label>
+                <label>Velocity melewati batas <input type="number" min="0" max="100" v-model.number="rules.weights.velocityOver" @input="activePreset = null"> poin</label>
+                <label>Velocity di atas separuh batas <input type="number" min="0" max="100" v-model.number="rules.weights.velocityHalf" @input="activePreset = null"> poin</label>
+                <label>Jam tidak wajar <input type="number" min="0" max="100" v-model.number="rules.weights.oddHour" @input="activePreset = null"> poin</label>
+                <label>Perangkat baru <input type="number" min="0" max="100" v-model.number="rules.weights.newDevice" @input="activePreset = null"> poin</label>
+                <label>Penerima baru <input type="number" min="0" max="100" v-model.number="rules.weights.beneficiaryNew" @input="activePreset = null"> poin</label>
+              </div>
+              <button type="button" class="btn btn-outline-secondary btn-sm" @click="resetWeights">Kembalikan bobot bawaan</button>
+            </template>
+          </div>
 
           <div class="pg-control">
             <label>Ambang nominal <strong>{{ formatRupiah(rules.amountThreshold) }}</strong></label>
@@ -42,27 +78,6 @@
             <label>Garis blokir: skor risiko minimum <strong>{{ rules.minRiskScore }}</strong></label>
             <input type="range" min="0" max="100" step="5" v-model.number="rules.minRiskScore" @input="activePreset = null">
             <span>Tiap transaksi mengumpulkan skor 0-100 dari sinyal di atas dan bawah. Bila skornya mencapai angka ini, transaksi diblokir. Makin rendah garisnya, makin banyak fraud tertangkap tapi nasabah sah ikut kena. Inilah kenop utama trade-off di kurva sebelah.</span>
-          </div>
-          <div class="pg-scoring">
-            <label class="pg-channels-label">Cara menentukan skor tiap parameter</label>
-            <div class="pg-unit" role="group" aria-label="Mode skoring">
-              <button type="button" :class="{ active: rules.scoringMode === 'auto' }" @click="setScoringMode('auto')">Skoring otomatis</button>
-              <button type="button" :class="{ active: rules.scoringMode === 'manual' }" @click="setScoringMode('manual')">Atur skor sendiri</button>
-            </div>
-            <span class="pg-channel-note" v-if="rules.scoringMode === 'auto'">Bobot bawaan mengikuti praktik FDS nyata dan berjumlah tepat 100: velocity +30 dan perangkat baru +25 paling berat karena sinyal perilaku paling sulit dipalsukan, nominal +25, penerima baru +15, jam tidak wajar cuma +5 karena banyak nasabah sah bertransaksi malam. Kamu cukup menggeser garis blokir di atas.</span>
-            <template v-else>
-              <span class="pg-channel-note">Tentukan sendiri berapa poin tiap parameter berdasarkan realita di tempatmu, lalu garis blokir di atas menentukan total minimum untuk memblokir. Skor total tetap mentok 100.</span>
-              <div class="pg-weights">
-                <label>Nominal melewati ambang <input type="number" min="0" max="100" v-model.number="rules.weights.amountOver" @input="activePreset = null"> poin</label>
-                <label>Nominal di atas separuh ambang <input type="number" min="0" max="100" v-model.number="rules.weights.amountHalf" @input="activePreset = null"> poin</label>
-                <label>Velocity melewati batas <input type="number" min="0" max="100" v-model.number="rules.weights.velocityOver" @input="activePreset = null"> poin</label>
-                <label>Velocity di atas separuh batas <input type="number" min="0" max="100" v-model.number="rules.weights.velocityHalf" @input="activePreset = null"> poin</label>
-                <label>Jam tidak wajar <input type="number" min="0" max="100" v-model.number="rules.weights.oddHour" @input="activePreset = null"> poin</label>
-                <label>Perangkat baru <input type="number" min="0" max="100" v-model.number="rules.weights.newDevice" @input="activePreset = null"> poin</label>
-                <label>Penerima baru <input type="number" min="0" max="100" v-model.number="rules.weights.beneficiaryNew" @input="activePreset = null"> poin</label>
-              </div>
-              <button type="button" class="btn btn-outline-secondary btn-sm" @click="resetWeights">Kembalikan bobot bawaan</button>
-            </template>
           </div>
           <div class="pg-toggles">
             <label class="pg-toggle"><input type="checkbox" v-model="rules.oddHourEnabled" @change="activePreset = null"> Jam tidak wajar ({{ pad(rules.oddHourStart) }}.00-{{ pad(rules.oddHourEnd) }}.00) <strong>+{{ activeWeights.oddHour }}</strong></label>
@@ -120,19 +135,6 @@
         </article>
       </div>
 
-      <article class="sej-panel">
-        <div class="sej-head"><h3>Preset skenario</h3><span class="sej-chip">klik untuk memasang</span></div>
-        <p class="sej-copy">Preset adalah paket pengaturan panel rule di atas. Angka hasil tiap preset dihitung langsung dari aliran transaksi yang sama, jadi perbandingannya adil. Pasang satu, lalu geser kenopnya untuk merasakan bedanya.</p>
-        <div class="pg-presets">
-          <button v-for="(preset, key) in presets" :key="key" type="button" class="pg-preset" :class="{ active: activePreset === key }" @click="applyPreset(key)">
-            <strong>{{ preset.label }}</strong>
-            <span>{{ preset.description }}</span>
-            <span class="pg-preset-settings">{{ presetSettings(preset) }}</span>
-            <span>{{ preset.why }}</span>
-            <span class="pg-preset-result">Hasil di aliran ini: detection rate {{ pct(presetResult(key).detectionRate) }}, false positive {{ pct(presetResult(key).falsePositiveRatio) }} ({{ presetResult(key).fp }} nasabah sah terblokir), kerugian dicegah {{ formatRupiah(presetResult(key).preventedLoss) }}.</span>
-          </button>
-        </div>
-      </article>
 
       <div class="sej-grid two">
         <article class="sej-panel">
