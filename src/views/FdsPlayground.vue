@@ -41,15 +41,17 @@
 
           <div class="pg-scoring">
             <label class="pg-channels-label">Cara menentukan skor tiap parameter</label>
-            <div class="pg-bounds">
-              <label>Batas ambang nominal per transaksi
-                <span class="pg-bound-input">Rp <input type="number" min="1" max="500" step="1" :value="Math.round(rules.amountThreshold/1000000)" @input="setAmountThresholdJuta($event.target.value)"> juta</span>
-              </label>
-              <label>Batas velocity maksimum
-                <span class="pg-bound-input"><input type="number" min="1" max="100" step="1" v-model.number="rules.velocityLimit" @input="activePreset = null"> x
-                <select v-model="rules.velocityUnit" @change="activePreset = null"><option value="hour">per jam</option><option value="day">per hari</option></select></span>
-              </label>
-              <span class="pg-channel-note">Simulator menilai tiap transaksi terhadap dua batas ini: nominal mencapai {{ formatRupiah(rules.amountThreshold) }} kena poin penuh, di atas separuhnya ({{ formatRupiah(rules.amountThreshold/2) }}) kena poin separuh. Velocity melewati {{ rules.velocityLimit }}x {{ rules.velocityUnit === 'day' ? 'per hari' : 'per jam' }} kena poin penuh, di atas separuhnya kena poin separuh. Batas velocity maksimum 100x.</span>
+            <span class="pg-channel-note">Tiap kanal batasnya sendiri, karena karakter salurannya beda: corporate nominalnya besar, laku pandai kecil tapi sering. Simulator menilai transaksi memakai batas kanalnya: nominal mencapai ambang kanal kena poin penuh, di atas separuhnya kena poin separuh. Velocity melewati batas kanal kena poin penuh, di atas separuhnya kena poin separuh. Angka di kanan nama kanal adalah jumlah transaksi kanal itu dari total 600 transaksi simulasi. Kanal yang tidak dicentang lolos tanpa skor, seolah rule tidak dipasang di kanal itu.</span>
+            <div class="pg-channel-rows">
+              <div v-for="channel in channelOptions" :key="channel" class="pg-channel-row" :class="{ off: !rules.channels.includes(channel) }">
+                <label class="pg-toggle"><input type="checkbox" :value="channel" v-model="rules.channels" @change="activePreset = null"> <strong>{{ channel }}</strong> <span>{{ channelCount(channel) }} dari 600 transaksi</span></label>
+                <div class="pg-channel-bounds">
+                  <label>Ambang nominal Rp <input type="number" min="1" max="500" step="1" :value="Math.round(rules.channelRules[channel].amountThreshold/1000000)" @input="setChannelAmount(channel, $event.target.value)"> juta</label>
+                  <label>Frekuensi maks <input type="number" min="1" max="100" step="1" v-model.number="rules.channelRules[channel].velocityLimit" @input="activePreset = null"> x
+                    <select v-model="rules.channelRules[channel].velocityUnit" @change="activePreset = null"><option value="hour">per jam</option><option value="day">per hari</option></select>
+                  </label>
+                </div>
+              </div>
             </div>
             <div class="pg-unit" role="group" aria-label="Mode skoring">
               <button type="button" :class="{ active: rules.scoringMode === 'auto' }" @click="setScoringMode('auto')">Skoring otomatis</button>
@@ -62,13 +64,13 @@
                 <div class="pg-weight-head"><span>Parameter</span><span>Poin</span></div>
                 <div class="pg-weight-row">
                   <span>Nominal</span>
-                  <label>mencapai {{ formatRupiah(rules.amountThreshold) }} <input type="number" min="0" max="100" v-model.number="rules.weights.amountOver" @input="activePreset = null"></label>
-                  <label>di atas {{ formatRupiah(rules.amountThreshold/2) }} <input type="number" min="0" max="100" v-model.number="rules.weights.amountHalf" @input="activePreset = null"></label>
+                  <label>melewati ambang kanal <input type="number" min="0" max="100" v-model.number="rules.weights.amountOver" @input="activePreset = null"></label>
+                  <label>di atas separuh ambang <input type="number" min="0" max="100" v-model.number="rules.weights.amountHalf" @input="activePreset = null"></label>
                 </div>
                 <div class="pg-weight-row">
                   <span>Velocity</span>
-                  <label>melewati {{ rules.velocityLimit }}x {{ rules.velocityUnit === 'day' ? 'per hari' : 'per jam' }} <input type="number" min="0" max="100" v-model.number="rules.weights.velocityOver" @input="activePreset = null"></label>
-                  <label>di atas {{ Math.floor(rules.velocityLimit/2) }}x <input type="number" min="0" max="100" v-model.number="rules.weights.velocityHalf" @input="activePreset = null"></label>
+                  <label>melewati batas kanal <input type="number" min="0" max="100" v-model.number="rules.weights.velocityOver" @input="activePreset = null"></label>
+                  <label>di atas separuh batas <input type="number" min="0" max="100" v-model.number="rules.weights.velocityHalf" @input="activePreset = null"></label>
                 </div>
                 <div class="pg-weight-row single">
                   <span>Perangkat baru</span>
@@ -101,22 +103,6 @@
             <label>Jam tidak wajar mulai pukul <input type="number" min="0" max="23" v-model.number="rules.oddHourStart" @input="activePreset = null"></label>
             <label>sampai pukul <input type="number" min="0" max="23" v-model.number="rules.oddHourEnd" @input="activePreset = null"></label>
             <span>Transaksi di rentang jam ini dapat +{{ activeWeights.oddHour }} skor. Bawaan 00.00-05.00, preset Ketat memakai 22.00-06.00.</span>
-          </div>
-          <div class="pg-channels">
-            <label class="pg-channels-label">Kanal yang diawasi rule, tiap kanal batasnya sendiri</label>
-            <span class="pg-channel-note">Tiap kanal punya batas ambang nominal dan frekuensi transaksinya sendiri, karena karakter salurannya beda: corporate nominalnya besar, laku pandai kecil tapi sering. Angka di kanan nama kanal adalah jumlah transaksi kanal itu dari total 600 transaksi simulasi. Batas di bagian skoring di atas adalah batas umum, batas per kanal ini yang dipakai simulator untuk transaksi kanal tersebut.</span>
-            <div class="pg-channel-rows">
-              <div v-for="channel in channelOptions" :key="channel" class="pg-channel-row" :class="{ off: !rules.channels.includes(channel) }">
-                <label class="pg-toggle"><input type="checkbox" :value="channel" v-model="rules.channels" @change="activePreset = null"> <strong>{{ channel }}</strong> <span>{{ channelCount(channel) }} dari 600 transaksi</span></label>
-                <div class="pg-channel-bounds">
-                  <label>Ambang nominal Rp <input type="number" min="1" max="500" step="1" :value="Math.round(rules.channelRules[channel].amountThreshold/1000000)" @input="setChannelAmount(channel, $event.target.value)"> juta</label>
-                  <label>Frekuensi maks <input type="number" min="1" max="100" step="1" v-model.number="rules.channelRules[channel].velocityLimit" @input="activePreset = null"> x
-                    <select v-model="rules.channelRules[channel].velocityUnit" @change="activePreset = null"><option value="hour">per jam</option><option value="day">per hari</option></select>
-                  </label>
-                </div>
-              </div>
-            </div>
-            <span class="pg-channel-note">Transaksi dari kanal yang tidak dipilih lolos tanpa skor, seolah rule tidak dipasang di kanal itu. Matikan satu kanal dan lihat fraud yang ikut lolos.</span>
           </div>
           <p class="sej-copy pg-note">Penerima baru selalu menyumbang +{{ activeWeights.beneficiaryNew }}. Di dunia nyata sinyalnya ratusan, tapi rasa trade-off-nya sama.</p>
         </article>
