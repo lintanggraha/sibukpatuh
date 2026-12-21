@@ -167,6 +167,16 @@ export function generateTransactions(seed = 42, total = 600, fraudRate = 0.08) {
 /* Rule dan skor risiko                                                       */
 /* -------------------------------------------------------------------------- */
 
+export const DEFAULT_WEIGHTS = {
+  amountOver: 45,
+  amountHalf: 20,
+  velocityOver: 35,
+  velocityHalf: 12,
+  oddHour: 20,
+  newDevice: 25,
+  beneficiaryNew: 10,
+};
+
 export const DEFAULT_RULES = {
   amountThreshold: 5000000, // rupiah
   velocityLimit: 8, // batas velocity, maksimum 100
@@ -177,6 +187,8 @@ export const DEFAULT_RULES = {
   oddHourEnd: 5, // jam selesai tidak wajar (eksklusif)
   newDeviceEnabled: true,
   minRiskScore: 45, // 0-100
+  scoringMode: 'auto', // 'auto' bobot bawaan, 'manual' bobot diatur pengguna
+  weights: { ...DEFAULT_WEIGHTS },
 };
 
 export const PRESETS = {
@@ -230,15 +242,18 @@ function isOddHour(hour, rules) {
  */
 export function riskScore(tx, rules) {
   if (tx.channel && Array.isArray(rules.channels) && !rules.channels.includes(tx.channel)) return 0;
+  const w = rules.scoringMode === 'manual'
+    ? { ...DEFAULT_WEIGHTS, ...(rules.weights || {}) }
+    : DEFAULT_WEIGHTS;
   let score = 0;
-  if (tx.amount >= rules.amountThreshold) score += 45;
-  else if (tx.amount >= rules.amountThreshold / 2) score += 20;
+  if (tx.amount >= rules.amountThreshold) score += w.amountOver;
+  else if (tx.amount >= rules.amountThreshold / 2) score += w.amountHalf;
   const velocity = rules.velocityUnit === 'day' ? (tx.velocityPerDay ?? tx.velocityPerHour) : tx.velocityPerHour;
-  if (velocity > rules.velocityLimit) score += 35;
-  else if (velocity > rules.velocityLimit / 2) score += 12;
-  if (isOddHour(tx.hour, rules)) score += 20;
-  if (rules.newDeviceEnabled && tx.newDevice) score += 25;
-  if (tx.beneficiaryNew) score += 10;
+  if (velocity > rules.velocityLimit) score += w.velocityOver;
+  else if (velocity > rules.velocityLimit / 2) score += w.velocityHalf;
+  if (isOddHour(tx.hour, rules)) score += w.oddHour;
+  if (rules.newDeviceEnabled && tx.newDevice) score += w.newDevice;
+  if (tx.beneficiaryNew) score += w.beneficiaryNew;
   return Math.min(100, score);
 }
 
