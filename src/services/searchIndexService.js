@@ -221,6 +221,15 @@ const SOURCES = [
     shape: 'appendix',
   },
   {
+    file: 'anti_fraud',
+    framework: 'anti_fraud',
+    label: 'Anti-Fraud',
+    route: 'anti_fraud',
+    icon: 'fa-user-secret',
+    color: '#0f766e',
+    shape: 'requirement',
+  },
+  {
     file: 'breaches',
     framework: 'breaches',
     label: 'Pusat Intelijen',

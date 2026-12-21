@@ -241,6 +241,11 @@ export default {
               labelKey: "menu.pusatIntelijen", label: "Pusat Intelijen",
               icon: "fa-shield-virus",
             },
+            {
+              routeName: "anti_fraud",
+              label: "Anti-Fraud & Fraud Detection",
+              icon: "fa-user-secret",
+            },
           ],
         },
         {

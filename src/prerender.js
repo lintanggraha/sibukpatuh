@@ -440,6 +440,35 @@ const ROUTE_CONTENT = {
       </main>
     `,
   },
+  '/anti-fraud': {
+    title: 'Anti-Fraud & Fraud Detection - Anatomi FDS, Pola Fraud, dan Metrik | SibukPatuh',
+    description: 'Modul edukatif anti-fraud perbankan berbahasa Indonesia: anatomi fraud detection system, rule vs model, alert tuning, pola fraud di Indonesia, respons, eskalasi, dan metrik yang sehat.',
+    h1: 'Anti-Fraud & Fraud Detection',
+    body: `
+      <main>
+        <h1>Anti-Fraud &amp; Fraud Detection</h1>
+        <p>Penipu zaman sekarang jarang membobol brankas. Mereka membujuk nasabah membuka pintu sendiri, meminjam rekening orang lain, dan berpindah lebih cepat daripada laporan masuk. Modul ini membedah cara bank menangkapnya, dengan bahasa manusia dan analogi street smart khas SibukPatuh.</p>
+        <h2>Anatomi Fraud Detection System</h2>
+        <p>Lima komponen inti FDS perbankan: ingest transaksi dari semua kanal, rule engine sebagai pagar cepat untuk pola yang sudah dikenal, model machine learning yang menilai kemiripan dengan pola jahat, case management yang mengubah alert menjadi keputusan, dan feedback loop agar sistem belajar dari keputusannya sendiri.</p>
+        <h2>Rule vs Model</h2>
+        <p>Rule menang untuk pola yang jelas dan harus bisa diaudit. Model menang untuk sinyal samar yang hanya mencurigakan bila digabung. Alert tuning menjaga false positive tidak menguras analis, karena alarm yang terlalu cerewet membuat orang berhenti mendengarkan.</p>
+        <h2>Pola Fraud yang Umum di Indonesia</h2>
+        <ul>
+          <li>Social engineering dan phishing: nasabah ditipu untuk menekan tombol sendiri.</li>
+          <li>Account takeover: akun diambil alih, perilaku berubah total.</li>
+          <li>Mule account: rekening penampung yang mengaburkan jejak dana.</li>
+          <li>SIM swap: nomor HP pindah tangan, OTP ikut pindah.</li>
+          <li>QRIS fraud: kode palsu dan merchant gadungan.</li>
+          <li>Card-not-present: data kartu curian dipakai belanja daring.</li>
+          <li>Insider: ancaman dari orang yang punya akses sah.</li>
+        </ul>
+        <h2>Respons, Eskalasi, dan Metrik</h2>
+        <p>Menit pertama menentukan dana kembali atau hilang: bekukan jalur keluar, hubungi nasabah lewat kanal tepercaya, telusuri penerima, lalu dokumentasikan. Metrik yang sehat dibaca berpasangan: detection rate bersama false positive ratio, alert-to-case, dan time to detect.</p>
+        <h2>Pemetaan Regulasi</h2>
+        <p>Anti-fraud terhubung ke <a href="/frameworks/seojk">SEOJK 29/2022</a>, <a href="/frameworks/pojk-11-2022">POJK 11/2022</a>, <a href="/frameworks/uu-pdp-27-2022">UU PDP 27/2022</a>, <a href="/frameworks/iso27001">ISO 27001:2022</a>, dan <a href="/frameworks/nist-csf-2">NIST CSF 2.0</a>. Seluruh isi modul ini ringkasan edukatif dan interpretasi praktik, bukan teks regulasi resmi dan bukan pengganti kebijakan anti-fraud internal bank.</p>
+      </main>
+    `,
+  },
 };
 
 export async function prerender(data) {

@@ -203,6 +203,16 @@ export const routes = [
         }
     },
     {
+        path: '/anti-fraud',
+        name: 'anti_fraud',
+        component: () => import('../views/AntiFraud.vue'),
+        meta: {
+            title: 'Anti-Fraud & Fraud Detection - Anatomi FDS, Pola Fraud, dan Metrik | SibukPatuh',
+            description: 'Modul edukatif anti-fraud perbankan berbahasa Indonesia: anatomi fraud detection system, rule vs model, alert tuning, pola fraud di Indonesia seperti social engineering, account takeover, mule account, SIM swap, QRIS fraud, respons, dan metrik yang sehat.',
+            keywords: 'anti fraud, fraud detection system, FDS perbankan, deteksi fraud, false positive, alert tuning, social engineering, account takeover, mule account, SIM swap, QRIS fraud, fraud perbankan Indonesia'
+        }
+    },
+    {
         path: '/cross-mapping',
         name: 'cross_mapping',
         component: () => import('../views/CrossMapping.vue'),
