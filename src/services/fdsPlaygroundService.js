@@ -28,7 +28,21 @@ export function createRng(seed = 42) {
 /* Generator transaksi                                                        */
 /* -------------------------------------------------------------------------- */
 
-const CHANNELS = ['Mobile Banking', 'Internet Banking', 'QRIS', 'Kartu Debit', 'E-Wallet'];
+export const CHANNELS = [
+  'Mobile Banking',
+  'Laku Pandai',
+  'Internet Banking Corporate',
+  'Internet Banking Individual',
+  'ATM',
+  'CRM',
+];
+
+// Bobot kanal transaksi sah: mobile paling ramai, corporate paling sepi.
+const LEGIT_CHANNEL_POOL = [
+  'Mobile Banking', 'Mobile Banking', 'Mobile Banking', 'Mobile Banking',
+  'Internet Banking Individual', 'Internet Banking Individual',
+  'ATM', 'ATM', 'Laku Pandai', 'CRM', 'Internet Banking Corporate',
+];
 
 const FRAUD_PATTERNS = [
   'social-engineering',
@@ -69,9 +83,10 @@ function legitTransaction(rng, id) {
     pattern: 'sah',
     amount: Math.max(10000, logNormalAmount(rng, 350000, 0.9)),
     hour,
-    channel: pick(rng, CHANNELS),
+    channel: pick(rng, LEGIT_CHANNEL_POOL),
     newDevice: rng() < 0.04,
     velocityPerHour: 1 + Math.floor(Math.pow(rng(), 2) * 6), // 1-6, condong rendah
+    velocityPerDay: 1 + Math.floor(Math.pow(rng(), 2) * 20), // 1-20 per hari
     beneficiaryNew: rng() < 0.12,
   };
 }
@@ -86,33 +101,38 @@ function fraudTransaction(rng, id, pattern) {
     channel: 'Mobile Banking',
     newDevice: false,
     velocityPerHour: 1,
+    velocityPerDay: 1,
     beneficiaryNew: true,
   };
   if (pattern === 'social-engineering') {
     // Nasabah ditipu transfer besar, sering di luar jam wajar, penerima baru.
     base.amount = Math.max(2000000, logNormalAmount(rng, 18000000, 0.7));
     base.hour = rng() < 0.55 ? Math.floor(rng() * 6) : 6 + Math.floor(rng() * 17);
-    base.channel = pick(rng, ['Mobile Banking', 'Internet Banking']);
+    base.channel = pick(rng, ['Mobile Banking', 'Internet Banking Individual', 'Laku Pandai']);
     base.velocityPerHour = 1 + Math.floor(rng() * 3);
+    base.velocityPerDay = 1 + Math.floor(rng() * 8);
   } else if (pattern === 'mule-velocity') {
     // Rekening penampung: banyak transaksi menengah dalam sejam.
     base.amount = Math.max(500000, logNormalAmount(rng, 4500000, 0.6));
     base.hour = 6 + Math.floor(rng() * 18);
-    base.channel = pick(rng, ['Mobile Banking', 'E-Wallet']);
+    base.channel = pick(rng, ['Mobile Banking', 'Internet Banking Individual', 'Internet Banking Corporate', 'Laku Pandai']);
     base.velocityPerHour = 8 + Math.floor(rng() * 18); // 8-25
+    base.velocityPerDay = 35 + Math.floor(rng() * 66); // 35-100 per hari
   } else if (pattern === 'account-takeover') {
     // Akun diambil alih: perangkat baru, jam ganjil, nominal menguras saldo.
     base.amount = Math.max(1000000, logNormalAmount(rng, 9000000, 0.8));
     base.hour = rng() < 0.7 ? Math.floor(rng() * 7) : Math.floor(rng() * 24);
-    base.channel = pick(rng, ['Mobile Banking', 'Internet Banking']);
+    base.channel = pick(rng, ['Mobile Banking', 'Internet Banking Individual', 'Internet Banking Corporate']);
     base.newDevice = rng() < 0.9;
     base.velocityPerHour = 2 + Math.floor(rng() * 6);
+    base.velocityPerDay = 5 + Math.floor(rng() * 36); // 5-40 per hari
   } else {
     // QRIS merchant gadungan: nominal kecil-menengah, berulang.
     base.amount = Math.max(50000, logNormalAmount(rng, 750000, 0.7));
     base.hour = 7 + Math.floor(rng() * 16);
-    base.channel = 'QRIS';
+    base.channel = pick(rng, ['Laku Pandai', 'Mobile Banking', 'CRM', 'ATM']);
     base.velocityPerHour = 4 + Math.floor(rng() * 10); // 4-13
+    base.velocityPerDay = 15 + Math.floor(rng() * 66); // 15-80 per hari
     base.beneficiaryNew = rng() < 0.8;
   }
   return base;
@@ -149,7 +169,9 @@ export function generateTransactions(seed = 42, total = 600, fraudRate = 0.08) {
 
 export const DEFAULT_RULES = {
   amountThreshold: 5000000, // rupiah
-  velocityLimit: 8, // transaksi per jam
+  velocityLimit: 8, // batas velocity, maksimum 100
+  velocityUnit: 'hour', // 'hour' per jam atau 'day' per hari
+  channels: [...CHANNELS], // kanal yang diawasi rule; di luar ini transaksi lolos tanpa skor
   oddHourEnabled: true,
   oddHourStart: 0, // jam mulai tidak wajar (inklusif)
   oddHourEnd: 5, // jam selesai tidak wajar (eksklusif)
@@ -204,11 +226,13 @@ function isOddHour(hour, rules) {
  * Sinyal yang rule-nya mati tidak menyumbang skor.
  */
 export function riskScore(tx, rules) {
+  if (tx.channel && Array.isArray(rules.channels) && !rules.channels.includes(tx.channel)) return 0;
   let score = 0;
   if (tx.amount >= rules.amountThreshold) score += 45;
   else if (tx.amount >= rules.amountThreshold / 2) score += 20;
-  if (tx.velocityPerHour > rules.velocityLimit) score += 35;
-  else if (tx.velocityPerHour > rules.velocityLimit / 2) score += 12;
+  const velocity = rules.velocityUnit === 'day' ? (tx.velocityPerDay ?? tx.velocityPerHour) : tx.velocityPerHour;
+  if (velocity > rules.velocityLimit) score += 35;
+  else if (velocity > rules.velocityLimit / 2) score += 12;
   if (isOddHour(tx.hour, rules)) score += 20;
   if (rules.newDeviceEnabled && tx.newDevice) score += 25;
   if (tx.beneficiaryNew) score += 10;

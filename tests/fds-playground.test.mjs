@@ -80,3 +80,26 @@ test('kurva trade-off monoton: skor minimum naik, deteksi dan FP turun', () => {
     assert.ok(curve[i].falsePositiveRatio <= curve[i - 1].falsePositiveRatio);
   }
 });
+
+test('velocity per hari memakai velocityPerDay dan batas maksimum 100', async () => {
+  const { riskScore, DEFAULT_RULES, generateTransactions } = await import('../src/services/fdsPlaygroundService.js');
+  const tx = { amount: 100000, velocityPerHour: 1, velocityPerDay: 80, hour: 12, newDevice: false, beneficiaryNew: false };
+  const perDay = { ...DEFAULT_RULES, velocityUnit: 'day', velocityLimit: 50 };
+  const perHour = { ...DEFAULT_RULES, velocityUnit: 'hour', velocityLimit: 50 };
+  assert.equal(riskScore(tx, perDay), 35);
+  assert.equal(riskScore(tx, perHour), 0);
+  const txs = generateTransactions(42, 600, 0.08);
+  assert.ok(txs.every((t) => t.velocityPerDay >= 1 && t.velocityPerDay <= 100));
+  assert.ok(txs.filter((t) => t.pattern === 'mule-velocity').every((t) => t.velocityPerDay >= 35));
+});
+
+test('kanal yang tidak diawasi lolos tanpa skor, enam kanal tersedia', async () => {
+  const { riskScore, DEFAULT_RULES, CHANNELS, generateTransactions } = await import('../src/services/fdsPlaygroundService.js');
+  assert.deepEqual(CHANNELS, ['Mobile Banking', 'Laku Pandai', 'Internet Banking Corporate', 'Internet Banking Individual', 'ATM', 'CRM']);
+  const tx = { amount: 50000000, velocityPerHour: 90, velocityPerDay: 90, hour: 2, newDevice: true, beneficiaryNew: true, channel: 'ATM' };
+  assert.ok(riskScore(tx, DEFAULT_RULES) >= 90);
+  assert.equal(riskScore(tx, { ...DEFAULT_RULES, channels: ['Mobile Banking'] }), 0);
+  const txs = generateTransactions(42, 600, 0.08);
+  assert.ok(txs.every((t) => CHANNELS.includes(t.channel)));
+  for (const channel of CHANNELS) assert.ok(txs.some((t) => t.channel === channel), channel);
+});
