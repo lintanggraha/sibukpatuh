@@ -80,3 +80,15 @@ test('kurva trade-off monoton: skor minimum naik, deteksi dan FP turun', () => {
     assert.ok(curve[i].falsePositiveRatio <= curve[i - 1].falsePositiveRatio);
   }
 });
+
+test('velocity per hari memakai velocityPerDay dan batas maksimum 100', async () => {
+  const { riskScore, DEFAULT_RULES, generateTransactions } = await import('../src/services/fdsPlaygroundService.js');
+  const tx = { amount: 100000, velocityPerHour: 1, velocityPerDay: 80, hour: 12, newDevice: false, beneficiaryNew: false };
+  const perDay = { ...DEFAULT_RULES, velocityUnit: 'day', velocityLimit: 50 };
+  const perHour = { ...DEFAULT_RULES, velocityUnit: 'hour', velocityLimit: 50 };
+  assert.equal(riskScore(tx, perDay), 35);
+  assert.equal(riskScore(tx, perHour), 0);
+  const txs = generateTransactions(42, 600, 0.08);
+  assert.ok(txs.every((t) => t.velocityPerDay >= 1 && t.velocityPerDay <= 100));
+  assert.ok(txs.filter((t) => t.pattern === 'mule-velocity').every((t) => t.velocityPerDay >= 35));
+});

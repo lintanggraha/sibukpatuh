@@ -38,9 +38,13 @@
             <span>Di atas ambang: +45 skor. Di atas separuhnya: +20.</span>
           </div>
           <div class="pg-control">
-            <label>Batas velocity <strong>{{ rules.velocityLimit }} transaksi/jam</strong></label>
-            <input type="range" min="2" max="25" step="1" v-model.number="rules.velocityLimit" @input="activePreset = null">
-            <span>Melewati batas: +35 skor. Di atas separuhnya: +12.</span>
+            <label>Batas velocity <strong>{{ rules.velocityLimit }}x {{ rules.velocityUnit === 'day' ? 'per hari' : 'per jam' }}</strong></label>
+            <div class="pg-unit" role="group" aria-label="Satuan velocity">
+              <button type="button" :class="{ active: rules.velocityUnit === 'hour' }" @click="setVelocityUnit('hour')">Per jam</button>
+              <button type="button" :class="{ active: rules.velocityUnit === 'day' }" @click="setVelocityUnit('day')">Per hari</button>
+            </div>
+            <input type="range" min="1" max="100" step="1" v-model.number="rules.velocityLimit" @input="activePreset = null">
+            <span>Frekuensi transaksi dari rekening yang sama. Melewati batas {{ rules.velocityLimit }}x {{ rules.velocityUnit === 'day' ? 'sehari' : 'sejam' }}: +35 skor. Di atas separuhnya: +12. Maksimum 100x.</span>
           </div>
           <div class="pg-control">
             <label>Garis blokir: skor risiko minimum <strong>{{ rules.minRiskScore }}</strong></label>
@@ -100,7 +104,7 @@
             <div v-for="tx in result.blocked.slice(0, 6)" :key="tx.id" class="sej-card">
               <div class="sej-card-top"><span class="sej-icon"><i class="fas fa-ban"></i></span><span>{{ tx.id }} - skor {{ tx.score }}</span></div>
               <strong>{{ formatRupiah(tx.amount) }} - {{ patternLabel(tx) }}</strong>
-              <p>{{ tx.channel }}, jam {{ pad(tx.hour) }}.00, {{ tx.velocityPerHour }}x/jam{{ tx.newDevice ? ', perangkat baru' : '' }}{{ tx.beneficiaryNew ? ', penerima baru' : '' }}.</p>
+              <p>{{ tx.channel }}, jam {{ pad(tx.hour) }}.00, {{ velocityLabel(tx) }}{{ tx.newDevice ? ', perangkat baru' : '' }}{{ tx.beneficiaryNew ? ', penerima baru' : '' }}.</p>
             </div>
             <p v-if="!result.blocked.length" class="sej-copy">Tidak ada yang terblokir. Rule se-longgar ini sama saja tidak punya pagar.</p>
           </div>
@@ -111,7 +115,7 @@
             <div v-for="tx in result.escaped.slice(0, 6)" :key="tx.id" class="sej-card">
               <div class="sej-card-top"><span class="sej-icon"><i class="fas fa-ghost"></i></span><span>{{ tx.id }} - skor {{ tx.score }}</span></div>
               <strong>{{ formatRupiah(tx.amount) }} - {{ patternLabel(tx) }}</strong>
-              <p>{{ tx.channel }}, jam {{ pad(tx.hour) }}.00, {{ tx.velocityPerHour }}x/jam{{ tx.newDevice ? ', perangkat baru' : '' }}{{ tx.beneficiaryNew ? ', penerima baru' : '' }}. Di bawah ambang, jadi lewat.</p>
+              <p>{{ tx.channel }}, jam {{ pad(tx.hour) }}.00, {{ velocityLabel(tx) }}{{ tx.newDevice ? ', perangkat baru' : '' }}{{ tx.beneficiaryNew ? ', penerima baru' : '' }}. Di bawah ambang, jadi lewat.</p>
             </div>
             <p v-if="!result.escaped.length" class="sej-copy">Tidak ada fraud yang lolos. Cek harga friksinya di panel hasil sebelum merayakan.</p>
           </div>
@@ -166,6 +170,19 @@ export default {
     },
     pad(hour) {
       return String(hour).padStart(2, '0');
+    },
+    setVelocityUnit(unit) {
+      if (this.rules.velocityUnit === unit) return;
+      this.rules.velocityUnit = unit;
+      this.rules.velocityLimit = unit === 'day'
+        ? Math.min(100, this.rules.velocityLimit * 4)
+        : Math.max(1, Math.round(this.rules.velocityLimit / 4));
+      this.activePreset = null;
+    },
+    velocityLabel(tx) {
+      return this.rules.velocityUnit === 'day'
+        ? `${tx.velocityPerDay}x/hari`
+        : `${tx.velocityPerHour}x/jam`;
     },
     patternLabel(tx) {
       return PATTERN_LABELS[tx.pattern] || tx.pattern;
@@ -234,6 +251,7 @@ export default {
 .pg-control label{display:flex;justify-content:space-between;font-size:.84rem;font-weight:700;margin-bottom:.3rem}
 .pg-control input[type=range]{width:100%}
 .pg-control span{display:block;color:var(--muted);font-size:.74rem;margin-top:.2rem}
+.pg-unit{display:inline-flex;gap:.35rem;margin:.35rem 0}.pg-unit button{border:1px solid var(--line);background:rgba(255,255,255,.75);border-radius:999px;padding:.28rem .8rem;font-size:.78rem;font-weight:700;cursor:pointer}.pg-unit button.active{background:#17324d;color:#fff;border-color:#17324d}
 .pg-toggles{display:grid;gap:.5rem;margin-bottom:.8rem}
 .pg-toggle{display:flex;gap:.5rem;align-items:center;font-size:.84rem;cursor:pointer}
 .pg-hours{display:flex;gap:1rem;margin-bottom:.8rem;font-size:.84rem}
