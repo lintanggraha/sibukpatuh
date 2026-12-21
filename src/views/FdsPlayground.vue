@@ -136,7 +136,7 @@
             <text x="2" y="30" class="pg-axis-label">100%</text>
             <text x="8" y="152" class="pg-axis-label">0%</text>
             <text x="34" y="166" class="pg-axis-label">0 - blokir semua</text>
-            <text x="232" y="166" class="pg-axis-label">100 - hampir tidak blokir</text>
+            <text x="310" y="166" text-anchor="end" class="pg-axis-label">100 - hampir tidak blokir</text>
             <text x="172" y="184" text-anchor="middle" class="pg-axis-title">Skor risiko minimum untuk blokir</text>
           </svg>
           <div class="pg-legend">
