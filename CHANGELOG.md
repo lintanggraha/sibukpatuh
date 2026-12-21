@@ -2,6 +2,13 @@
 
 Semua perubahan signifikan pada proyek **SibukPatuh** akan dicatat di file ini.
 
+## [2026-12-21]
+
+- 🛡️ **Security:** Sanitasi output AI pada Checklist Tools dengan DOMPurify sebelum dirender sebagai HTML.
+- 🔍 **SEO:** Sitemap dilengkapi halaman Panduan Praktis dan Panduan Resiliensi OJK (24 URL, selaras dengan halaman prerender), lastmod diperbarui.
+- 🤖 **CI:** GitHub Actions menjalankan build dan pemeriksaan keamanan build pada setiap push dan pull request; Dependabot memeriksa pembaruan npm dan Actions mingguan.
+- 📦 **Deps:** Pembaruan dependensi dalam rentang semver yang ada (Vue, Vite, Axios, Marked, dan lainnya).
+
 ## [2026-04-23]
 
 - ✨ **Feature:** feat: implement cross-mapping visual tool and framework comparison

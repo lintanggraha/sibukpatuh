@@ -23,7 +23,7 @@
 
 ### 1. 📊 Professional Framework Explorer
 Navigasi interaktif untuk 14 standar kepatuhan dengan layout responsif:
-- **Regulasi Nasional:** PADG 32/2025, PADK 1 Tahun 2026, SEOJK 29/2022, Panduan Resiliensi OJK, PBI 02/2024, UU PDP 27/2022.
+- **Regulasi Nasional:** PADG 32/2025, PADG 24/2024, PADK 1 Tahun 2026, SEOJK 29/2022, POJK 11/2022, Panduan Resiliensi OJK, PBI 02/2024, UU PDP 27/2022.
 - **Standar Internasional:** COBIT 2019, NIST CSF 2.0, ISO 27001:2022, ISO 37001:2016.
 - **Application Security (AppSec):** OWASP Top 10 2025, OWASP ASVS 5.0.0.
 - **Analogi "Street Smart":** Setiap kontrol dilengkapi dengan penjelasan bahasa santai dan metafora yang mudah dipahami (terutama untuk *non-regulatory people*), namun tetap akurat secara teknis.
