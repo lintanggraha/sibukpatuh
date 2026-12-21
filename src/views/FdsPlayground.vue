@@ -54,10 +54,11 @@
           </div>
           <div class="pg-channels">
             <label class="pg-channels-label">Kanal yang diawasi rule</label>
+            <span class="pg-channel-note">Angka di kanan tiap kanal adalah jumlah transaksi kanal itu dari total 600 transaksi simulasi.</span>
             <div class="pg-channel-grid">
               <label v-for="channel in channelOptions" :key="channel" class="pg-toggle pg-channel">
                 <input type="checkbox" :value="channel" v-model="rules.channels" @change="activePreset = null"> {{ channel }}
-                <span>{{ channelCount(channel) }} trx</span>
+                <span>{{ channelCount(channel) }} dari 600 transaksi</span>
               </label>
             </div>
             <span class="pg-channel-note">Transaksi dari kanal yang tidak dipilih lolos tanpa skor, seolah rule tidak dipasang di kanal itu. Matikan satu kanal dan lihat fraud yang ikut lolos.</span>
