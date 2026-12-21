@@ -130,3 +130,51 @@ export function validateScenario(scenario) {
   }
   return problems;
 }
+
+/**
+ * Nilai gabungan satu pilihan untuk menentukan jawaban paling benar.
+ * Kerugian dicegah adalah mata uang utama; friksi dan waktu adalah
+ * biaya yang mengurangi nilai keputusan.
+ */
+export function choiceValue(choice) {
+  const s = choice.score || {};
+  return (s.prevented || 0) - (s.friction || 0) * 5 - (s.minutes || 0) * 0.5;
+}
+
+/**
+ * Review satu keputusan: ketiga jawaban diurutkan dari paling benar,
+ * lengkap dengan konsekuensi, pelajaran, dan alasan peringkatnya.
+ */
+export function reviewStep(scenario, step) {
+  const node = getNode(scenario, step.nodeId);
+  const choices = [...(node?.choices || [])]
+    .map((choice) => ({ ...choice, value: choiceValue(choice), chosen: choice.id === step.choiceId }))
+    .sort((a, b) => b.value - a.value);
+  const best = choices[0] || null;
+  const chosen = choices.find((c) => c.chosen) || null;
+  let verdict = '';
+  if (best && chosen) {
+    verdict = best.id === chosen.id
+      ? `Pilihanmu sudah yang paling benar di titik ini: ${best.label}.`
+      : `Yang paling benar di titik ini: ${best.label}. Pilihanmu (${chosen.label}) mencegah Rp${chosen.score.prevented} jt dengan friksi ${chosen.score.friction} dan ${chosen.score.minutes} menit, sedangkan jawaban terbaik mencegah Rp${best.score.prevented} jt dengan friksi ${best.score.friction} dan ${best.score.minutes} menit.`;
+  }
+  return {
+    nodeId: step.nodeId,
+    nodeTitle: step.nodeTitle,
+    time: step.time,
+    situation: node?.situation || '',
+    choices: choices.map((choice, index) => ({
+      ...choice,
+      rank: index + 1,
+      isBest: index === 0,
+      rankLabel: index === 0 ? 'Paling benar' : index === 1 ? 'Pilihan kedua' : 'Paling berisiko',
+    })),
+    bestChoiceId: best?.id || null,
+    chosenWasBest: Boolean(best && chosen && best.id === chosen.id),
+    verdict,
+  };
+}
+
+export function reviewRun(scenario, run) {
+  return run.history.map((step) => reviewStep(scenario, step));
+}

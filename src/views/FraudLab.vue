@@ -92,15 +92,26 @@
             <div class="sej-mini"><label>Dana Hilang</label><strong>Rp{{ finalScore.lost }} jt</strong><span>Yang terlanjur bergerak sebelum keputusan berdampak.</span></div>
             <div class="sej-mini"><label>Friksi dan Waktu</label><strong>{{ finalScore.friction }} poin</strong><span>{{ finalScore.minutes }} menit terbuang sepanjang insiden.</span></div>
           </div>
-          <div class="sej-head"><h3>Pembahasan tiap keputusan</h3><span class="sej-chip">{{ run.history.length }} keputusan</span></div>
+          <div class="sej-head"><h3>Pembahasan tiap keputusan</h3><span class="sej-chip">{{ run.history.length }} keputusan, semua jawaban direview</span></div>
+          <p class="sej-copy">Tiap titik keputusan di bawah ini mereview ketiga jawaban yang tersedia, diurutkan dari yang paling benar. Peringkat dihitung dari kerugian yang dicegah, dikurangi biaya friksi nasabah dan waktu yang terbuang. Jawaban paling benar ditandai hijau, pilihanmu ditandai khusus.</p>
           <div class="lab-review">
-            <div v-for="(step, idx) in run.history" :key="idx" class="sej-callout">
-              <span class="sej-label">{{ step.time }} - {{ step.nodeTitle }}</span>
-              <p class="sej-copy lab-review-choice"><strong>{{ step.choiceLabel }}.</strong> {{ step.consequence }}</p>
-              <p class="sej-copy">{{ step.lesson }}</p>
-              <span class="sej-pill">Dicegah Rp{{ step.score.prevented }} jt</span>
-              <span class="sej-pill">Friksi {{ step.score.friction }}</span>
-              <span class="sej-pill">{{ step.score.minutes }} menit</span>
+            <div v-for="(review, idx) in reviews" :key="idx" class="sej-callout lab-review-step">
+              <span class="sej-label">Keputusan {{ idx + 1 }} - {{ review.time }} - {{ review.nodeTitle }}</span>
+              <p class="sej-copy lab-verdict" :class="{ correct: review.chosenWasBest }">{{ review.verdict }}</p>
+              <div class="lab-review-choices">
+                <div v-for="choice in review.choices" :key="choice.id" class="lab-review-choice-card" :class="{ best: choice.isBest, chosen: choice.chosen }">
+                  <div class="lab-review-choice-head">
+                    <strong>{{ choice.rank }}. {{ choice.label }}</strong>
+                    <span class="lab-rank" :class="{ best: choice.isBest }">{{ choice.rankLabel }}</span>
+                    <span v-if="choice.chosen" class="lab-rank chosen">Pilihanmu</span>
+                  </div>
+                  <p class="sej-copy"><strong>Akibatnya:</strong> {{ choice.consequence }}</p>
+                  <p class="sej-copy"><strong>Kenapa peringkatnya di sini:</strong> {{ choice.lesson }}</p>
+                  <span class="sej-pill">Dicegah Rp{{ choice.score.prevented }} jt</span>
+                  <span class="sej-pill">Friksi {{ choice.score.friction }}</span>
+                  <span class="sej-pill">{{ choice.score.minutes }} menit</span>
+                </div>
+              </div>
             </div>
           </div>
           <div class="sej-note lab-topics">
@@ -126,7 +137,7 @@
 
 <script>
 import { fraudScenarios } from '../data/fraudScenarios';
-import { createRun, choose, scoreRun, getNode } from '../services/scenarioEngine';
+import { createRun, choose, scoreRun, getNode, reviewRun } from '../services/scenarioEngine';
 
 export default {
   name: 'FraudLab',
@@ -151,6 +162,9 @@ export default {
     },
     finalScore() {
       return this.liveScore;
+    },
+    reviews() {
+      return this.activeScenario && this.run ? reviewRun(this.activeScenario, this.run) : [];
     },
   },
   methods: {
@@ -225,6 +239,17 @@ export default {
 .lab-step-time{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:800}
 .lab-step-label{color:var(--muted)}
 .lab-step.current .lab-step-label{color:var(--ink)}
+.lab-review{display:grid;gap:1rem}
+.lab-verdict{font-weight:700}
+.lab-verdict.correct{color:#15803d}
+.lab-review-choices{display:grid;gap:.65rem;margin-top:.65rem}
+.lab-review-choice-card{display:block;padding:.76rem .8rem;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.75)}
+.lab-review-choice-card.best{border:2px solid rgba(21,128,61,.65);background:rgba(240,253,244,.85)}
+.lab-review-choice-card.chosen:not(.best){border:2px solid rgba(220,38,38,.55)}
+.lab-review-choice-head{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin-bottom:.4rem}
+.lab-rank{font-size:.62rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;border-radius:999px;padding:.14rem .5rem;background:rgba(20,38,59,.08);color:var(--muted)}
+.lab-rank.best{background:rgba(21,128,61,.14);color:#15803d}
+.lab-rank.chosen{background:rgba(220,38,38,.12);color:#b91c1c}
 .lab-scorebar{display:grid;grid-template-columns:repeat(4,1fr);gap:.65rem}
 .lab-scorebar>div{padding:.6rem .7rem;border-radius:14px;background:rgba(20,38,59,.05)}
 .lab-scorebar label{display:block;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
