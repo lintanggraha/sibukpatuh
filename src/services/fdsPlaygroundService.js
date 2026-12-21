@@ -210,6 +210,7 @@ export const DEFAULT_RULES = {
   velocityUnit: 'hour', // 'hour' per jam atau 'day' per hari
   channels: [...CHANNELS], // kanal yang diawasi rule; di luar ini transaksi lolos tanpa skor
   oddHourEnabled: true,
+  oddHourServiceOff: false, // service dimatikan total di jam tidak wajar
   oddHourStart: 0, // jam mulai tidak wajar (inklusif)
   oddHourEnd: 5, // jam selesai tidak wajar (eksklusif)
   newDeviceEnabled: true,
@@ -271,6 +272,9 @@ function isOddHour(hour, rules) {
  */
 export function riskScore(tx, rules) {
   if (tx.channel && Array.isArray(rules.channels) && !rules.channels.includes(tx.channel)) return 0;
+  // Service dimatikan di jam tidak wajar: transaksi di rentang itu
+  // ditolak total, bukan sekadar kena poin.
+  if (rules.oddHourServiceOff && isOddHour(tx.hour, { ...rules, oddHourEnabled: true })) return 100;
   const channelWeights = rules.channelWeights && tx.channel ? rules.channelWeights[tx.channel] : null;
   const w = rules.scoringMode === 'manual'
     ? { ...DEFAULT_WEIGHTS, ...(rules.weights || {}), ...(channelWeights || {}) }

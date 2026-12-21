@@ -100,12 +100,13 @@
           </div>
           <div class="pg-toggles">
             <label class="pg-toggle"><input type="checkbox" v-model="rules.oddHourEnabled" @change="activePreset = null"> Jam tidak wajar ({{ pad(rules.oddHourStart) }}.00-{{ pad(rules.oddHourEnd) }}.00) <strong>+{{ activeWeights.oddHour }}</strong></label>
+            <label class="pg-toggle"><input type="checkbox" v-model="rules.oddHourServiceOff" @change="activePreset = null"> Service dimatikan di jam tidak wajar <strong>tolak total</strong></label>
             <label class="pg-toggle"><input type="checkbox" v-model="rules.newDeviceEnabled" @change="activePreset = null"> Perangkat baru <strong>+{{ activeWeights.newDevice }}</strong></label>
           </div>
           <div class="pg-hours" v-if="rules.oddHourEnabled">
             <label>Jam tidak wajar mulai pukul <input type="number" min="0" max="23" v-model.number="rules.oddHourStart" @input="activePreset = null"></label>
             <label>sampai pukul <input type="number" min="0" max="23" v-model.number="rules.oddHourEnd" @input="activePreset = null"></label>
-            <span>Transaksi di rentang jam ini dapat +{{ activeWeights.oddHour }} skor. Bawaan 00.00-05.00, preset Ketat memakai 22.00-06.00.</span>
+            <span>Transaksi di rentang jam ini dapat +{{ activeWeights.oddHour }} skor, atau ditolak total bila service dimatikan di jam tidak wajar. Bawaan 00.00-05.00, preset Ketat memakai 22.00-06.00.</span>
           </div>
           <p class="sej-copy pg-note">Penerima baru selalu menyumbang +{{ activeWeights.beneficiaryNew }}. Di dunia nyata sinyalnya ratusan, tapi rasa trade-off-nya sama.</p>
         </article>
