@@ -57,7 +57,7 @@ const ROUTE_CONTENT = {
       <main>
         <h1>Tentang SibukPatuh</h1>
         <p>SibukPatuh adalah platform referensi edukatif berbahasa Indonesia yang menyediakan ringkasan terstruktur tentang framework keamanan siber dan regulasi teknologi informasi.</p>
-        <p>Platform ini didirikan oleh Lintang, seorang profesional di bidang Risk Management dan IT Governance yang berpengalaman di industri perbankan dan keuangan Indonesia.</p>
+        <p>Platform ini didirikan oleh Lintang, CQI-IRCA Certified ISO/IEC 27001 Lead Auditor yang berpengalaman di industri perbankan dan keuangan Indonesia.</p>
         <p>Tujuan platform ini adalah menyediakan referensi edukatif yang mudah dipahami tentang framework keamanan siber dan regulasi TI, khususnya untuk praktisi Indonesia yang membutuhkan pemahaman cepat dan terstruktur.</p>
         <h2>Disclaimer Penting</h2>
         <p>Seluruh konten di SibukPatuh disusun sebagai ringkasan edukatif dan interpretasi, bukan pengganti dokumen standar resmi dari ISO, BSN, atau ISACA. Harap merujuk pada dokumen standar resmi yang berlaku untuk keperluan formal.</p>
