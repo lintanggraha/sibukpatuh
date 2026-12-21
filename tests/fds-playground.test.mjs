@@ -191,3 +191,11 @@ test('fraud QRIS tidak pernah lewat ATM atau CRM', async () => {
     for (const tx of qris) assert.ok(['Mobile Banking', 'Laku Pandai', 'Internet Banking Individual'].includes(tx.channel), tx.channel);
   }
 });
+
+test('service dimatikan di jam tidak wajar menolak total', async () => {
+  const { riskScore, DEFAULT_RULES } = await import('../src/services/fdsPlaygroundService.js');
+  const tx = { amount: 100000, velocityPerHour: 1, velocityPerDay: 1, hour: 2, newDevice: false, beneficiaryNew: false, channel: 'Mobile Banking' };
+  assert.equal(riskScore(tx, { ...DEFAULT_RULES, oddHourServiceOff: true }), 100);
+  assert.ok(riskScore({ ...tx, hour: 12 }, { ...DEFAULT_RULES, oddHourServiceOff: true }) < 100);
+  assert.ok(riskScore(tx, DEFAULT_RULES) < 100);
+});
