@@ -153,6 +153,7 @@
 
 <script>
 import { marked } from 'marked';
+import DOMPurify from 'dompurify';
 
 export default {
   name: 'ChecklistTools',
@@ -223,7 +224,8 @@ export default {
     },
     formattedAiResult() {
       if (!this.aiResult) return '';
-      return marked(this.aiResult);
+      // Output AI adalah konten tidak tepercaya: markdown boleh, HTML mentah tidak.
+      return DOMPurify.sanitize(marked(this.aiResult));
     }
   },
   mounted() {
