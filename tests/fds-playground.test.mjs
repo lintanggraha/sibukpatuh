@@ -150,3 +150,16 @@ test('export JSON memuat seed dan 600 transaksi berlabel', () => {
   assert.ok(parsed.transaksi.every((r) => ['ASLI', 'FRAUD'].includes(r.label)));
   assert.ok(parsed.transaksi.every((r) => ['BLOKIR', 'LOLOS'].includes(r.keputusan)));
 });
+
+test('export dummy sampling punya rekening dummy asal dan tujuan', async () => {
+  const { buildExportRows, generateTransactions, DEFAULT_RULES } = await import('../src/services/fdsPlaygroundService.js');
+  const rows = buildExportRows(generateTransactions(42), DEFAULT_RULES, 42);
+  assert.equal(rows.length, 600);
+  for (const row of rows.slice(0, 20)) {
+    assert.match(row.rekening_asal_dummy, /^9\d{9}$/);
+    assert.match(row.rekening_tujuan_dummy, /^9\d{9}$/);
+    assert.notEqual(row.rekening_asal_dummy, row.rekening_tujuan_dummy);
+  }
+  const again = buildExportRows(generateTransactions(42), DEFAULT_RULES, 42);
+  assert.equal(again[0].rekening_asal_dummy, rows[0].rekening_asal_dummy);
+});
