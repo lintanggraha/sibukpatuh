@@ -4,6 +4,7 @@ Semua perubahan signifikan pada proyek **SibukPatuh** akan dicatat di file ini.
 
 ## [2026-12-21]
 
+- ✨ **Feature:** Modul Anti-Fraud & Fraud Detection di `/anti-fraud`: anatomi FDS, rule vs model, alert tuning, tujuh pola fraud umum di Indonesia beserta red flag, respons dan eskalasi, metrik yang sehat, dan pemetaan ke SEOJK, POJK, UU PDP, ISO 27001, serta NIST CSF. Terdaftar di navigasi, sitemap, prerender, dan pencarian global.
 - 🛡️ **Security:** Sanitasi output AI pada Checklist Tools dengan DOMPurify sebelum dirender sebagai HTML.
 - 🔍 **SEO:** Sitemap dilengkapi halaman Panduan Praktis dan Panduan Resiliensi OJK (24 URL, selaras dengan halaman prerender), lastmod diperbarui.
 - 🤖 **CI:** Dependabot memeriksa pembaruan npm dan Actions mingguan.
