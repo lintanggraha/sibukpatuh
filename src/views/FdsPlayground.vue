@@ -103,13 +103,18 @@
             <span>Transaksi di rentang jam ini dapat +{{ activeWeights.oddHour }} skor. Bawaan 00.00-05.00, preset Ketat memakai 22.00-06.00.</span>
           </div>
           <div class="pg-channels">
-            <label class="pg-channels-label">Kanal yang diawasi rule</label>
-            <span class="pg-channel-note">Angka di kanan tiap kanal adalah jumlah transaksi kanal itu dari total 600 transaksi simulasi.</span>
-            <div class="pg-channel-grid">
-              <label v-for="channel in channelOptions" :key="channel" class="pg-toggle pg-channel">
-                <input type="checkbox" :value="channel" v-model="rules.channels" @change="activePreset = null"> {{ channel }}
-                <span>{{ channelCount(channel) }} dari 600 transaksi</span>
-              </label>
+            <label class="pg-channels-label">Kanal yang diawasi rule, tiap kanal batasnya sendiri</label>
+            <span class="pg-channel-note">Tiap kanal punya batas ambang nominal dan frekuensi transaksinya sendiri, karena karakter salurannya beda: corporate nominalnya besar, laku pandai kecil tapi sering. Angka di kanan nama kanal adalah jumlah transaksi kanal itu dari total 600 transaksi simulasi. Batas di bagian skoring di atas adalah batas umum, batas per kanal ini yang dipakai simulator untuk transaksi kanal tersebut.</span>
+            <div class="pg-channel-rows">
+              <div v-for="channel in channelOptions" :key="channel" class="pg-channel-row" :class="{ off: !rules.channels.includes(channel) }">
+                <label class="pg-toggle"><input type="checkbox" :value="channel" v-model="rules.channels" @change="activePreset = null"> <strong>{{ channel }}</strong> <span>{{ channelCount(channel) }} dari 600 transaksi</span></label>
+                <div class="pg-channel-bounds">
+                  <label>Ambang nominal Rp <input type="number" min="1" max="500" step="1" :value="Math.round(rules.channelRules[channel].amountThreshold/1000000)" @input="setChannelAmount(channel, $event.target.value)"> juta</label>
+                  <label>Frekuensi maks <input type="number" min="1" max="100" step="1" v-model.number="rules.channelRules[channel].velocityLimit" @input="activePreset = null"> x
+                    <select v-model="rules.channelRules[channel].velocityUnit" @change="activePreset = null"><option value="hour">per jam</option><option value="day">per hari</option></select>
+                  </label>
+                </div>
+              </div>
             </div>
             <span class="pg-channel-note">Transaksi dari kanal yang tidak dipilih lolos tanpa skor, seolah rule tidak dipasang di kanal itu. Matikan satu kanal dan lihat fraud yang ikut lolos.</span>
           </div>
@@ -208,6 +213,7 @@ import {
   CHANNELS,
   DEFAULT_RULES,
   DEFAULT_WEIGHTS,
+  DEFAULT_CHANNEL_RULES,
   transactionsToCsv,
   transactionsToJson,
 } from '../services/fdsPlaygroundService';
@@ -219,7 +225,7 @@ export default {
       seed: 42,
       presets: PRESETS,
       activePreset: 'seimbang',
-      rules: { ...DEFAULT_RULES, ...PRESETS.seimbang.rules, channels: [...CHANNELS], weights: { ...DEFAULT_WEIGHTS } },
+      rules: { ...DEFAULT_RULES, ...PRESETS.seimbang.rules, channels: [...CHANNELS], weights: { ...DEFAULT_WEIGHTS }, channelRules: JSON.parse(JSON.stringify(DEFAULT_CHANNEL_RULES)) },
       channelOptions: CHANNELS,
       transactions: generateTransactions(42),
     };
@@ -251,6 +257,11 @@ export default {
     },
     pad(hour) {
       return String(hour).padStart(2, '0');
+    },
+    setChannelAmount(channel, value) {
+      const juta = Math.min(500, Math.max(1, Number(value) || 1));
+      this.rules.channelRules[channel].amountThreshold = juta * 1000000;
+      this.activePreset = null;
     },
     setAmountThresholdJuta(value) {
       const juta = Math.min(500, Math.max(1, Number(value) || 1));
@@ -297,7 +308,14 @@ export default {
     },
     applyPreset(key) {
       this.activePreset = key;
-      this.rules = { ...DEFAULT_RULES, ...PRESETS[key].rules, channels: [...CHANNELS], scoringMode: 'auto', weights: { ...DEFAULT_WEIGHTS } };
+      const preset = PRESETS[key].rules;
+      const channelRules = {};
+      for (const channel of CHANNELS) {
+        channelRules[channel] = key === 'seimbang'
+          ? { ...DEFAULT_CHANNEL_RULES[channel] }
+          : { amountThreshold: preset.amountThreshold, velocityLimit: preset.velocityLimit, velocityUnit: preset.velocityUnit || 'hour' };
+      }
+      this.rules = { ...DEFAULT_RULES, ...preset, channels: [...CHANNELS], scoringMode: 'auto', weights: { ...DEFAULT_WEIGHTS }, channelRules };
     },
     reseed() {
       this.seed = (this.seed * 9301 + 49297) % 233280;
@@ -375,7 +393,7 @@ export default {
 .pg-control input[type=range]{width:100%}
 .pg-control span{display:block;color:var(--muted);font-size:.74rem;margin-top:.2rem}
 .pg-unit{display:inline-flex;gap:.35rem;margin:.35rem 0}.pg-unit button{border:1px solid var(--line);background:rgba(255,255,255,.75);border-radius:999px;padding:.28rem .8rem;font-size:.78rem;font-weight:700;cursor:pointer}.pg-unit button.active{background:#17324d;color:#fff;border-color:#17324d}
-.pg-channels{margin-top:.8rem}.pg-channels-label{display:block;font-weight:700;font-size:.85rem;margin-bottom:.45rem}.pg-channel-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.45rem}.pg-channel{justify-content:flex-start}.pg-channel span{margin-left:auto;color:var(--muted);font-size:.72rem}.pg-channel-note{display:block;margin-top:.45rem;color:var(--muted);font-size:.75rem;line-height:1.45}
+.pg-channels{margin-top:.8rem}.pg-channel-rows{display:grid;gap:.5rem;margin:.5rem 0}.pg-channel-row{border:1px solid var(--line);border-radius:12px;padding:.55rem .7rem}.pg-channel-row.off{opacity:.45}.pg-channel-row .pg-toggle span{color:var(--muted);font-size:.72rem}.pg-channel-bounds{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:.45rem}.pg-channel-bounds label{display:flex;align-items:center;gap:.35rem;font-size:.78rem;font-weight:600}.pg-channel-bounds input,.pg-channel-bounds select{padding:.28rem .45rem;border:1px solid var(--line);border-radius:8px;font-weight:700}.pg-channel-bounds input{width:4.5rem}.pg-channels-label{display:block;font-weight:700;font-size:.85rem;margin-bottom:.45rem}.pg-channel-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.45rem}.pg-channel{justify-content:flex-start}.pg-channel span{margin-left:auto;color:var(--muted);font-size:.72rem}.pg-channel-note{display:block;margin-top:.45rem;color:var(--muted);font-size:.75rem;line-height:1.45}
 .pg-scoring{margin:.8rem 0}.pg-bounds{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.5rem 0 .8rem}.pg-bounds>label{display:flex;flex-direction:column;gap:.35rem;font-size:.82rem;font-weight:700}.pg-bound-input{display:flex;align-items:center;gap:.4rem;font-weight:600}.pg-bound-input input,.pg-bound-input select{padding:.35rem .5rem;border:1px solid var(--line);border-radius:8px;font-weight:700}.pg-bound-input input{width:5.5rem}.pg-bounds .pg-channel-note{grid-column:1/3}@media (max-width:575.98px){.pg-bounds{grid-template-columns:1fr}.pg-bounds .pg-channel-note{grid-column:1}}.pg-weights{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:.6rem 0;background:rgba(255,255,255,.55)}.pg-weight-head,.pg-weight-row,.pg-weight-total{display:grid;grid-template-columns:8.5rem 1fr 1fr;align-items:center;gap:.6rem;padding:.5rem .75rem}.pg-weight-head{background:rgba(15,118,110,.08);font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}.pg-weight-head span:last-child{grid-column:2/4;text-align:right}.pg-weight-row{border-top:1px solid var(--line);font-size:.82rem}.pg-weight-row>span{font-weight:700}.pg-weight-row label{display:flex;align-items:center;justify-content:flex-end;gap:.45rem;color:var(--muted);font-size:.76rem;font-weight:600}.pg-weight-row.single label{grid-column:2/4}.pg-weight-row input{width:4rem;padding:.3rem .45rem;border:1px solid var(--line);border-radius:8px;text-align:right;font-weight:700}.pg-weight-total{border-top:2px solid var(--line);background:rgba(15,118,110,.06);font-size:.82rem}.pg-weight-total span{grid-column:1/3;font-weight:700}.pg-weight-total strong{text-align:right}@media (max-width:575.98px){.pg-weight-head,.pg-weight-row,.pg-weight-total{grid-template-columns:1fr auto}.pg-weight-row label{grid-column:2}.pg-weight-row label:nth-of-type(2){grid-column:2}.pg-weight-row>span{grid-row:span 2}}
 .pg-toggles{display:grid;gap:.5rem;margin-bottom:.8rem}
 .pg-toggle{display:flex;gap:.5rem;align-items:center;font-size:.84rem;cursor:pointer}

@@ -183,6 +183,27 @@ export const DEFAULT_WEIGHTS = {
   beneficiaryNew: 15,
 };
 
+// Batas bawaan per kanal mengikuti karakter salurannya: corporate
+// nominalnya besar dan frekuensinya harian, laku pandai nominal kecil
+// tapi frekuensi tinggi, ATM dibatasi tarik tunai.
+export const DEFAULT_CHANNEL_RULES = {
+  'Mobile Banking': { amountThreshold: 5000000, velocityLimit: 8, velocityUnit: 'hour' },
+  'Laku Pandai': { amountThreshold: 2000000, velocityLimit: 20, velocityUnit: 'hour' },
+  'Internet Banking Corporate': { amountThreshold: 50000000, velocityLimit: 20, velocityUnit: 'day' },
+  'Internet Banking Individual': { amountThreshold: 10000000, velocityLimit: 8, velocityUnit: 'hour' },
+  ATM: { amountThreshold: 5000000, velocityLimit: 10, velocityUnit: 'hour' },
+  CRM: { amountThreshold: 10000000, velocityLimit: 20, velocityUnit: 'day' },
+};
+
+export function channelBounds(rules, channel) {
+  const perChannel = rules.channelRules && channel ? rules.channelRules[channel] : null;
+  return {
+    amountThreshold: perChannel?.amountThreshold ?? rules.amountThreshold,
+    velocityLimit: perChannel?.velocityLimit ?? rules.velocityLimit,
+    velocityUnit: perChannel?.velocityUnit ?? rules.velocityUnit,
+  };
+}
+
 export const DEFAULT_RULES = {
   amountThreshold: 5000000, // rupiah
   velocityLimit: 8, // batas velocity, maksimum 100
@@ -195,6 +216,7 @@ export const DEFAULT_RULES = {
   minRiskScore: 40, // 0-100
   scoringMode: 'auto', // 'auto' bobot bawaan, 'manual' bobot diatur pengguna
   weights: { ...DEFAULT_WEIGHTS },
+  channelRules: JSON.parse(JSON.stringify(DEFAULT_CHANNEL_RULES)),
 };
 
 export const PRESETS = {
@@ -251,12 +273,13 @@ export function riskScore(tx, rules) {
   const w = rules.scoringMode === 'manual'
     ? { ...DEFAULT_WEIGHTS, ...(rules.weights || {}) }
     : DEFAULT_WEIGHTS;
+  const bounds = channelBounds(rules, tx.channel);
   let score = 0;
-  if (tx.amount >= rules.amountThreshold) score += w.amountOver;
-  else if (tx.amount >= rules.amountThreshold / 2) score += w.amountHalf;
-  const velocity = rules.velocityUnit === 'day' ? (tx.velocityPerDay ?? tx.velocityPerHour) : tx.velocityPerHour;
-  if (velocity > rules.velocityLimit) score += w.velocityOver;
-  else if (velocity > rules.velocityLimit / 2) score += w.velocityHalf;
+  if (tx.amount >= bounds.amountThreshold) score += w.amountOver;
+  else if (tx.amount >= bounds.amountThreshold / 2) score += w.amountHalf;
+  const velocity = bounds.velocityUnit === 'day' ? (tx.velocityPerDay ?? tx.velocityPerHour) : tx.velocityPerHour;
+  if (velocity > bounds.velocityLimit) score += w.velocityOver;
+  else if (velocity > bounds.velocityLimit / 2) score += w.velocityHalf;
   if (isOddHour(tx.hour, rules)) score += w.oddHour;
   if (rules.newDeviceEnabled && tx.newDevice) score += w.newDevice;
   if (tx.beneficiaryNew) score += w.beneficiaryNew;
