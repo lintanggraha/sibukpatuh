@@ -20,7 +20,7 @@ function normalizeResultItem(item) {
  * The endpoint never fabricates breach results when the upstream is unavailable.
  */
 export default async function handler(req, res) {
-  if (!guardRequest(req, res, { methods: ['GET'], rateLimit: { windowMs: 60_000, max: 10 } })) {
+  if (!guardRequest(req, res, { methods: ['GET'], rateLimit: { windowMs: 60_000, max: 3 }, dailyQuota: 300, quotaKey: 'api/breach.js' })) {
     return;
   }
 

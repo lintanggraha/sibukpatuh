@@ -251,7 +251,7 @@ function isAllowedOrigin(origin) {
 export default async function handler(req, res) {
   if (!guardRequest(req, res, {
     methods: ['POST'],
-    rateLimit: { windowMs: 60_000, max: 10 },
+    rateLimit: { windowMs: 60_000, max: 10 }, dailyQuota: 500, quotaKey: 'api/gemini.js',
   })) {
     return;
   }

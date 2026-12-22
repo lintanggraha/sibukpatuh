@@ -45,7 +45,7 @@ function getItems(body) {
 export default async function handler(req, res) {
   if (!guardRequest(req, res, {
     methods: ['POST'],
-    rateLimit: { windowMs: 60_000, max: 5 },
+    rateLimit: { windowMs: 60_000, max: 5 }, dailyQuota: 200, quotaKey: 'api/checklist-analysis.js',
   })) return;
 
   const apiKey = process.env.GEMINI_KEY || process.env.GEMINI_API_KEY;

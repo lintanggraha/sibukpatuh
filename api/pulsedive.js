@@ -4,7 +4,7 @@ import { guardRequest } from '../server/security.js';
  * Vercel Serverless Function: Pulsedive IOC Intelligence Proxy.
  */
 export default async function handler(req, res) {
-  if (!guardRequest(req, res, { methods: ['GET'], rateLimit: { windowMs: 60_000, max: 20 } })) {
+  if (!guardRequest(req, res, { methods: ['GET'], rateLimit: { windowMs: 60_000, max: 20 }, dailyQuota: 1000, quotaKey: 'api/pulsedive.js' })) {
     return;
   }
 

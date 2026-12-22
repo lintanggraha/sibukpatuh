@@ -34,7 +34,7 @@ function buildIndicatorPath(searchParams) {
 export default async function handler(request, response) {
   if (!guardRequest(request, response, {
     methods: ['GET'],
-    rateLimit: { windowMs: 60_000, max: 20 },
+    rateLimit: { windowMs: 60_000, max: 20 }, dailyQuota: 2000, quotaKey: 'api/otx.js',
   })) {
     return;
   }
