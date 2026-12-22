@@ -67,6 +67,16 @@ function pick(rng, list) {
   return list[Math.floor(rng() * list.length)];
 }
 
+// Detik yang dibutuhkan sampai jumlah rekening pola jaringan tercapai.
+// Fraud kebanyakan secepat mesin (1-5 detik), sebagian melambat sampai
+// dua menit, jadi jendela waktu yang diatur pengguna benar-benar terasa:
+// dipersempit sinyalnya lepas, dilebarkan sinyalnya kembali.
+function fanSeconds(rng, fastProbability) {
+  return rng() < fastProbability
+    ? 1 + Math.floor(rng() * 5)
+    : 6 + Math.floor(rng() * 115);
+}
+
 function logNormalAmount(rng, median, spread) {
   // Pendekatan sederhana: median dikali faktor eksponensial dari rng.
   const u = Math.max(rng(), 0.0001);
@@ -97,6 +107,10 @@ function legitTransaction(rng, id) {
     fanOutCount: 1 + Math.floor(Math.pow(rng(), 2) * 4),
     fanInCount: 1 + Math.floor(Math.pow(rng(), 2) * 4),
     fanMeshCount: 1 + Math.floor(Math.pow(rng(), 2) * 3),
+    // Manusia menyebar transaksinya berjam-jam, bukan hitungan detik.
+    fanOutSeconds: 600 + Math.floor(rng() * 85800),
+    fanInSeconds: 600 + Math.floor(rng() * 85800),
+    fanMeshSeconds: 600 + Math.floor(rng() * 85800),
     smallRepeatCount: 1 + Math.floor(Math.pow(rng(), 2) * 5),
     dormantDays: Math.floor(rng() * 20),
   };
@@ -119,6 +133,9 @@ function fraudTransaction(rng, id, pattern) {
     fanOutCount: 2,
     fanInCount: 2,
     fanMeshCount: 2,
+    fanOutSeconds: 60,
+    fanInSeconds: 60,
+    fanMeshSeconds: 60,
     smallRepeatCount: 2,
     dormantDays: 0,
   };
@@ -134,6 +151,9 @@ function fraudTransaction(rng, id, pattern) {
     base.fanOutCount = 2 + Math.floor(rng() * 6);
     base.fanInCount = 1 + Math.floor(rng() * 4);
     base.fanMeshCount = 2 + Math.floor(rng() * 6);
+    base.fanOutSeconds = fanSeconds(rng, 0.7);
+    base.fanInSeconds = fanSeconds(rng, 0.7);
+    base.fanMeshSeconds = fanSeconds(rng, 0.7);
     base.smallRepeatCount = 2 + Math.floor(rng() * 6);
     base.dormantDays = Math.floor(rng() * 30);
   } else if (pattern === 'mule-velocity') {
@@ -148,6 +168,9 @@ function fraudTransaction(rng, id, pattern) {
     base.fanOutCount = 8 + Math.floor(rng() * 30);
     base.fanInCount = 8 + Math.floor(rng() * 30);
     base.fanMeshCount = 10 + Math.floor(rng() * 40);
+    base.fanOutSeconds = fanSeconds(rng, 0.95);
+    base.fanInSeconds = fanSeconds(rng, 0.95);
+    base.fanMeshSeconds = fanSeconds(rng, 0.95);
     base.smallRepeatCount = 10 + Math.floor(rng() * 40);
     base.dormantDays = Math.floor(rng() * 60);
   } else if (pattern === 'account-takeover') {
@@ -163,6 +186,9 @@ function fraudTransaction(rng, id, pattern) {
     base.fanOutCount = 3 + Math.floor(rng() * 10);
     base.fanInCount = 1 + Math.floor(rng() * 3);
     base.fanMeshCount = 3 + Math.floor(rng() * 10);
+    base.fanOutSeconds = fanSeconds(rng, 0.8);
+    base.fanInSeconds = fanSeconds(rng, 0.8);
+    base.fanMeshSeconds = fanSeconds(rng, 0.8);
     base.smallRepeatCount = 2 + Math.floor(rng() * 8);
     base.dormantDays = Math.floor(rng() * 30);
   } else if (pattern === 'judol-deposit') {
@@ -179,6 +205,9 @@ function fraudTransaction(rng, id, pattern) {
     base.fanOutCount = 3 + Math.floor(rng() * 10);
     base.fanInCount = 15 + Math.floor(rng() * 40);
     base.fanMeshCount = 10 + Math.floor(rng() * 30);
+    base.fanOutSeconds = fanSeconds(rng, 0.75);
+    base.fanInSeconds = fanSeconds(rng, 0.95);
+    base.fanMeshSeconds = fanSeconds(rng, 0.95);
     base.smallRepeatCount = 20 + Math.floor(rng() * 60);
     base.dormantDays = Math.floor(rng() * 30);
   } else if (pattern === 'dormant-burst') {
@@ -196,6 +225,9 @@ function fraudTransaction(rng, id, pattern) {
     base.fanOutCount = 4 + Math.floor(rng() * 12);
     base.fanInCount = 2 + Math.floor(rng() * 8);
     base.fanMeshCount = 4 + Math.floor(rng() * 12);
+    base.fanOutSeconds = fanSeconds(rng, 0.85);
+    base.fanInSeconds = fanSeconds(rng, 0.85);
+    base.fanMeshSeconds = fanSeconds(rng, 0.85);
     base.smallRepeatCount = 2 + Math.floor(rng() * 8);
     base.dormantDays = 90 + Math.floor(rng() * 600);
   } else {
@@ -211,6 +243,9 @@ function fraudTransaction(rng, id, pattern) {
     base.fanOutCount = 2 + Math.floor(rng() * 8);
     base.fanInCount = 5 + Math.floor(rng() * 20);
     base.fanMeshCount = 5 + Math.floor(rng() * 20);
+    base.fanOutSeconds = fanSeconds(rng, 0.75);
+    base.fanInSeconds = fanSeconds(rng, 0.9);
+    base.fanMeshSeconds = fanSeconds(rng, 0.9);
     base.smallRepeatCount = 8 + Math.floor(rng() * 25);
     base.dormantDays = Math.floor(rng() * 60);
   }
@@ -396,9 +431,9 @@ export function riskScore(tx, rules) {
   if (tx.beneficiaryNew) score += w.beneficiaryNew;
   const exitMinutes = tx.minutesToExit ?? (tx.rapidRoundTrip ? 5 : 9999);
   if (rules.rapidRoundTripEnabled !== false && exitMinutes <= (rules.rapidRoundTripMaxMinutes ?? 10)) score += w.rapidRoundTrip ?? 15;
-  if (rules.fanOutEnabled !== false && (tx.fanOutCount ?? 1) > (rules.fanOutMaxAccounts ?? 5)) score += w.fanOut ?? 5;
-  if (rules.fanInEnabled !== false && (tx.fanInCount ?? 1) > (rules.fanInMaxAccounts ?? 5)) score += w.fanIn ?? 5;
-  if (rules.fanMeshEnabled !== false && (tx.fanMeshCount ?? 1) > (rules.fanMeshMaxAccounts ?? 5)) score += w.fanMesh ?? 5;
+  if (rules.fanOutEnabled !== false && (tx.fanOutCount ?? 1) > (rules.fanOutMaxAccounts ?? 5) && (tx.fanOutSeconds ?? 0) <= (rules.fanOutWindowSeconds ?? 5)) score += w.fanOut ?? 5;
+  if (rules.fanInEnabled !== false && (tx.fanInCount ?? 1) > (rules.fanInMaxAccounts ?? 5) && (tx.fanInSeconds ?? 0) <= (rules.fanInWindowSeconds ?? 5)) score += w.fanIn ?? 5;
+  if (rules.fanMeshEnabled !== false && (tx.fanMeshCount ?? 1) > (rules.fanMeshMaxAccounts ?? 5) && (tx.fanMeshSeconds ?? 0) <= (rules.fanMeshWindowSeconds ?? 5)) score += w.fanMesh ?? 5;
   if (rules.smallRepeatEnabled !== false && tx.amount <= (rules.smallRepeatMaxAmount ?? 300000) && (tx.smallRepeatCount ?? 1) > (rules.smallRepeatMinCount ?? 10)) score += w.smallRepeat ?? 5;
   if (rules.dormantEnabled !== false && (tx.dormantDays ?? 0) >= (rules.dormantMinDays ?? 90)) score += w.dormantBurst ?? 5;
   return Math.min(100, score);
@@ -519,6 +554,12 @@ export const EXPORT_COLUMNS = [
   'perangkat_baru',
   'penerima_baru',
   'dana_masuk_keluar_cepat',
+  'satu_ke_banyak_rekening',
+  'satu_ke_banyak_detik',
+  'banyak_ke_satu_rekening',
+  'banyak_ke_satu_detik',
+  'banyak_ke_banyak_rekening',
+  'banyak_ke_banyak_detik',
   'label',
   'pola_fraud',
   'skor_risiko',
@@ -558,6 +599,12 @@ export function buildExportRows(transactions, rules, seed) {
       perangkat_baru: tx.newDevice ? 'YA' : 'TIDAK',
       penerima_baru: tx.beneficiaryNew ? 'YA' : 'TIDAK',
       dana_masuk_keluar_cepat: tx.rapidRoundTrip ? 'YA' : 'TIDAK',
+      satu_ke_banyak_rekening: tx.fanOutCount ?? 1,
+      satu_ke_banyak_detik: tx.fanOutSeconds ?? 0,
+      banyak_ke_satu_rekening: tx.fanInCount ?? 1,
+      banyak_ke_satu_detik: tx.fanInSeconds ?? 0,
+      banyak_ke_banyak_rekening: tx.fanMeshCount ?? 1,
+      banyak_ke_banyak_detik: tx.fanMeshSeconds ?? 0,
       label: fraud ? 'FRAUD' : 'ASLI',
       pola_fraud: fraud ? (PATTERN_LABELS[tx.pattern] || tx.pattern) : '-',
       skor_risiko: score,
