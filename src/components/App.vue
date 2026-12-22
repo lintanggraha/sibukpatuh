@@ -1730,4 +1730,17 @@ body {
 }
 
 [data-bs-theme="dark"] .frx-desc-title,[data-bs-theme="dark"] .frx-desc-item-title,[data-bs-theme="dark"] .frx-card-label,[data-bs-theme="dark"] h1,[data-bs-theme="dark"] h2,[data-bs-theme="dark"] h3{color:#e0e6ed !important}
+
+/* Sapu dark mode semua menu: tidak ada latar terang, tidak ada teks abu gelap */
+[data-bs-theme="dark"] .guides-page,[data-bs-theme="dark"] .guides-content{color:#e0e6ed}
+[data-bs-theme="dark"] .guides-hero,[data-bs-theme="dark"] .guide-article,[data-bs-theme="dark"] .trust-panel,
+[data-bs-theme="dark"] .step-card,[data-bs-theme="dark"] .comparison-table,[data-bs-theme="dark"] .sources-panel{
+  background:rgba(30,41,59,.92) !important;color:#e0e6ed !important;border-color:rgba(148,163,184,.25) !important}
+[data-bs-theme="dark"] .guides-page p,[data-bs-theme="dark"] .guides-page li,[data-bs-theme="dark"] .lead{color:#cbd5e1 !important}
+[data-bs-theme="dark"] .section-kicker,[data-bs-theme="dark"] .eyebrow,[data-bs-theme="dark"] .editorial-meta{color:#7dd3fc !important}
+[data-bs-theme="dark"] .article-number{color:#48cae4 !important}
+[data-bs-theme="dark"] .table-row{border-color:rgba(148,163,184,.25) !important;color:#e0e6ed}
+[data-bs-theme="dark"] .table-head{background:rgba(72,202,228,.12) !important}
+[data-bs-theme="dark"] .source-note,[data-bs-theme="dark"] .source-links{color:#a0aec0 !important}
+[data-bs-theme="dark"] .sej-page p,[data-bs-theme="dark"] .sej-page li{color:#cbd5e1}
 </style>
