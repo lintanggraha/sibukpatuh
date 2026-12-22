@@ -90,7 +90,7 @@ test('velocity per hari memakai velocityPerDay dan batas maksimum 100', async ()
   const tx = { amount: 100000, velocityPerHour: 1, velocityPerDay: 80, hour: 12, newDevice: false, beneficiaryNew: false };
   const perDay = { ...DEFAULT_RULES, velocityUnit: 'day', velocityLimit: 50 };
   const perHour = { ...DEFAULT_RULES, velocityUnit: 'hour', velocityLimit: 50 };
-  assert.equal(riskScore(tx, perDay), 30);
+  assert.equal(riskScore(tx, perDay), 25);
   assert.equal(riskScore(tx, perHour), 0);
   const txs = generateTransactions(42, 600, 0.08);
   assert.ok(txs.every((t) => t.velocityPerDay >= 1 && t.velocityPerDay <= 100));
@@ -100,7 +100,7 @@ test('velocity per hari memakai velocityPerDay dan batas maksimum 100', async ()
 test('kanal yang tidak diawasi lolos tanpa skor, enam kanal tersedia', async () => {
   const { riskScore, DEFAULT_RULES, CHANNELS, generateTransactions } = await import('../src/services/fdsPlaygroundService.js');
   assert.deepEqual(CHANNELS, ['Mobile Banking', 'Laku Pandai', 'Internet Banking Corporate', 'Internet Banking Individual', 'ATM', 'CRM']);
-  const tx = { amount: 50000000, velocityPerHour: 90, velocityPerDay: 90, hour: 2, newDevice: true, beneficiaryNew: true, channel: 'ATM' };
+  const tx = { amount: 50000000, velocityPerHour: 90, velocityPerDay: 90, hour: 2, newDevice: true, beneficiaryNew: true, rapidRoundTrip: true, channel: 'ATM' };
   assert.ok(riskScore(tx, DEFAULT_RULES) >= 90);
   assert.equal(riskScore(tx, { ...DEFAULT_RULES, channels: ['Mobile Banking'] }), 0);
   const txs = generateTransactions(42, 600, 0.08);
@@ -111,11 +111,11 @@ test('kanal yang tidak diawasi lolos tanpa skor, enam kanal tersedia', async () 
 test('skoring manual memakai bobot pengguna, otomatis memakai bobot bawaan', async () => {
   const { riskScore, DEFAULT_RULES, DEFAULT_WEIGHTS } = await import('../src/services/fdsPlaygroundService.js');
   const tx = { amount: 10000000, velocityPerHour: 1, velocityPerDay: 1, hour: 12, newDevice: true, beneficiaryNew: true, channel: 'Mobile Banking' };
-  assert.equal(riskScore(tx, DEFAULT_RULES), 25 + 25 + 15);
+  assert.equal(riskScore(tx, DEFAULT_RULES), 20 + 20 + 10);
   const manual = { ...DEFAULT_RULES, scoringMode: 'manual', weights: { ...DEFAULT_WEIGHTS, amountOver: 10, newDevice: 60, beneficiaryNew: 0 } };
   assert.equal(riskScore(tx, manual), 70);
   const autoWithWeights = { ...manual, scoringMode: 'auto' };
-  assert.equal(riskScore(tx, autoWithWeights), 65);
+  assert.equal(riskScore(tx, autoWithWeights), 50);
 });
 
 test('export berisi semua transaksi, label asli/fraud cocok simulasi', () => {
@@ -168,7 +168,7 @@ test('tiap kanal dinilai dengan batas ambang dan frekuensinya sendiri', async ()
   const { riskScore, DEFAULT_RULES } = await import('../src/services/fdsPlaygroundService.js');
   const base = { amount: 20000000, velocityPerHour: 1, velocityPerDay: 1, hour: 12, newDevice: false, beneficiaryNew: false };
   // Rp20 jt melewati ambang Mobile Banking (Rp5 jt) tapi di bawah separuh ambang Corporate (Rp50 jt)
-  assert.equal(riskScore({ ...base, channel: 'Mobile Banking' }, DEFAULT_RULES), 25);
+  assert.equal(riskScore({ ...base, channel: 'Mobile Banking' }, DEFAULT_RULES), 20);
   assert.equal(riskScore({ ...base, channel: 'Internet Banking Corporate' }, DEFAULT_RULES), 0);
   const custom = JSON.parse(JSON.stringify(DEFAULT_RULES));
   custom.channelRules['Mobile Banking'].amountThreshold = 100000000;
@@ -180,7 +180,7 @@ test('bobot manual per kanal hanya berlaku di kanal itu', async () => {
   const tx = { amount: 20000000, velocityPerHour: 1, velocityPerDay: 1, hour: 12, newDevice: false, beneficiaryNew: false, channel: 'Mobile Banking' };
   const rules = { ...DEFAULT_RULES, scoringMode: 'manual', weights: { ...DEFAULT_WEIGHTS }, channelWeights: { 'Mobile Banking': { ...DEFAULT_WEIGHTS, amountOver: 5 } } };
   assert.equal(riskScore(tx, rules), 5);
-  assert.equal(riskScore({ ...tx, channel: 'ATM' }, rules), 25);
+  assert.equal(riskScore({ ...tx, channel: 'ATM' }, rules), 20);
 });
 
 test('fraud QRIS tidak pernah lewat ATM atau CRM', async () => {
@@ -202,4 +202,11 @@ test('service dinonaktifkan per kanal menolak total di jamnya', async () => {
   assert.equal(riskScore(tx, rules), 100);
   assert.ok(riskScore({ ...tx, hour: 12 }, rules) < 100);
   assert.ok(riskScore({ ...tx, channel: 'ATM' }, rules) < 100);
+});
+
+test('dana masuk-keluar cepat menyumbang skor dan bisa dimatikan', async () => {
+  const { riskScore, DEFAULT_RULES } = await import('../src/services/fdsPlaygroundService.js');
+  const tx = { amount: 100000, velocityPerHour: 1, velocityPerDay: 1, hour: 12, newDevice: false, beneficiaryNew: false, rapidRoundTrip: true, channel: 'Mobile Banking' };
+  assert.equal(riskScore(tx, DEFAULT_RULES), 20);
+  assert.equal(riskScore(tx, { ...DEFAULT_RULES, rapidRoundTripEnabled: false }), 0);
 });

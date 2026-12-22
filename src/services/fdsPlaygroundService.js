@@ -88,6 +88,7 @@ function legitTransaction(rng, id) {
     velocityPerHour: 1 + Math.floor(Math.pow(rng(), 2) * 6), // 1-6, condong rendah
     velocityPerDay: 1 + Math.floor(Math.pow(rng(), 2) * 20), // 1-20 per hari
     beneficiaryNew: rng() < 0.12,
+    rapidRoundTrip: rng() < 0.02, // dana masuk lalu keluar lagi dalam hitungan menit
   };
 }
 
@@ -103,6 +104,7 @@ function fraudTransaction(rng, id, pattern) {
     velocityPerHour: 1,
     velocityPerDay: 1,
     beneficiaryNew: true,
+    rapidRoundTrip: false,
   };
   if (pattern === 'social-engineering') {
     // Nasabah ditipu transfer besar, sering di luar jam wajar, penerima baru.
@@ -111,6 +113,7 @@ function fraudTransaction(rng, id, pattern) {
     base.channel = pick(rng, ['Mobile Banking', 'Internet Banking Individual', 'Laku Pandai']);
     base.velocityPerHour = 1 + Math.floor(rng() * 3);
     base.velocityPerDay = 1 + Math.floor(rng() * 8);
+    base.rapidRoundTrip = rng() < 0.25;
   } else if (pattern === 'mule-velocity') {
     // Rekening penampung: banyak transaksi menengah dalam sejam.
     base.amount = Math.max(500000, logNormalAmount(rng, 4500000, 0.6));
@@ -118,6 +121,7 @@ function fraudTransaction(rng, id, pattern) {
     base.channel = pick(rng, ['Mobile Banking', 'Internet Banking Individual', 'Internet Banking Corporate', 'Laku Pandai']);
     base.velocityPerHour = 8 + Math.floor(rng() * 18); // 8-25
     base.velocityPerDay = 35 + Math.floor(rng() * 66); // 35-100 per hari
+    base.rapidRoundTrip = rng() < 0.85; // penampung: masuk lalu langsung diteruskan
   } else if (pattern === 'account-takeover') {
     // Akun diambil alih: perangkat baru, jam ganjil, nominal menguras saldo.
     base.amount = Math.max(1000000, logNormalAmount(rng, 9000000, 0.8));
@@ -126,6 +130,7 @@ function fraudTransaction(rng, id, pattern) {
     base.newDevice = rng() < 0.9;
     base.velocityPerHour = 2 + Math.floor(rng() * 6);
     base.velocityPerDay = 5 + Math.floor(rng() * 36); // 5-40 per hari
+    base.rapidRoundTrip = rng() < 0.4;
   } else {
     // QRIS merchant gadungan: nominal kecil-menengah, berulang.
     base.amount = Math.max(50000, logNormalAmount(rng, 750000, 0.7));
@@ -134,6 +139,7 @@ function fraudTransaction(rng, id, pattern) {
     base.velocityPerHour = 4 + Math.floor(rng() * 10); // 4-13
     base.velocityPerDay = 15 + Math.floor(rng() * 66); // 15-80 per hari
     base.beneficiaryNew = rng() < 0.8;
+    base.rapidRoundTrip = rng() < 0.5;
   }
   return base;
 }
@@ -174,13 +180,14 @@ export function generateTransactions(seed = 42, total = 15000, fraudRate = 0.08)
 // baru menengah. Jam tidak wajar paling ringan karena banyak nasabah
 // sah bertransaksi malam, sinyal ini hanya penguat, bukan penentu.
 export const DEFAULT_WEIGHTS = {
-  amountOver: 25,
+  amountOver: 20,
   amountHalf: 10,
-  velocityOver: 30,
-  velocityHalf: 15,
+  velocityOver: 25,
+  velocityHalf: 10,
   oddHour: 5,
-  newDevice: 25,
-  beneficiaryNew: 15,
+  newDevice: 20,
+  beneficiaryNew: 10,
+  rapidRoundTrip: 20,
 };
 
 // Batas bawaan per kanal mengikuti karakter salurannya: corporate
@@ -213,7 +220,8 @@ export const DEFAULT_RULES = {
   oddHourStart: 0, // jam mulai tidak wajar (inklusif)
   oddHourEnd: 5, // jam selesai tidak wajar (eksklusif)
   newDeviceEnabled: true,
-  minRiskScore: 40, // 0-100
+  rapidRoundTripEnabled: true,
+  minRiskScore: 30, // 0-100
   scoringMode: 'auto', // 'auto' bobot bawaan, 'manual' bobot diatur pengguna
   weights: { ...DEFAULT_WEIGHTS },
   channelRules: JSON.parse(JSON.stringify(DEFAULT_CHANNEL_RULES)),
@@ -232,19 +240,19 @@ export const PRESETS = {
       oddHourStart: 0,
       oddHourEnd: 5,
       newDeviceEnabled: false,
-      minRiskScore: 45,
+      minRiskScore: 40,
     },
   },
   seimbang: {
     label: 'Seimbang',
     description: 'Titik tengah yang biasa dicari tim anti-fraud.',
-    why: 'Semua sinyal dinyalakan dengan ambang menengah dan garis blokir 40, sehingga kombinasi dua sinyal sedang saja sudah cukup memblokir. Mayoritas fraud tertangkap dengan friksi kecil. Inilah wilayah kerja FDS sungguhan: bukan mengejar nol fraud, melainkan kerugian dicegah terbesar per nasabah sah yang terganggu.',
+    why: 'Semua sinyal dinyalakan dengan ambang menengah dan garis blokir 30, sehingga kombinasi dua sinyal sedang saja sudah cukup memblokir. Mayoritas fraud tertangkap dengan friksi kecil. Inilah wilayah kerja FDS sungguhan: bukan mengejar nol fraud, melainkan kerugian dicegah terbesar per nasabah sah yang terganggu.',
     rules: { ...DEFAULT_RULES },
   },
   ketat: {
     label: 'Ketat',
     description: 'Hampir semua fraud tertangkap, nasabah sah ikut banyak terblokir.',
-    why: 'Ambang diturunkan, rentang jam tidak wajar dilebarkan, garis blokir cuma 30 sehingga satu sinyal kuat saja hampir cukup. Detection rate mendekati sempurna, tetapi seperempat nasabah sah ikut terblokir dan antrean review meledak. Preset ini menunjukkan kenapa mengejar nol fraud itu mahal: alarm yang terlalu cerewet membuat analis berhenti mendengarkan.',
+    why: 'Ambang diturunkan, rentang jam tidak wajar dilebarkan, garis blokir cuma 25 sehingga satu sinyal kuat saja hampir cukup. Detection rate mendekati sempurna, tetapi seperempat nasabah sah ikut terblokir dan antrean review meledak. Preset ini menunjukkan kenapa mengejar nol fraud itu mahal: alarm yang terlalu cerewet membuat analis berhenti mendengarkan.',
     rules: {
       amountThreshold: 2000000,
       velocityLimit: 4,
@@ -252,7 +260,7 @@ export const PRESETS = {
       oddHourStart: 22,
       oddHourEnd: 6,
       newDeviceEnabled: true,
-      minRiskScore: 30,
+      minRiskScore: 25,
     },
   },
 };
@@ -293,6 +301,7 @@ export function riskScore(tx, rules) {
   if (isOddHour(tx.hour, rules)) score += w.oddHour;
   if (rules.newDeviceEnabled && tx.newDevice) score += w.newDevice;
   if (tx.beneficiaryNew) score += w.beneficiaryNew;
+  if (rules.rapidRoundTripEnabled !== false && tx.rapidRoundTrip) score += w.rapidRoundTrip ?? 20;
   return Math.min(100, score);
 }
 
@@ -410,6 +419,7 @@ export const EXPORT_COLUMNS = [
   'velocity_per_hari',
   'perangkat_baru',
   'penerima_baru',
+  'dana_masuk_keluar_cepat',
   'label',
   'pola_fraud',
   'skor_risiko',
@@ -448,6 +458,7 @@ export function buildExportRows(transactions, rules, seed) {
       velocity_per_hari: tx.velocityPerDay,
       perangkat_baru: tx.newDevice ? 'YA' : 'TIDAK',
       penerima_baru: tx.beneficiaryNew ? 'YA' : 'TIDAK',
+      dana_masuk_keluar_cepat: tx.rapidRoundTrip ? 'YA' : 'TIDAK',
       label: fraud ? 'FRAUD' : 'ASLI',
       pola_fraud: fraud ? (PATTERN_LABELS[tx.pattern] || tx.pattern) : '-',
       skor_risiko: score,
