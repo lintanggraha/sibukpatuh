@@ -1798,4 +1798,10 @@ body {
 [data-bs-theme="dark"] .table-custom tbody tr:hover{background:rgba(51,65,85,.55) !important}
 [data-bs-theme="dark"] .re-close-btn:hover{background:rgba(148,163,184,.2) !important}
 
+
+[data-bs-theme="dark"] .editorial-note{background:rgba(30,41,59,.6) !important;border-color:rgba(148,163,184,.25) !important}
+[data-bs-theme="dark"] .editorial-note h4{color:#f1f5f9 !important}
+[data-bs-theme="dark"] .creator-profile{padding:1.4rem !important;border-radius:20px}
+[data-bs-theme="dark"] .contact-links{margin-bottom:.4rem}
+.contact-links{padding-bottom:.2rem}
 </style>
