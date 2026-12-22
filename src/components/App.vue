@@ -1804,4 +1804,9 @@ body {
 [data-bs-theme="dark"] .creator-profile{padding:1.4rem !important;border-radius:20px}
 [data-bs-theme="dark"] .contact-links{margin-bottom:.4rem}
 .contact-links{padding-bottom:.2rem}
+
+@media (min-width: 992px) {
+  .framework-shell.sidebar-minimized .framework-dropdown{display:none !important}
+  .framework-shell.sidebar-minimized .framework-nav-group.show{background:transparent;padding-bottom:0}
+}
 </style>
