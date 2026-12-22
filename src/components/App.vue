@@ -1743,4 +1743,27 @@ body {
 [data-bs-theme="dark"] .table-head{background:rgba(72,202,228,.12) !important}
 [data-bs-theme="dark"] .source-note,[data-bs-theme="dark"] .source-links{color:#a0aec0 !important}
 [data-bs-theme="dark"] .sej-page p,[data-bs-theme="dark"] .sej-page li{color:#cbd5e1}
+
+[data-bs-theme="dark"] .timeline div{background:rgba(120,72,20,.30) !important;border-color:rgba(245,158,11,.35) !important}
+[data-bs-theme="dark"] .timeline strong{color:#fbbf24 !important}
+[data-bs-theme="dark"] .timeline span{color:#fde68a !important}
+[data-bs-theme="dark"] blockquote{background:rgba(15,118,110,.25) !important;color:#99f6e4 !important}
+[data-bs-theme="dark"] .source-links a{background:rgba(30,41,59,.92) !important;color:#7dd3fc !important;border-color:rgba(148,163,184,.35) !important}
+[data-bs-theme="dark"] .step-card strong{color:#e0e6ed !important}
+[data-bs-theme="dark"] .step-card span{color:#a0aec0 !important}
+
+/* Dark mode kontak, tentang, privasi, intelijen */
+[data-bs-theme="dark"] .about-card,[data-bs-theme="dark"] .feature-item,[data-bs-theme="dark"] .creator-profile,
+[data-bs-theme="dark"] .contact-card,[data-bs-theme="dark"] .privacy-card,[data-bs-theme="dark"] .info-card{
+  background:rgba(30,41,59,.92) !important;color:#e0e6ed !important;border-color:rgba(148,163,184,.25) !important}
+[data-bs-theme="dark"] .text-dark{color:#e0e6ed !important}
+[data-bs-theme="dark"] .text-muted{color:#a0aec0 !important}
+[data-bs-theme="dark"] .bg-light,[data-bs-theme="dark"] .bg-white,[data-bs-theme="dark"] .bg-light-gradient{background:rgba(30,41,59,.92) !important;color:#e0e6ed !important}
+[data-bs-theme="dark"] .table{--bs-table-bg:transparent;--bs-table-color:#e0e6ed;--bs-table-striped-bg:rgba(148,163,184,.08);--bs-table-hover-bg:rgba(72,202,228,.10)}
+[data-bs-theme="dark"] .table td,[data-bs-theme="dark"] .table th{background:transparent !important;color:#e0e6ed !important}
+[data-bs-theme="dark"] .badge{background:rgba(72,202,228,.18) !important;color:#a5e3f5 !important}
+
+[data-bs-theme="dark"] .contact-panel{background:rgba(30,41,59,.92) !important;color:#e0e6ed !important;border-color:rgba(148,163,184,.25) !important}
+[data-bs-theme="dark"] .contact-panel *{color:inherit}
+[data-bs-theme="dark"] .contact-panel a{color:#7dd3fc !important}
 </style>
