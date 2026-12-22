@@ -1651,7 +1651,8 @@ body {
   .framework-shell.sidebar-minimized .framework-dropdown,
   .framework-shell.sidebar-minimized .gsearch-trigger-text,
   .framework-shell.sidebar-minimized .gsearch-trigger-kbd,
-  .framework-shell.sidebar-minimized .sidebar-toggle span{display:none}
+  .framework-shell.sidebar-minimized .sidebar-toggle span,
+  .framework-shell.sidebar-minimized .nav-chevron{display:none}
   .framework-shell.sidebar-minimized .framework-nav-toggle{justify-content:center;padding:.55rem 0}
   .framework-shell.sidebar-minimized .framework-brand{justify-content:center}
 }
@@ -1668,5 +1669,12 @@ body {
   .framework-dropdown .dropdown-item{display:flex;align-items:center;gap:.55rem;padding:.42rem .6rem;border-radius:8px;font-size:.85rem;line-height:1.3;white-space:normal}
   .framework-dropdown .dropdown-item.is-active{font-weight:700}
   .framework-nav{overflow-y:auto;padding-right:.15rem}
+}
+
+/* Submenu sidebar: inline, menu bawah bergeser, bukan popup */
+@media (min-width: 992px) {
+  .framework-nav .framework-dropdown{position:static !important;inset:auto !important;float:none !important;box-shadow:none !important}
+  .framework-nav .framework-dropdown:not(.show){display:none !important}
+  .framework-nav .framework-dropdown.show{display:flex !important;flex-direction:column}
 }
 </style>
