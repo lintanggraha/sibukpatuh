@@ -1698,4 +1698,13 @@ body {
 [data-bs-theme="dark"] .framework-dropdown .dropdown-item:hover{background:rgba(72,202,228,.14);color:#fff}
 [data-bs-theme="dark"] .sidebar-toggle{border-color:rgba(148,163,184,.35);color:#cbd5e1}
 [data-bs-theme="dark"] .site-footer{color:#a0aec0}
+
+/* Dark mode halaman depan */
+[data-bs-theme="dark"] .frx-description,[data-bs-theme="dark"] .frx-card,[data-bs-theme="dark"] .frx-desc-item{
+  background:rgba(30,41,59,.92) !important;color:#e0e6ed !important;border-color:rgba(148,163,184,.25) !important}
+[data-bs-theme="dark"] .frx-description *,[data-bs-theme="dark"] .frx-card *{color:inherit}
+[data-bs-theme="dark"] .frx-desc-text,[data-bs-theme="dark"] .frx-desc-item-text,[data-bs-theme="dark"] .frx-card-info{color:#a0aec0 !important}
+[data-bs-theme="dark"] .frx-disclaimer{background:rgba(120,72,20,.35) !important;color:#fde68a !important;border-color:rgba(245,158,11,.4) !important}
+[data-bs-theme="dark"] .frx-disclaimer *{color:inherit}
+[data-bs-theme="dark"] .frx-guide-card{background:rgba(20,78,114,.45) !important}
 </style>
