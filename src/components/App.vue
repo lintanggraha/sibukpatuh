@@ -1775,4 +1775,27 @@ body {
 [data-bs-theme="dark"] .framework-page :is(h1,h2,h3,h4,h5,h6,strong,b){color:#f1f5f9}
 [data-bs-theme="dark"] .framework-page a{color:#7dd3fc}
 [data-bs-theme="dark"] .framework-page :is(section,article,aside){border-color:rgba(148,163,184,.25)}
+/* Dark mode sisa audit 2026-12-22: tempel di akhir <style> App.vue.
+   Plus ganti background:#fff jadi #1e293b pada aturan
+   [data-bs-theme="dark"] .sej-modal-shell di 11 file (lihat AUDIT.md). */
+[data-bs-theme="dark"] .sej-modal-shell{background:#1e293b !important;color:#f8fafc !important}
+[data-bs-theme="dark"] .cve-row-item,[data-bs-theme="dark"] .policy-section,
+[data-bs-theme="dark"] .custom-tooltip,[data-bs-theme="dark"] .pg-weights,
+[data-bs-theme="dark"] .pg-signals,[data-bs-theme="dark"] .pg-hours,
+[data-bs-theme="dark"] .orj-family,[data-bs-theme="dark"] .padg-family,
+[data-bs-theme="dark"] .padg-hotspot{
+  background:rgba(30,41,59,.92) !important;color:#e0e6ed !important;border-color:rgba(148,163,184,.25) !important}
+[data-bs-theme="dark"] .cve-row-item:hover{background:rgba(51,65,85,.92) !important}
+[data-bs-theme="dark"] .cve-row-item.selected{background:rgba(20,78,114,.45) !important}
+[data-bs-theme="dark"] .policy-section h2{color:#e0e6ed !important}
+[data-bs-theme="dark"] .policy-section p,[data-bs-theme="dark"] .policy-section li{color:#cbd5e1 !important}
+[data-bs-theme="dark"] .badge-tag,[data-bs-theme="dark"] .info-pill,
+[data-bs-theme="dark"] .ioc-tag,[data-bs-theme="dark"] .pojk-modal-req-btn,
+[data-bs-theme="dark"] .pg-unit button,[data-bs-theme="dark"] .pg-reseed{
+  background:rgba(72,202,228,.16) !important;color:#a5e3f5 !important;border-color:rgba(148,163,184,.35) !important}
+[data-bs-theme="dark"] .info-pill.danger{background:rgba(185,28,28,.25) !important;color:#fca5a5 !important}
+[data-bs-theme="dark"] .row-detail-pane td,[data-bs-theme="dark"] tr.row-expanded,
+[data-bs-theme="dark"] .table-custom tbody tr:hover{background:rgba(51,65,85,.55) !important}
+[data-bs-theme="dark"] .re-close-btn:hover{background:rgba(148,163,184,.2) !important}
+
 </style>
