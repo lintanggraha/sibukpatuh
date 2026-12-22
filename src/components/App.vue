@@ -1707,4 +1707,16 @@ body {
 [data-bs-theme="dark"] .frx-disclaimer{background:rgba(120,72,20,.35) !important;color:#fde68a !important;border-color:rgba(245,158,11,.4) !important}
 [data-bs-theme="dark"] .frx-disclaimer *{color:inherit}
 [data-bs-theme="dark"] .frx-guide-card{background:rgba(20,78,114,.45) !important}
+
+/* Submenu sidebar tidak boleh lebih lebar dari sidebar */
+@media (min-width: 992px) {
+  .framework-nav .framework-dropdown{min-width:0 !important;width:auto !important;max-width:100% !important;box-sizing:border-box;border-radius:0 !important;background:transparent !important;visibility:visible !important;opacity:1 !important}
+  .framework-nav .framework-dropdown .dropdown-item{white-space:normal !important;overflow-wrap:anywhere;min-width:0}
+  .framework-nav .framework-dropdown .dropdown-item span{min-width:0}
+  .framework-nav-toggle{min-width:0 !important}
+  .framework-nav-toggle .nav-label{overflow-wrap:anywhere}
+}
+
+[data-bs-theme="dark"] .frx-disclaimer,[data-bs-theme="dark"] .frx-disclaimer-copy,[data-bs-theme="dark"] .frx-disclaimer p{color:#fde68a !important}
+[data-bs-theme="dark"] .frx-disclaimer strong{color:#fbbf24 !important}
 </style>
