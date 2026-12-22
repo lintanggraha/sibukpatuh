@@ -198,6 +198,53 @@
           </p>
         </div>
       </article>
+
+      <article class="guide-article">
+        <div class="article-number">08</div>
+        <div>
+          <p class="section-kicker">Membaca alert tanpa panik</p>
+          <h2>Alert yang baik adalah alert yang bisa dijelaskan, bukan yang paling banyak</h2>
+          <p>
+            Tim keamanan yang tenggelam dalam ribuan alert per hari sebenarnya tidak sedang memantau apa pun, mereka hanya memindahkan
+            antrean dari mesin ke manusia. Ukuran kesehatan sistem deteksi bukan jumlah alert yang dihasilkan, melainkan berapa persen
+            alert yang berujung keputusan, berapa lama waktu dari alert sampai tindakan, dan berapa banyak kejadian nyata yang lolos
+            tanpa alert sama sekali. Tiga angka itu memaksa tim jujur: presisi yang rendah berarti aturan terlalu berisik, waktu respons
+            yang panjang berarti prosesnya yang macet, dan kejadian yang lolos berarti ada pola yang belum dikenal sistem.
+          </p>
+          <p>
+            Menyetel aturan deteksi adalah pekerjaan yang tidak pernah selesai karena perilaku nasabah dan pelaku sama-sama berubah.
+            Setiap aturan perlu pemilik, alasan keberadaan, dan tanggal tinjau ulang. Aturan yang tidak pernah menghasilkan keputusan
+            dalam enam bulan patut dipertanyakan, sama seperti aturan yang menghasilkan seribu alert dan satu keputusan. Dokumentasikan
+            perubahan ambang beserta alasannya, supaya enam bulan kemudian tim bisa menjawab kenapa angka itu dipilih, bukan sekadar
+            mewarisi angka tanpa cerita.
+          </p>
+        </div>
+      </article>
+
+      <article class="guide-article accent-teal">
+        <div class="article-number">09</div>
+        <div>
+          <p class="section-kicker">Data pribadi dalam praktik</p>
+          <h2>UU PDP terasa nyata saat ada yang bertanya: data saya dipakai untuk apa?</h2>
+          <p>
+            Kepatuhan perlindungan data pribadi sering dibayangkan sebagai dokumen kebijakan yang panjang. Padahal ujian sebenarnya
+            sederhana: ketika seorang nasabah bertanya data apa saja yang disimpan tentang dirinya, untuk tujuan apa, dibagikan ke siapa,
+            dan bagaimana cara menghapusnya, apakah organisasi bisa menjawab dengan cepat dan akurat? Kalau jawabannya harus dicari
+            berhari-hari ke banyak sistem, masalahnya bukan di dokumen, melainkan di inventaris data yang tidak pernah dibuat.
+          </p>
+          <p>
+            Mulailah dari pemetaan aliran data untuk proses yang paling sensitif: data apa yang masuk, dari mana, disimpan di mana,
+            siapa yang bisa mengakses, berapa lama disimpan, dan kapan dihapus. Dari peta itu lahir keputusan praktis: data yang tidak
+            punya tujuan jelas berhenti dikumpulkan, akses yang tidak perlu dicabut, dan retensi yang selama ini tidak terbatas diberi
+            batas. Prinsip minimisasi bukan slogan, melainkan cara paling murah mengurangi dampak kebocoran, karena data yang tidak
+            disimpan tidak bisa bocor.
+          </p>
+          <p>
+            Baca ringkasannya di <router-link to="/frameworks/uu-pdp-27-2022">modul UU PDP 27/2022</router-link>, lalu uji kesiapan tim
+            dengan pertanyaan nasabah di atas dalam latihan tabletop berikutnya.
+          </p>
+        </div>
+      </article>
     </main>
 
     <section class="sources-panel" aria-labelledby="sources-title">
