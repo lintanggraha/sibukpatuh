@@ -88,7 +88,11 @@ function legitTransaction(rng, id) {
     velocityPerHour: 1 + Math.floor(Math.pow(rng(), 2) * 6), // 1-6, condong rendah
     velocityPerDay: 1 + Math.floor(Math.pow(rng(), 2) * 20), // 1-20 per hari
     beneficiaryNew: rng() < 0.12,
-    rapidRoundTrip: rng() < 0.02, // dana masuk lalu keluar lagi dalam hitungan menit
+    rapidRoundTrip: rng() < 0.02,
+    minutesToExit: 60 + Math.floor(rng() * 1400), // dana mengendap berjam-jam
+    fanOutCount: 1 + Math.floor(Math.pow(rng(), 2) * 4),
+    fanInCount: 1 + Math.floor(Math.pow(rng(), 2) * 4),
+    fanMeshCount: 1 + Math.floor(Math.pow(rng(), 2) * 3),
   };
 }
 
@@ -105,6 +109,10 @@ function fraudTransaction(rng, id, pattern) {
     velocityPerDay: 1,
     beneficiaryNew: true,
     rapidRoundTrip: false,
+    minutesToExit: 120,
+    fanOutCount: 2,
+    fanInCount: 2,
+    fanMeshCount: 2,
   };
   if (pattern === 'social-engineering') {
     // Nasabah ditipu transfer besar, sering di luar jam wajar, penerima baru.
@@ -114,6 +122,10 @@ function fraudTransaction(rng, id, pattern) {
     base.velocityPerHour = 1 + Math.floor(rng() * 3);
     base.velocityPerDay = 1 + Math.floor(rng() * 8);
     base.rapidRoundTrip = rng() < 0.25;
+    base.minutesToExit = base.rapidRoundTrip ? 1 + Math.floor(rng() * 9) : 60 + Math.floor(rng() * 600);
+    base.fanOutCount = 2 + Math.floor(rng() * 6);
+    base.fanInCount = 1 + Math.floor(rng() * 4);
+    base.fanMeshCount = 2 + Math.floor(rng() * 6);
   } else if (pattern === 'mule-velocity') {
     // Rekening penampung: banyak transaksi menengah dalam sejam.
     base.amount = Math.max(500000, logNormalAmount(rng, 4500000, 0.6));
@@ -121,7 +133,11 @@ function fraudTransaction(rng, id, pattern) {
     base.channel = pick(rng, ['Mobile Banking', 'Internet Banking Individual', 'Internet Banking Corporate', 'Laku Pandai']);
     base.velocityPerHour = 8 + Math.floor(rng() * 18); // 8-25
     base.velocityPerDay = 35 + Math.floor(rng() * 66); // 35-100 per hari
-    base.rapidRoundTrip = rng() < 0.85; // penampung: masuk lalu langsung diteruskan
+    base.rapidRoundTrip = rng() < 0.85;
+    base.minutesToExit = base.rapidRoundTrip ? Math.floor(rng() * 5) : 30 + Math.floor(rng() * 300);
+    base.fanOutCount = 8 + Math.floor(rng() * 30);
+    base.fanInCount = 8 + Math.floor(rng() * 30);
+    base.fanMeshCount = 10 + Math.floor(rng() * 40);
   } else if (pattern === 'account-takeover') {
     // Akun diambil alih: perangkat baru, jam ganjil, nominal menguras saldo.
     base.amount = Math.max(1000000, logNormalAmount(rng, 9000000, 0.8));
@@ -131,6 +147,10 @@ function fraudTransaction(rng, id, pattern) {
     base.velocityPerHour = 2 + Math.floor(rng() * 6);
     base.velocityPerDay = 5 + Math.floor(rng() * 36); // 5-40 per hari
     base.rapidRoundTrip = rng() < 0.4;
+    base.minutesToExit = base.rapidRoundTrip ? 1 + Math.floor(rng() * 14) : 60 + Math.floor(rng() * 600);
+    base.fanOutCount = 3 + Math.floor(rng() * 10);
+    base.fanInCount = 1 + Math.floor(rng() * 3);
+    base.fanMeshCount = 3 + Math.floor(rng() * 10);
   } else {
     // QRIS merchant gadungan: nominal kecil-menengah, berulang.
     base.amount = Math.max(50000, logNormalAmount(rng, 750000, 0.7));
@@ -140,6 +160,10 @@ function fraudTransaction(rng, id, pattern) {
     base.velocityPerDay = 15 + Math.floor(rng() * 66); // 15-80 per hari
     base.beneficiaryNew = rng() < 0.8;
     base.rapidRoundTrip = rng() < 0.5;
+    base.minutesToExit = base.rapidRoundTrip ? 1 + Math.floor(rng() * 9) : 60 + Math.floor(rng() * 600);
+    base.fanOutCount = 2 + Math.floor(rng() * 8);
+    base.fanInCount = 5 + Math.floor(rng() * 20);
+    base.fanMeshCount = 5 + Math.floor(rng() * 20);
   }
   return base;
 }
@@ -180,14 +204,17 @@ export function generateTransactions(seed = 42, total = 15000, fraudRate = 0.08)
 // baru menengah. Jam tidak wajar paling ringan karena banyak nasabah
 // sah bertransaksi malam, sinyal ini hanya penguat, bukan penentu.
 export const DEFAULT_WEIGHTS = {
-  amountOver: 20,
-  amountHalf: 10,
-  velocityOver: 25,
+  amountOver: 15,
+  amountHalf: 5,
+  velocityOver: 20,
   velocityHalf: 10,
   oddHour: 5,
-  newDevice: 20,
+  newDevice: 15,
   beneficiaryNew: 10,
-  rapidRoundTrip: 20,
+  rapidRoundTrip: 15,
+  fanOut: 5,
+  fanIn: 5,
+  fanMesh: 5,
 };
 
 // Batas bawaan per kanal mengikuti karakter salurannya: corporate
@@ -221,6 +248,16 @@ export const DEFAULT_RULES = {
   oddHourEnd: 5, // jam selesai tidak wajar (eksklusif)
   newDeviceEnabled: true,
   rapidRoundTripEnabled: true,
+  rapidRoundTripMaxMinutes: 10, // dana keluar lagi dalam sekian menit = tidak normal
+  fanOutEnabled: true,
+  fanOutMaxAccounts: 5, // 1 rekening ke lebih dari sekian rekening
+  fanOutWindowSeconds: 5,
+  fanInEnabled: true,
+  fanInMaxAccounts: 5, // lebih dari sekian rekening ke 1 rekening
+  fanInWindowSeconds: 5,
+  fanMeshEnabled: true,
+  fanMeshMaxAccounts: 5, // banyak rekening ke banyak rekening
+  fanMeshWindowSeconds: 5,
   minRiskScore: 30, // 0-100
   scoringMode: 'auto', // 'auto' bobot bawaan, 'manual' bobot diatur pengguna
   weights: { ...DEFAULT_WEIGHTS },
@@ -301,7 +338,11 @@ export function riskScore(tx, rules) {
   if (isOddHour(tx.hour, rules)) score += w.oddHour;
   if (rules.newDeviceEnabled && tx.newDevice) score += w.newDevice;
   if (tx.beneficiaryNew) score += w.beneficiaryNew;
-  if (rules.rapidRoundTripEnabled !== false && tx.rapidRoundTrip) score += w.rapidRoundTrip ?? 20;
+  const exitMinutes = tx.minutesToExit ?? (tx.rapidRoundTrip ? 5 : 9999);
+  if (rules.rapidRoundTripEnabled !== false && exitMinutes <= (rules.rapidRoundTripMaxMinutes ?? 10)) score += w.rapidRoundTrip ?? 15;
+  if (rules.fanOutEnabled !== false && (tx.fanOutCount ?? 1) > (rules.fanOutMaxAccounts ?? 5)) score += w.fanOut ?? 5;
+  if (rules.fanInEnabled !== false && (tx.fanInCount ?? 1) > (rules.fanInMaxAccounts ?? 5)) score += w.fanIn ?? 5;
+  if (rules.fanMeshEnabled !== false && (tx.fanMeshCount ?? 1) > (rules.fanMeshMaxAccounts ?? 5)) score += w.fanMesh ?? 5;
   return Math.min(100, score);
 }
 
