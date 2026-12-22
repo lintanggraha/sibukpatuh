@@ -1616,4 +1616,18 @@ body {
     font-size: 1rem;
   }
 }
+
+/* Sidebar kiri di layar lebar, header atas di layar sempit */
+@media (min-width: 992px) {
+  .framework-shell .container-xl{display:grid;grid-template-columns:264px minmax(0,1fr);gap:1.1rem;align-items:start;max-width:1500px}
+  .framework-header{position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow-y:auto;margin-bottom:0}
+  .framework-header-inner{flex-direction:column;align-items:stretch}
+  .framework-brand{min-width:0}
+  .framework-nav-area{flex-direction:column;align-items:stretch}
+  .framework-nav{flex-direction:column;align-items:stretch;justify-content:flex-start}
+  .framework-nav-toggle{flex-direction:row;justify-content:flex-start;min-height:2.7rem;min-width:0;font-size:.84rem;padding:.5rem .7rem;width:100%;text-align:left}
+  .framework-dropdown{position:static;box-shadow:none;border:0;background:transparent;padding:.15rem 0 .4rem .9rem}
+  .framework-tools{margin-top:.6rem}
+  .site-footer{grid-column:2}
+}
 </style>
