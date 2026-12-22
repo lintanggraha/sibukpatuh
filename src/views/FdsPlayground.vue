@@ -127,9 +127,14 @@
             <label class="pg-toggle"><input type="checkbox" v-model="rules.fanMeshEnabled" @change="activePreset = null"> Banyak rekening ke banyak rekening, lebih dari <input type="number" min="1" max="100" v-model.number="rules.fanMeshMaxAccounts" @input="activePreset = null" class="pg-inline-num"> rekening dalam <input type="number" min="1" max="3600" v-model.number="rules.fanMeshWindowSeconds" @input="activePreset = null" class="pg-inline-num"> detik <strong>+{{ activeWeights.fanMesh }}</strong></label>
           </div>
           <div class="pg-hours" v-if="rules.oddHourEnabled">
-            <label>Jam tidak wajar mulai pukul <input type="number" min="0" max="23" v-model.number="rules.oddHourStart" @input="activePreset = null"></label>
-            <label>sampai pukul <input type="number" min="0" max="23" v-model.number="rules.oddHourEnd" @input="activePreset = null"></label>
-            <span>Transaksi di rentang jam ini dapat +{{ activeWeights.oddHour }} skor. Bawaan 00.00-05.00, preset Ketat memakai 22.00-06.00.</span>
+            <span class="pg-hours-title">Rentang jam tidak wajar</span>
+            <div class="pg-hours-row">
+              <label>Mulai pukul <input type="number" min="0" max="23" v-model.number="rules.oddHourStart" @input="activePreset = null">.00</label>
+              <span class="pg-hours-sep">sampai</span>
+              <label>pukul <input type="number" min="0" max="23" v-model.number="rules.oddHourEnd" @input="activePreset = null">.00</label>
+              <strong class="pg-hours-score">+{{ activeWeights.oddHour }} skor</strong>
+            </div>
+            <span class="pg-channel-note">Transaksi di rentang jam ini dapat +{{ activeWeights.oddHour }} skor. Bawaan 00.00-05.00, preset Ketat memakai 22.00-06.00.</span>
           </div>
           <p class="sej-copy pg-note">Penerima baru selalu menyumbang +{{ activeWeights.beneficiaryNew }}. Di dunia nyata sinyalnya ratusan, tapi rasa trade-off-nya sama.</p>
         </article>
@@ -449,8 +454,7 @@ export default {
 .pg-scoring{margin:.8rem 0}.pg-bounds{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.5rem 0 .8rem}.pg-bounds>label{display:flex;flex-direction:column;gap:.35rem;font-size:.82rem;font-weight:700}.pg-bound-input{display:flex;align-items:center;gap:.4rem;font-weight:600}.pg-bound-input input,.pg-bound-input select{padding:.35rem .5rem;border:1px solid var(--line);border-radius:8px;font-weight:700}.pg-bound-input input{width:5.5rem}.pg-bounds .pg-channel-note{grid-column:1/3}@media (max-width:575.98px){.pg-bounds{grid-template-columns:1fr}.pg-bounds .pg-channel-note{grid-column:1}}.pg-weights{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:.6rem 0;background:rgba(255,255,255,.55)}.pg-weight-head,.pg-weight-row,.pg-weight-total{display:grid;grid-template-columns:8.5rem 1fr 1fr;align-items:center;gap:.6rem;padding:.5rem .75rem}.pg-weight-head{background:rgba(15,118,110,.08);font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}.pg-weight-head span:last-child{grid-column:2/4;text-align:right}.pg-weight-row{border-top:1px solid var(--line);font-size:.82rem}.pg-weight-row>span{font-weight:700}.pg-weight-row label{display:flex;align-items:center;justify-content:flex-end;gap:.45rem;color:var(--muted);font-size:.76rem;font-weight:600}.pg-weight-row.single label{grid-column:2/4}.pg-weight-row input{width:4rem;padding:.3rem .45rem;border:1px solid var(--line);border-radius:8px;text-align:right;font-weight:700}.pg-weight-total{border-top:2px solid var(--line);background:rgba(15,118,110,.06);font-size:.82rem}.pg-weight-total span{grid-column:1/3;font-weight:700}.pg-weight-total strong{text-align:right}@media (max-width:575.98px){.pg-weight-head,.pg-weight-row,.pg-weight-total{grid-template-columns:1fr auto}.pg-weight-row label{grid-column:2}.pg-weight-row label:nth-of-type(2){grid-column:2}.pg-weight-row>span{grid-row:span 2}}
 .pg-toggles{display:grid;gap:.5rem;margin-bottom:.8rem}
 .pg-inline-num{width:4rem;padding:.2rem .4rem;border:1px solid var(--line);border-radius:8px;font-weight:700}.pg-toggle{display:flex;gap:.5rem;align-items:center;font-size:.84rem;cursor:pointer}
-.pg-hours{display:flex;gap:1rem;margin-bottom:.8rem;font-size:.84rem}
-.pg-hours input{width:4.5rem;padding:.3rem .45rem;border-radius:10px;border:1px solid var(--line)}
+.pg-hours{border:1px solid var(--line);border-radius:14px;padding:.7rem .85rem;margin-bottom:.8rem;background:rgba(255,255,255,.55)}.pg-hours-title{display:block;font-size:.82rem;font-weight:700;margin-bottom:.5rem}.pg-hours-row{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;font-size:.84rem}.pg-hours-row label{display:flex;align-items:center;gap:.4rem;font-weight:600}.pg-hours input{width:4rem;padding:.3rem .45rem;border-radius:8px;border:1px solid var(--line);font-weight:700;text-align:right}.pg-hours-sep{color:var(--muted)}.pg-hours-score{margin-left:auto;background:rgba(15,118,110,.1);border-radius:999px;padding:.2rem .65rem;font-size:.78rem}
 .pg-note{margin-top:.4rem}
 .pg-matrix{display:grid;grid-template-columns:repeat(2,1fr);gap:.65rem;margin-bottom:.9rem}
 .pg-cell{display:block;padding:.7rem .8rem;border-radius:16px;border:1px solid var(--line)}
