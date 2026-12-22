@@ -1651,7 +1651,8 @@ body {
   .framework-shell.sidebar-minimized .framework-dropdown,
   .framework-shell.sidebar-minimized .gsearch-trigger-text,
   .framework-shell.sidebar-minimized .gsearch-trigger-kbd,
-  .framework-shell.sidebar-minimized .sidebar-toggle span{display:none}
+  .framework-shell.sidebar-minimized .sidebar-toggle span,
+  .framework-shell.sidebar-minimized .nav-chevron{display:none}
   .framework-shell.sidebar-minimized .framework-nav-toggle{justify-content:center;padding:.55rem 0}
   .framework-shell.sidebar-minimized .framework-brand{justify-content:center}
 }
