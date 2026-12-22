@@ -61,7 +61,7 @@
               <button type="button" :class="{ active: rules.scoringMode === 'auto' }" @click="setScoringMode('auto')">Skoring otomatis</button>
               <button type="button" :class="{ active: rules.scoringMode === 'manual' }" @click="setScoringMode('manual')">Atur skor sendiri</button>
             </div>
-            <span class="pg-channel-note" v-if="rules.scoringMode === 'auto'">Bobot bawaan mengikuti praktik FDS nyata dan berjumlah tepat 100: velocity +15, nominal +15, dana masuk-keluar cepat +15, perangkat baru +10, penerima baru +10, pola jaringan, nominal kecil berulang, rekening dormant, dan jam tidak wajar masing-masing +5 karena banyak nasabah sah bertransaksi malam. Kamu cukup menggeser garis blokir di bawah.</span>
+            <span class="pg-channel-note" v-if="rules.scoringMode === 'auto'">Bobot bawaan mengikuti praktik FDS nyata dan berjumlah tepat 100: velocity +15, nominal +15, dana masuk-keluar cepat +15, perangkat baru +10, penerima baru +5, pola jaringan dan 1 ke 1 berulang, nominal kecil berulang, rekening dormant, dan jam tidak wajar masing-masing +5 karena banyak nasabah sah bertransaksi malam. Kamu cukup menggeser garis blokir di bawah.</span>
             <template v-else>
               <span class="pg-channel-note">Tentukan sendiri berapa poin tiap parameter berdasarkan realita di tempatmu, per kanal. Pilih kanalnya, tabel di bawah berubah mengikuti batas kanal itu. Garis blokir di bawah menentukan total minimum untuk memblokir. Skor total tetap mentok 100.</span>
               <div class="pg-unit pg-channel-pick" role="group" aria-label="Kanal yang diatur skornya">
@@ -115,6 +115,10 @@
                   <span>Rekening dormant aktif</span>
                   <label><input type="number" min="0" max="100" v-model.number="selectedWeights.dormantBurst" @input="activePreset = null"></label>
                 </div>
+                <div class="pg-weight-row single">
+                  <span>1 ke 1 berulang</span>
+                  <label><input type="number" min="0" max="100" v-model.number="selectedWeights.pairRepeat" @input="activePreset = null"></label>
+                </div>
                 <div class="pg-weight-total"><span>Total sinyal terkuat {{ weightChannel }}</span><strong>{{ weightTotal }} poin</strong></div>
               </div>
               <button type="button" class="btn btn-outline-secondary btn-sm" @click="resetWeights">Kembalikan bobot bawaan</button>
@@ -165,6 +169,11 @@
               <label><input type="checkbox" v-model="rules.dormantEnabled" @change="activePreset = null"> Rekening dormant tiba-tiba aktif</label>
               <span class="pg-signal-param">tidak aktif lebih dari <input type="number" min="1" max="3650" v-model.number="rules.dormantMinDays" @input="activePreset = null" class="pg-inline-num"> hari</span>
               <strong>+{{ activeWeights.dormantBurst }}</strong>
+            </div>
+            <div class="pg-signal-row">
+              <label><input type="checkbox" v-model="rules.pairEnabled" @change="activePreset = null"> 1 rekening ke 1 rekening berulang</label>
+              <span class="pg-signal-param">lebih dari <input type="number" min="1" max="500" v-model.number="rules.pairMaxCount" @input="activePreset = null" class="pg-inline-num"> kali dalam <input type="number" min="1" max="3600" v-model.number="rules.pairWindowSeconds" @input="activePreset = null" class="pg-inline-num"> detik</span>
+              <strong>+{{ activeWeights.pairRepeat }}</strong>
             </div>
           </div>
           <div class="pg-hours" v-if="rules.oddHourEnabled">
@@ -336,7 +345,7 @@ export default {
     },
     weightTotal() {
       const w = this.rules.scoringMode === 'manual' ? this.selectedWeights : this.activeWeights;
-      return w.amountOver + w.velocityOver + w.newDevice + w.beneficiaryNew + w.oddHour + (w.rapidRoundTrip || 0) + (w.fanOut || 0) + (w.fanIn || 0) + (w.fanMesh || 0) + (w.smallRepeat || 0) + (w.dormantBurst || 0);
+      return w.amountOver + w.velocityOver + w.newDevice + w.beneficiaryNew + w.oddHour + (w.rapidRoundTrip || 0) + (w.fanOut || 0) + (w.fanIn || 0) + (w.fanMesh || 0) + (w.smallRepeat || 0) + (w.dormantBurst || 0) + (w.pairRepeat || 0);
     },
     activeWeights() {
       return this.rules.scoringMode === 'manual'

@@ -109,6 +109,8 @@ function legitTransaction(rng, id) {
     fanMeshCount: 1 + Math.floor(Math.pow(rng(), 2) * 3),
     // Manusia menyebar transaksinya berjam-jam, bukan hitungan detik.
     fanOutSeconds: 600 + Math.floor(rng() * 85800),
+    pairCount: 1 + Math.floor(Math.pow(rng(), 2) * 4),
+    pairSeconds: 600 + Math.floor(rng() * 85800),
     fanInSeconds: 600 + Math.floor(rng() * 85800),
     fanMeshSeconds: 600 + Math.floor(rng() * 85800),
     smallRepeatCount: 1 + Math.floor(Math.pow(rng(), 2) * 5),
@@ -134,6 +136,8 @@ function fraudTransaction(rng, id, pattern) {
     fanInCount: 2,
     fanMeshCount: 2,
     fanOutSeconds: 60,
+    pairCount: 2,
+    pairSeconds: 60,
     fanInSeconds: 60,
     fanMeshSeconds: 60,
     smallRepeatCount: 2,
@@ -154,6 +158,8 @@ function fraudTransaction(rng, id, pattern) {
     base.fanOutSeconds = fanSeconds(rng, 0.7);
     base.fanInSeconds = fanSeconds(rng, 0.7);
     base.fanMeshSeconds = fanSeconds(rng, 0.7);
+    base.pairCount = 3 + Math.floor(rng() * 15);
+    base.pairSeconds = fanSeconds(rng, 0.75);
     base.smallRepeatCount = 2 + Math.floor(rng() * 6);
     base.dormantDays = Math.floor(rng() * 30);
   } else if (pattern === 'mule-velocity') {
@@ -171,6 +177,8 @@ function fraudTransaction(rng, id, pattern) {
     base.fanOutSeconds = fanSeconds(rng, 0.95);
     base.fanInSeconds = fanSeconds(rng, 0.95);
     base.fanMeshSeconds = fanSeconds(rng, 0.95);
+    base.pairCount = 3 + Math.floor(rng() * 15);
+    base.pairSeconds = fanSeconds(rng, 0.9);
     base.smallRepeatCount = 10 + Math.floor(rng() * 40);
     base.dormantDays = Math.floor(rng() * 60);
   } else if (pattern === 'account-takeover') {
@@ -189,6 +197,8 @@ function fraudTransaction(rng, id, pattern) {
     base.fanOutSeconds = fanSeconds(rng, 0.8);
     base.fanInSeconds = fanSeconds(rng, 0.8);
     base.fanMeshSeconds = fanSeconds(rng, 0.8);
+    base.pairCount = 3 + Math.floor(rng() * 15);
+    base.pairSeconds = fanSeconds(rng, 0.85);
     base.smallRepeatCount = 2 + Math.floor(rng() * 8);
     base.dormantDays = Math.floor(rng() * 30);
   } else if (pattern === 'judol-deposit') {
@@ -208,6 +218,8 @@ function fraudTransaction(rng, id, pattern) {
     base.fanOutSeconds = fanSeconds(rng, 0.75);
     base.fanInSeconds = fanSeconds(rng, 0.95);
     base.fanMeshSeconds = fanSeconds(rng, 0.95);
+    base.pairCount = 3 + Math.floor(rng() * 15);
+    base.pairSeconds = fanSeconds(rng, 0.8);
     base.smallRepeatCount = 20 + Math.floor(rng() * 60);
     base.dormantDays = Math.floor(rng() * 30);
   } else if (pattern === 'dormant-burst') {
@@ -228,6 +240,8 @@ function fraudTransaction(rng, id, pattern) {
     base.fanOutSeconds = fanSeconds(rng, 0.85);
     base.fanInSeconds = fanSeconds(rng, 0.85);
     base.fanMeshSeconds = fanSeconds(rng, 0.85);
+    base.pairCount = 3 + Math.floor(rng() * 15);
+    base.pairSeconds = fanSeconds(rng, 0.7);
     base.smallRepeatCount = 2 + Math.floor(rng() * 8);
     base.dormantDays = 90 + Math.floor(rng() * 600);
   } else {
@@ -246,6 +260,8 @@ function fraudTransaction(rng, id, pattern) {
     base.fanOutSeconds = fanSeconds(rng, 0.75);
     base.fanInSeconds = fanSeconds(rng, 0.9);
     base.fanMeshSeconds = fanSeconds(rng, 0.9);
+    base.pairCount = 3 + Math.floor(rng() * 15);
+    base.pairSeconds = fanSeconds(rng, 0.6);
     base.smallRepeatCount = 8 + Math.floor(rng() * 25);
     base.dormantDays = Math.floor(rng() * 60);
   }
@@ -294,13 +310,14 @@ export const DEFAULT_WEIGHTS = {
   velocityHalf: 10,
   oddHour: 5,
   newDevice: 10,
-  beneficiaryNew: 10,
+  beneficiaryNew: 5,
   rapidRoundTrip: 15,
   fanOut: 5,
   fanIn: 5,
   fanMesh: 5,
   smallRepeat: 5,
   dormantBurst: 5,
+  pairRepeat: 5,
 };
 
 // Batas bawaan per kanal mengikuti karakter salurannya: corporate
@@ -349,7 +366,10 @@ export const DEFAULT_RULES = {
   smallRepeatMinCount: 10, // berulang lebih dari sekian kali
   dormantEnabled: true,
   dormantMinDays: 90, // tidak aktif lebih dari sekian hari lalu transaksi
-  minRiskScore: 30, // 0-100
+  pairEnabled: true,
+  pairMaxCount: 5, // 1 rekening ke 1 rekening yang sama lebih dari sekian kali
+  pairWindowSeconds: 5,
+  minRiskScore: 25, // 0-100
   scoringMode: 'auto', // 'auto' bobot bawaan, 'manual' bobot diatur pengguna
   weights: { ...DEFAULT_WEIGHTS },
   channelRules: JSON.parse(JSON.stringify(DEFAULT_CHANNEL_RULES)),
@@ -368,19 +388,19 @@ export const PRESETS = {
       oddHourStart: 0,
       oddHourEnd: 5,
       newDeviceEnabled: false,
-      minRiskScore: 40,
+      minRiskScore: 35,
     },
   },
   seimbang: {
     label: 'Seimbang',
     description: 'Titik tengah yang biasa dicari tim anti-fraud.',
-    why: 'Semua sinyal dinyalakan dengan ambang menengah dan garis blokir 30, sehingga kombinasi dua sinyal sedang saja sudah cukup memblokir. Mayoritas fraud tertangkap dengan friksi kecil. Inilah wilayah kerja FDS sungguhan: bukan mengejar nol fraud, melainkan kerugian dicegah terbesar per nasabah sah yang terganggu.',
+    why: 'Semua sinyal dinyalakan dengan ambang menengah dan garis blokir 25, sehingga kombinasi dua sinyal sedang saja sudah cukup memblokir. Mayoritas fraud tertangkap dengan friksi kecil. Inilah wilayah kerja FDS sungguhan: bukan mengejar nol fraud, melainkan kerugian dicegah terbesar per nasabah sah yang terganggu.',
     rules: { ...DEFAULT_RULES },
   },
   ketat: {
     label: 'Ketat',
     description: 'Hampir semua fraud tertangkap, nasabah sah ikut banyak terblokir.',
-    why: 'Ambang diturunkan, rentang jam tidak wajar dilebarkan, garis blokir cuma 25 sehingga satu sinyal kuat saja hampir cukup. Detection rate mendekati sempurna, tetapi seperempat nasabah sah ikut terblokir dan antrean review meledak. Preset ini menunjukkan kenapa mengejar nol fraud itu mahal: alarm yang terlalu cerewet membuat analis berhenti mendengarkan.',
+    why: 'Ambang diturunkan, rentang jam tidak wajar dilebarkan, garis blokir cuma 20 sehingga satu sinyal kuat saja hampir cukup. Detection rate mendekati sempurna, tetapi seperempat nasabah sah ikut terblokir dan antrean review meledak. Preset ini menunjukkan kenapa mengejar nol fraud itu mahal: alarm yang terlalu cerewet membuat analis berhenti mendengarkan.',
     rules: {
       amountThreshold: 2000000,
       velocityLimit: 4,
@@ -388,7 +408,7 @@ export const PRESETS = {
       oddHourStart: 22,
       oddHourEnd: 6,
       newDeviceEnabled: true,
-      minRiskScore: 25,
+      minRiskScore: 20,
     },
   },
 };
@@ -436,6 +456,7 @@ export function riskScore(tx, rules) {
   if (rules.fanMeshEnabled !== false && (tx.fanMeshCount ?? 1) > (rules.fanMeshMaxAccounts ?? 5) && (tx.fanMeshSeconds ?? 0) <= (rules.fanMeshWindowSeconds ?? 5)) score += w.fanMesh ?? 5;
   if (rules.smallRepeatEnabled !== false && tx.amount <= (rules.smallRepeatMaxAmount ?? 300000) && (tx.smallRepeatCount ?? 1) > (rules.smallRepeatMinCount ?? 10)) score += w.smallRepeat ?? 5;
   if (rules.dormantEnabled !== false && (tx.dormantDays ?? 0) >= (rules.dormantMinDays ?? 90)) score += w.dormantBurst ?? 5;
+  if (rules.pairEnabled !== false && (tx.pairCount ?? 1) > (rules.pairMaxCount ?? 5) && (tx.pairSeconds ?? 999999) <= (rules.pairWindowSeconds ?? 5)) score += w.pairRepeat ?? 5;
   return Math.min(100, score);
 }
 
