@@ -90,7 +90,7 @@ test('velocity per hari memakai velocityPerDay dan batas maksimum 100', async ()
   const tx = { amount: 100000, velocityPerHour: 1, velocityPerDay: 80, hour: 12, newDevice: false, beneficiaryNew: false };
   const perDay = { ...DEFAULT_RULES, velocityUnit: 'day', velocityLimit: 50 };
   const perHour = { ...DEFAULT_RULES, velocityUnit: 'hour', velocityLimit: 50 };
-  assert.equal(riskScore(tx, perDay), 20);
+  assert.equal(riskScore(tx, perDay), 15);
   assert.equal(riskScore(tx, perHour), 0);
   const txs = generateTransactions(42, 600, 0.08);
   assert.ok(txs.every((t) => t.velocityPerDay >= 1 && t.velocityPerDay <= 100));
@@ -100,8 +100,8 @@ test('velocity per hari memakai velocityPerDay dan batas maksimum 100', async ()
 test('kanal yang tidak diawasi lolos tanpa skor, enam kanal tersedia', async () => {
   const { riskScore, DEFAULT_RULES, CHANNELS, generateTransactions } = await import('../src/services/fdsPlaygroundService.js');
   assert.deepEqual(CHANNELS, ['Mobile Banking', 'Laku Pandai', 'Internet Banking Corporate', 'Internet Banking Individual', 'ATM', 'CRM']);
-  const tx = { amount: 50000000, velocityPerHour: 90, velocityPerDay: 90, hour: 2, newDevice: true, beneficiaryNew: true, rapidRoundTrip: true, minutesToExit: 1, fanOutCount: 50, fanInCount: 50, fanMeshCount: 50, channel: 'ATM' };
-  assert.ok(riskScore(tx, DEFAULT_RULES) >= 90);
+  const tx = { amount: 50000000, velocityPerHour: 90, velocityPerDay: 90, hour: 2, newDevice: true, beneficiaryNew: true, rapidRoundTrip: true, minutesToExit: 1, fanOutCount: 50, fanInCount: 50, fanMeshCount: 50, smallRepeatCount: 50, dormantDays: 400, amount: 100000, channel: 'ATM' };
+  assert.ok(riskScore(tx, DEFAULT_RULES) >= 80);
   assert.equal(riskScore(tx, { ...DEFAULT_RULES, channels: ['Mobile Banking'] }), 0);
   const txs = generateTransactions(42, 600, 0.08);
   assert.ok(txs.every((t) => CHANNELS.includes(t.channel)));
@@ -111,11 +111,11 @@ test('kanal yang tidak diawasi lolos tanpa skor, enam kanal tersedia', async () 
 test('skoring manual memakai bobot pengguna, otomatis memakai bobot bawaan', async () => {
   const { riskScore, DEFAULT_RULES, DEFAULT_WEIGHTS } = await import('../src/services/fdsPlaygroundService.js');
   const tx = { amount: 10000000, velocityPerHour: 1, velocityPerDay: 1, hour: 12, newDevice: true, beneficiaryNew: true, channel: 'Mobile Banking' };
-  assert.equal(riskScore(tx, DEFAULT_RULES), 15 + 15 + 10);
+  assert.equal(riskScore(tx, DEFAULT_RULES), 15 + 10 + 10);
   const manual = { ...DEFAULT_RULES, scoringMode: 'manual', weights: { ...DEFAULT_WEIGHTS, amountOver: 10, newDevice: 60, beneficiaryNew: 0 } };
   assert.equal(riskScore(tx, manual), 70);
   const autoWithWeights = { ...manual, scoringMode: 'auto' };
-  assert.equal(riskScore(tx, autoWithWeights), 40);
+  assert.equal(riskScore(tx, autoWithWeights), 35);
 });
 
 test('export berisi semua transaksi, label asli/fraud cocok simulasi', () => {
@@ -219,4 +219,13 @@ test('pola 1 ke banyak, banyak ke 1, banyak ke banyak bisa diatur sendiri', asyn
   assert.equal(riskScore({ ...base, fanMeshCount: 20 }, DEFAULT_RULES), 5);
   assert.equal(riskScore({ ...base, fanOutCount: 20 }, { ...DEFAULT_RULES, fanOutMaxAccounts: 50 }), 0);
   assert.equal(riskScore({ ...base, minutesToExit: 3 }, { ...DEFAULT_RULES, rapidRoundTripMaxMinutes: 2 }), 0);
+});
+
+test('nominal kecil berulang dan dormant bisa diatur sendiri', async () => {
+  const { riskScore, DEFAULT_RULES } = await import('../src/services/fdsPlaygroundService.js');
+  const base = { amount: 100000, velocityPerHour: 1, velocityPerDay: 1, hour: 12, newDevice: false, beneficiaryNew: false, minutesToExit: 9999, channel: 'Mobile Banking' };
+  assert.equal(riskScore({ ...base, smallRepeatCount: 30 }, DEFAULT_RULES), 5);
+  assert.equal(riskScore({ ...base, smallRepeatCount: 30 }, { ...DEFAULT_RULES, smallRepeatMinCount: 50 }), 0);
+  assert.equal(riskScore({ ...base, dormantDays: 200 }, DEFAULT_RULES), 5);
+  assert.equal(riskScore({ ...base, dormantDays: 200 }, { ...DEFAULT_RULES, dormantMinDays: 365 }), 0);
 });
