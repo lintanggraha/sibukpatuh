@@ -29,7 +29,7 @@
             <span>{{ preset.description }}</span>
             <span class="pg-preset-settings">{{ presetSettings(preset) }}</span>
             <span>{{ preset.why }}</span>
-            <span class="pg-preset-result">Hasil di aliran ini: detection rate {{ pct(presetResult(key).detectionRate) }}, false positive {{ pct(presetResult(key).falsePositiveRatio) }} ({{ presetResult(key).fp }} nasabah sah terblokir), kerugian dicegah {{ formatRupiah(presetResult(key).preventedLoss) }}.</span>
+            <span class="pg-preset-result">Hasil di aliran ini: detection rate {{ pct(presetResults[key].detectionRate) }}, false positive {{ pct(presetResults[key].falsePositiveRatio) }} ({{ presetResults[key].fp }} nasabah sah terblokir), kerugian dicegah {{ formatRupiah(presetResults[key].preventedLoss) }}.</span>
           </button>
         </div>
       </article>
@@ -44,7 +44,7 @@
             <span class="pg-channel-note">Tiap kanal batasnya sendiri, karena karakter salurannya beda: corporate nominalnya besar, laku pandai kecil tapi sering. Simulator menilai transaksi memakai batas kanalnya: nominal mencapai ambang kanal kena poin penuh, di atas separuhnya kena poin separuh. Velocity melewati batas kanal kena poin penuh, di atas separuhnya kena poin separuh. Angka di kanan nama kanal adalah jumlah transaksi kanal itu dari total 15.000 transaksi simulasi. Kanal yang tidak dicentang lolos tanpa skor, seolah rule tidak dipasang di kanal itu.</span>
             <div class="pg-channel-rows">
               <div v-for="channel in channelOptions" :key="channel" class="pg-channel-row" :class="{ off: !rules.channels.includes(channel) }">
-                <label class="pg-toggle"><input type="checkbox" :value="channel" v-model="rules.channels" @change="activePreset = null"> <strong>{{ channel }}</strong> <span>{{ channelCount(channel).toLocaleString('id-ID') }} dari {{ transactions.length.toLocaleString('id-ID') }} transaksi</span></label>
+                <label class="pg-toggle"><input type="checkbox" :value="channel" v-model="rules.channels" @change="activePreset = null"> <strong>{{ channel }}</strong> <span>{{ channelCounts[channel].toLocaleString('id-ID') }} dari {{ transactions.length.toLocaleString('id-ID') }} transaksi</span></label>
                 <div class="pg-channel-bounds">
                   <label>Ambang nominal Rp <input type="number" min="1" max="500" step="1" :value="Math.round(rules.channelRules[channel].amountThreshold/1000000)" @input="setChannelAmount(channel, $event.target.value)"> juta</label>
                   <label>Frekuensi maks <input type="number" min="1" max="100" step="1" v-model.number="rules.channelRules[channel].velocityLimit" @input="activePreset = null"> x
@@ -232,6 +232,26 @@ export default {
     };
   },
   computed: {
+    presetResults() {
+      const out = {};
+      for (const key of Object.keys(PRESETS)) {
+        const preset = PRESETS[key].rules;
+        const channelRules = {};
+        for (const channel of CHANNELS) {
+          channelRules[channel] = key === 'seimbang'
+            ? { ...DEFAULT_CHANNEL_RULES[channel] }
+            : { amountThreshold: preset.amountThreshold, velocityLimit: preset.velocityLimit, velocityUnit: preset.velocityUnit || 'hour', serviceOffEnabled: false, serviceOffStart: 0, serviceOffEnd: 5 };
+        }
+        out[key] = evaluateRules(this.transactions, { ...DEFAULT_RULES, ...preset, channels: [...CHANNELS], channelRules, channelWeights: {} });
+      }
+      return out;
+    },
+    channelCounts() {
+      const counts = {};
+      for (const channel of CHANNELS) counts[channel] = 0;
+      for (const tx of this.transactions) counts[tx.channel] = (counts[tx.channel] || 0) + 1;
+      return counts;
+    },
     result() {
       return evaluateRules(this.transactions, this.rules);
     },

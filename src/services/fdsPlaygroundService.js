@@ -321,18 +321,18 @@ export function evaluateRules(transactions, rules) {
   for (const tx of transactions) {
     const score = riskScore(tx, rules);
     const hit = score >= rules.minRiskScore;
-    const row = { ...tx, score, blocked: hit };
+    const row = blocked.length < 50 || escaped.length < 50 ? { ...tx, score, blocked: hit } : null;
     if (tx.label === 'fraud' && hit) {
       tp += 1;
       preventedLoss += tx.amount;
-      blocked.push(row);
+      if (row && blocked.length < 50) blocked.push(row);
     } else if (tx.label === 'fraud') {
       fn += 1;
       escapedLoss += tx.amount;
-      escaped.push(row);
+      if (row && escaped.length < 50) escaped.push(row);
     } else if (hit) {
       fp += 1;
-      blocked.push(row);
+      if (row && blocked.length < 50) blocked.push(row);
     } else {
       tn += 1;
     }
@@ -363,13 +363,24 @@ export function evaluateRules(transactions, rules) {
  * kembalikan detection rate dan false positive ratio di tiap titik.
  */
 export function tradeoffCurve(transactions, rules) {
+  // Skor dihitung sekali, kurva dibaca dari distribusi skor.
+  const fraudScores = [];
+  const legitScores = [];
+  for (const tx of transactions) {
+    const score = riskScore(tx, rules);
+    if (tx.label === 'fraud') fraudScores.push(score);
+    else legitScores.push(score);
+  }
   const points = [];
   for (let minRiskScore = 0; minRiskScore <= 100; minRiskScore += 5) {
-    const result = evaluateRules(transactions, { ...rules, minRiskScore });
+    let tp = 0;
+    let fp = 0;
+    for (const score of fraudScores) if (score >= minRiskScore) tp += 1;
+    for (const score of legitScores) if (score >= minRiskScore) fp += 1;
     points.push({
       minRiskScore,
-      detectionRate: result.detectionRate,
-      falsePositiveRatio: result.falsePositiveRatio,
+      detectionRate: fraudScores.length ? tp / fraudScores.length : 0,
+      falsePositiveRatio: legitScores.length ? fp / legitScores.length : 0,
     });
   }
   return points;
