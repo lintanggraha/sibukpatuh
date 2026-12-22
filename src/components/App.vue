@@ -1619,8 +1619,8 @@ body {
 
 /* Sidebar kiri di layar lebar, header atas di layar sempit */
 @media (min-width: 992px) {
-  .framework-shell .container-xl{display:grid;grid-template-columns:264px minmax(0,1fr);gap:1.1rem;align-items:start;max-width:1500px}
-  .framework-header{position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow-y:auto;margin-bottom:0}
+  .framework-shell{padding:0}.framework-shell .container-xl{display:grid;grid-template-columns:264px minmax(0,1fr);gap:1.4rem;align-items:start;max-width:none;margin:0;padding:0 1.4rem 2rem 0}
+  .framework-header{position:sticky;top:0;height:100vh;max-height:100vh;overflow-y:auto;margin-bottom:0;border-radius:0;border-left:0;border-top:0;border-bottom:0}
   .framework-header-inner{flex-direction:column;align-items:stretch}
   .framework-brand{min-width:0}
   .framework-nav-area{flex-direction:column;align-items:stretch}
