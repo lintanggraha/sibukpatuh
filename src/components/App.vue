@@ -29,7 +29,7 @@
                     :aria-expanded="group.show ? 'true' : 'false'"
                   >
                     <i :class="`fas ${group.icon}`" class="nav-icon"></i>
-                    <span>{{ $t(group.labelKey) }}</span>
+                    <span class="nav-label">{{ $t(group.labelKey) }}</span><i class="fas fa-chevron-down nav-chevron" aria-hidden="true"></i>
                   </button>
 
                   <div
@@ -1654,5 +1654,19 @@ body {
   .framework-shell.sidebar-minimized .sidebar-toggle span{display:none}
   .framework-shell.sidebar-minimized .framework-nav-toggle{justify-content:center;padding:.55rem 0}
   .framework-shell.sidebar-minimized .framework-brand{justify-content:center}
+}
+
+/* Sidebar accordion: submenu membuka inline, bukan popup */
+@media (min-width: 992px) {
+  .framework-brand{flex:none}
+  .framework-nav-group{width:100%}
+  .framework-nav-toggle .nav-label{flex:1}
+  .nav-chevron{font-size:.65rem;opacity:.55;transition:transform .2s ease}
+  .framework-nav-group.show .nav-chevron{transform:rotate(180deg)}
+  .framework-dropdown{display:none}
+  .framework-dropdown.show{display:flex;flex-direction:column;gap:.1rem;position:static;opacity:1;visibility:visible;transform:none;box-shadow:none;border:0;background:transparent;padding:.15rem 0 .5rem 1.15rem;margin-left:.85rem;border-left:1px solid rgba(20,78,114,.16)}
+  .framework-dropdown .dropdown-item{display:flex;align-items:center;gap:.55rem;padding:.42rem .6rem;border-radius:8px;font-size:.85rem;line-height:1.3;white-space:normal}
+  .framework-dropdown .dropdown-item.is-active{font-weight:700}
+  .framework-nav{overflow-y:auto;padding-right:.15rem}
 }
 </style>
