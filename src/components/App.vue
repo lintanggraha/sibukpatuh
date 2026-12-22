@@ -1677,4 +1677,25 @@ body {
   .framework-nav .framework-dropdown:not(.show){display:none !important}
   .framework-nav .framework-dropdown.show{display:flex !important;flex-direction:column}
 }
+
+/* Dark mode menyeluruh: permukaan terang dipaksa gelap, teks terang */
+[data-bs-theme="dark"] .sej-card,[data-bs-theme="dark"] .sej-bar,[data-bs-theme="dark"] .sej-callout,
+[data-bs-theme="dark"] .guide-article,[data-bs-theme="dark"] .sources-panel,[data-bs-theme="dark"] .guides-hero,
+[data-bs-theme="dark"] .lab-choice,[data-bs-theme="dark"] .lab-review-choice-card,[data-bs-theme="dark"] .lab-verdict,
+[data-bs-theme="dark"] .card,[data-bs-theme="dark"] .panel,[data-bs-theme="dark"] .metric-card{
+  background:rgba(30,41,59,.92) !important;color:#e0e6ed !important;border-color:rgba(148,163,184,.25) !important}
+[data-bs-theme="dark"] .sej-card *,[data-bs-theme="dark"] .guide-article *,[data-bs-theme="dark"] .sources-panel *,
+[data-bs-theme="dark"] .lab-choice *,[data-bs-theme="dark"] .lab-review-choice-card *{color:inherit}
+[data-bs-theme="dark"] .sej-chip{background:rgba(72,202,228,.16) !important;color:#a5e3f5 !important}
+[data-bs-theme="dark"] input,[data-bs-theme="dark"] select,[data-bs-theme="dark"] textarea{
+  background:#0f172a !important;color:#e0e6ed !important;border-color:rgba(148,163,184,.4) !important}
+[data-bs-theme="dark"] table{color:#e0e6ed}
+[data-bs-theme="dark"] th,[data-bs-theme="dark"] td{border-color:rgba(148,163,184,.25) !important}
+[data-bs-theme="dark"] code,[data-bs-theme="dark"] pre{background:#0f172a !important;color:#a5e3f5 !important}
+[data-bs-theme="dark"] a{color:#7dd3fc}
+[data-bs-theme="dark"] .framework-header{background:rgba(15,23,42,.95)}
+[data-bs-theme="dark"] .framework-dropdown .dropdown-item{color:#cbd5e1}
+[data-bs-theme="dark"] .framework-dropdown .dropdown-item:hover{background:rgba(72,202,228,.14);color:#fff}
+[data-bs-theme="dark"] .sidebar-toggle{border-color:rgba(148,163,184,.35);color:#cbd5e1}
+[data-bs-theme="dark"] .site-footer{color:#a0aec0}
 </style>
