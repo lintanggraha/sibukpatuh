@@ -1629,17 +1629,17 @@ body {
 /* Sidebar kiri di layar lebar, header atas di layar sempit */
 @media (min-width: 992px) {
   .framework-shell{padding:0}
-  .framework-shell .container-xl{display:grid;grid-template-columns:272px minmax(0,1fr);gap:0;align-items:start;max-width:none;margin:0;padding:0}
+  .framework-shell .container-xl{display:grid;grid-template-columns:272px minmax(0,1fr);gap:0;align-items:start;max-width:none !important;width:100%;margin:0;padding:0}
   .framework-header{position:sticky;top:0;height:100vh;max-height:100vh;overflow-y:auto;margin:0;padding:1.1rem .9rem;border-radius:0;border-left:0;border-top:0;border-bottom:0}
-  .framework-header-inner{flex-direction:column;align-items:stretch;gap:.9rem;height:100%}
+  .framework-header-inner{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:.9rem;height:100%}
   .framework-brand{min-width:0;padding:.2rem .35rem .9rem;border-bottom:1px solid rgba(20,78,114,.14)}
   .framework-nav-area{flex-direction:column;align-items:stretch;flex:1}
   .framework-nav{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:.15rem}
   .framework-nav-toggle{flex-direction:row;justify-content:flex-start;min-height:2.75rem;min-width:0;font-size:.9rem;padding:.55rem .7rem;width:100%;text-align:left;border-radius:10px}
   .framework-dropdown{position:static;box-shadow:none;border:0;background:transparent;padding:.1rem 0 .45rem 1rem}
-  .framework-tools{margin-top:auto;padding-top:.9rem;border-top:1px solid rgba(20,78,114,.14)}
+  .framework-tools{margin-top:auto;padding-top:.9rem;border-top:1px solid rgba(20,78,114,.14);display:flex;flex-direction:column;gap:.5rem}
   .gsearch-trigger{width:100%;justify-content:center}
-  .framework-page{padding:1.4rem clamp(1rem,2.5vw,2.4rem) 2rem;min-width:0}
+  .framework-page{padding:1.4rem clamp(1rem,2.5vw,2.4rem) 2rem;min-width:0;width:100%}
   .site-footer{grid-column:2;margin:0 clamp(1rem,2.5vw,2.4rem) 1.4rem}
 }
 
