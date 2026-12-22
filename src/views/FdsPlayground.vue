@@ -127,6 +127,13 @@
             <div><label>Estimasi kerugian lolos</label><strong>{{ formatRupiah(result.escapedLoss) }}</strong><span>total nominal fraud yang tidak tertangkap</span></div>
           </div>
 
+          <div class="pg-precision-note">
+            <strong>Kenapa presisinya {{ pct(result.precision) }}?</strong>
+            <p>Presisi adalah fraud tertangkap dibagi semua yang terblokir. Rule-mu memblokir {{ result.tp + result.fp }} transaksi: {{ result.tp }} di antaranya fraud beneran, {{ result.fp }} nasabah sah yang ikut kena. Jadi {{ result.tp }} dibagi {{ result.tp + result.fp }} sama dengan {{ pct(result.precision) }}. Artinya dari tiap 100 transaksi yang diblokir rule ini, sekitar {{ Math.round(result.precision * 100) }} adalah fraud dan {{ 100 - Math.round(result.precision * 100) }} adalah nasabah sah yang akan komplain.</p>
+            <p v-if="serviceOffChannels.length">Service {{ serviceOffChannels.join(', ') }} sedang dinonaktifkan pada jam tertentu. Itu memblokir semua transaksi di jam tersebut tanpa memilah perilaku, jadi nasabah sah di jam itu ikut terblokir dan presisi turun, sementara fraud jam ganjil umumnya sudah tertangkap rule skor biasa. Mematikan service masuk akal di kanal yang memang tidak punya kebutuhan bisnis di jam itu, misalnya corporate di luar jam kerja.</p>
+            <p v-else>Presisi naik bila nasabah sah yang terblokir berkurang tanpa kehilangan fraud, misalnya garis blokir dinaikkan atau bobot sinyal yang sering menimpa nasabah sah diturunkan. Presisi turun bila rule memblokir makin banyak transaksi tanpa memilah, misalnya garis blokir terlalu rendah atau service kanal dimatikan di jam nasabahnya masih aktif.</p>
+          </div>
+
           <h4 class="pg-subtitle">Kurva trade-off skor minimum</h4>
           <p class="pg-curve-guide">Cara baca: ke kanan artinya skor minimum untuk blokir makin tinggi, jadi blokirnya makin longgar. Ke atas artinya persentasenya makin besar. Makin ke kanan, nasabah sah yang ikut terblokir turun, tapi fraud yang tertangkap juga ikut turun. Titik adalah posisi kenopmu sekarang.</p>
           <svg class="pg-curve" viewBox="0 0 320 196" role="img" aria-label="Kurva persentase fraud tertangkap dan persentase nasabah sah terblokir terhadap skor risiko minimum untuk blokir">
@@ -237,6 +244,9 @@ export default {
         this.rules.channelWeights[this.weightChannel] = { ...DEFAULT_WEIGHTS, ...(this.rules.weights || {}) };
       }
       return this.rules.channelWeights[this.weightChannel];
+    },
+    serviceOffChannels() {
+      return this.channelOptions.filter((channel) => this.rules.channelRules?.[channel]?.serviceOffEnabled);
     },
     weightTotal() {
       const w = this.rules.scoringMode === 'manual' ? this.selectedWeights : this.activeWeights;
@@ -414,6 +424,7 @@ export default {
 .pg-money label{display:block;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .pg-money strong{display:block;margin-top:.25rem;font-size:1.05rem;font-weight:800}
 .pg-money span{display:block;color:var(--muted);font-size:.7rem;margin-top:.15rem}
+.pg-precision-note{border:1px solid var(--line);border-radius:14px;padding:.75rem .85rem;margin-bottom:1rem;background:rgba(15,118,110,.06)}.pg-precision-note strong{font-size:.86rem}.pg-precision-note p{margin:.4rem 0 0;color:var(--muted);font-size:.8rem;line-height:1.55}
 .pg-subtitle{margin:0 0 .4rem;font-size:.86rem;font-weight:800}
 .pg-curve{width:100%;height:auto}
 .pg-axis{stroke:rgba(20,38,59,.25);stroke-width:1}
