@@ -61,7 +61,7 @@
               <button type="button" :class="{ active: rules.scoringMode === 'auto' }" @click="setScoringMode('auto')">Skoring otomatis</button>
               <button type="button" :class="{ active: rules.scoringMode === 'manual' }" @click="setScoringMode('manual')">Atur skor sendiri</button>
             </div>
-            <span class="pg-channel-note" v-if="rules.scoringMode === 'auto'">Bobot bawaan mengikuti praktik FDS nyata dan berjumlah tepat 100: velocity +30 dan perangkat baru +25 paling berat karena sinyal perilaku paling sulit dipalsukan, nominal +25, penerima baru +15, jam tidak wajar cuma +5 karena banyak nasabah sah bertransaksi malam. Kamu cukup menggeser garis blokir di bawah.</span>
+            <span class="pg-channel-note" v-if="rules.scoringMode === 'auto'">Bobot bawaan mengikuti praktik FDS nyata dan berjumlah tepat 100: velocity +25 paling berat, perangkat baru +20, nominal +20, dana masuk-keluar cepat +20, penerima baru +10, jam tidak wajar cuma +5 karena banyak nasabah sah bertransaksi malam. Kamu cukup menggeser garis blokir di bawah.</span>
             <template v-else>
               <span class="pg-channel-note">Tentukan sendiri berapa poin tiap parameter berdasarkan realita di tempatmu, per kanal. Pilih kanalnya, tabel di bawah berubah mengikuti batas kanal itu. Garis blokir di bawah menentukan total minimum untuk memblokir. Skor total tetap mentok 100.</span>
               <div class="pg-unit pg-channel-pick" role="group" aria-label="Kanal yang diatur skornya">
@@ -91,6 +91,10 @@
                   <span>Jam tidak wajar</span>
                   <label><input type="number" min="0" max="100" v-model.number="selectedWeights.oddHour" @input="activePreset = null"></label>
                 </div>
+                <div class="pg-weight-row single">
+                  <span>Dana masuk-keluar cepat</span>
+                  <label><input type="number" min="0" max="100" v-model.number="selectedWeights.rapidRoundTrip" @input="activePreset = null"></label>
+                </div>
                 <div class="pg-weight-total"><span>Total sinyal terkuat {{ weightChannel }}</span><strong>{{ weightTotal }} poin</strong></div>
               </div>
               <button type="button" class="btn btn-outline-secondary btn-sm" @click="resetWeights">Kembalikan bobot bawaan</button>
@@ -105,6 +109,7 @@
           <div class="pg-toggles">
             <label class="pg-toggle"><input type="checkbox" v-model="rules.oddHourEnabled" @change="activePreset = null"> Jam tidak wajar ({{ pad(rules.oddHourStart) }}.00-{{ pad(rules.oddHourEnd) }}.00) <strong>+{{ activeWeights.oddHour }}</strong></label>
             <label class="pg-toggle"><input type="checkbox" v-model="rules.newDeviceEnabled" @change="activePreset = null"> Perangkat baru <strong>+{{ activeWeights.newDevice }}</strong></label>
+            <label class="pg-toggle"><input type="checkbox" v-model="rules.rapidRoundTripEnabled" @change="activePreset = null"> Dana masuk lalu keluar lagi dalam hitungan menit <strong>+{{ activeWeights.rapidRoundTrip }}</strong></label>
           </div>
           <div class="pg-hours" v-if="rules.oddHourEnabled">
             <label>Jam tidak wajar mulai pukul <input type="number" min="0" max="23" v-model.number="rules.oddHourStart" @input="activePreset = null"></label>
@@ -270,7 +275,7 @@ export default {
     },
     weightTotal() {
       const w = this.rules.scoringMode === 'manual' ? this.selectedWeights : this.activeWeights;
-      return w.amountOver + w.velocityOver + w.newDevice + w.beneficiaryNew + w.oddHour;
+      return w.amountOver + w.velocityOver + w.newDevice + w.beneficiaryNew + w.oddHour + (w.rapidRoundTrip || 0);
     },
     activeWeights() {
       return this.rules.scoringMode === 'manual'
