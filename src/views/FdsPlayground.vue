@@ -5,7 +5,7 @@
         <div>
           <span class="sej-kicker"><i class="fas fa-sliders-h"></i>FDS Playground</span>
           <h1 class="sej-title">Mainkan Ambang Rule-nya</h1>
-          <p class="sej-lede">Ini ruang kontrol mini: 600 transaksi simulasi mengalir, sebagian fraud dari empat pola yang umum di Indonesia. Geser ambang rule-nya dan lihat sendiri tarik-menariknya. Makin ketat, makin banyak fraud tertangkap, tapi nasabah sah ikut terblokir. Tidak ada ambang yang sempurna, yang ada ambang yang jujur soal harganya.</p>
+          <p class="sej-lede">Ini ruang kontrol mini: 15.000 transaksi simulasi mengalir, sebagian fraud dari empat pola yang umum di Indonesia. Geser ambang rule-nya dan lihat sendiri tarik-menariknya. Makin ketat, makin banyak fraud tertangkap, tapi nasabah sah ikut terblokir. Tidak ada ambang yang sempurna, yang ada ambang yang jujur soal harganya.</p>
           <div class="sej-metrics">
             <div class="sej-metric"><label>Transaksi</label><strong>{{ transactions.length }}</strong><span>Aliran simulasi satu hari.</span></div>
             <div class="sej-metric"><label>Fraud di Aliran</label><strong>{{ result.totalFraud }}</strong><span>Empat pola, label tersembunyi dari rule.</span></div>
@@ -41,10 +41,10 @@
 
           <div class="pg-scoring">
             <label class="pg-channels-label">Cara menentukan skor tiap parameter</label>
-            <span class="pg-channel-note">Tiap kanal batasnya sendiri, karena karakter salurannya beda: corporate nominalnya besar, laku pandai kecil tapi sering. Simulator menilai transaksi memakai batas kanalnya: nominal mencapai ambang kanal kena poin penuh, di atas separuhnya kena poin separuh. Velocity melewati batas kanal kena poin penuh, di atas separuhnya kena poin separuh. Angka di kanan nama kanal adalah jumlah transaksi kanal itu dari total 600 transaksi simulasi. Kanal yang tidak dicentang lolos tanpa skor, seolah rule tidak dipasang di kanal itu.</span>
+            <span class="pg-channel-note">Tiap kanal batasnya sendiri, karena karakter salurannya beda: corporate nominalnya besar, laku pandai kecil tapi sering. Simulator menilai transaksi memakai batas kanalnya: nominal mencapai ambang kanal kena poin penuh, di atas separuhnya kena poin separuh. Velocity melewati batas kanal kena poin penuh, di atas separuhnya kena poin separuh. Angka di kanan nama kanal adalah jumlah transaksi kanal itu dari total 15.000 transaksi simulasi. Kanal yang tidak dicentang lolos tanpa skor, seolah rule tidak dipasang di kanal itu.</span>
             <div class="pg-channel-rows">
               <div v-for="channel in channelOptions" :key="channel" class="pg-channel-row" :class="{ off: !rules.channels.includes(channel) }">
-                <label class="pg-toggle"><input type="checkbox" :value="channel" v-model="rules.channels" @change="activePreset = null"> <strong>{{ channel }}</strong> <span>{{ channelCount(channel) }} dari 600 transaksi</span></label>
+                <label class="pg-toggle"><input type="checkbox" :value="channel" v-model="rules.channels" @change="activePreset = null"> <strong>{{ channel }}</strong> <span>{{ channelCount(channel).toLocaleString('id-ID') }} dari {{ transactions.length.toLocaleString('id-ID') }} transaksi</span></label>
                 <div class="pg-channel-bounds">
                   <label>Ambang nominal Rp <input type="number" min="1" max="500" step="1" :value="Math.round(rules.channelRules[channel].amountThreshold/1000000)" @input="setChannelAmount(channel, $event.target.value)"> juta</label>
                   <label>Frekuensi maks <input type="number" min="1" max="100" step="1" v-model.number="rules.channelRules[channel].velocityLimit" @input="activePreset = null"> x
@@ -186,7 +186,7 @@
 
       <article class="sej-panel" id="dummy-sampling">
         <div class="sej-head"><h3>Dummy Sampling</h3><span class="sej-chip">seed {{ seed }}</span></div>
-        <p class="sej-copy">Setelah rule FDS-mu ditentukan di atas, unduh dummy sampling-nya: 600 transaksi dari aliran ini lengkap dengan rekening dummy asal dan tujuan, label mana yang asli dan mana yang fraud, pola fraud-nya, plus skor risiko dan keputusan blokir atau lolos menurut rule yang baru kamu pasang. Ini sampling kasusnya, buka di Excel, saring yang fraud, dan lihat sendiri seperti apa transaksi yang tertangkap dan yang lolos dari rule-mu.</p>
+        <p class="sej-copy">Setelah rule FDS-mu ditentukan di atas, unduh dummy sampling-nya: 15.000 transaksi dari aliran ini lengkap dengan rekening dummy asal dan tujuan, label mana yang asli dan mana yang fraud, pola fraud-nya, plus skor risiko dan keputusan blokir atau lolos menurut rule yang baru kamu pasang. Ini sampling kasusnya, buka di Excel, saring yang fraud, dan lihat sendiri seperti apa transaksi yang tertangkap dan yang lolos dari rule-mu.</p>
         <div class="pg-export">
           <button type="button" class="pg-reseed" @click="exportTransactions('csv')"><i class="fas fa-file-csv"></i> Export dummy sampling (CSV)</button>
           <button type="button" class="pg-reseed" @click="exportTransactions('json')"><i class="fas fa-file-code"></i> Export dummy sampling (JSON)</button>
