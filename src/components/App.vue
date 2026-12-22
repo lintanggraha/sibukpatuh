@@ -1728,4 +1728,6 @@ body {
   .framework-nav .framework-dropdown{border:0 !important;margin-left:0;padding:.1rem .35rem .2rem 1rem}
   [data-bs-theme="dark"] .framework-nav-group.show{background:rgba(72,202,228,.10)}
 }
+
+[data-bs-theme="dark"] .frx-desc-title,[data-bs-theme="dark"] .frx-desc-item-title,[data-bs-theme="dark"] .frx-card-label,[data-bs-theme="dark"] h1,[data-bs-theme="dark"] h2,[data-bs-theme="dark"] h3{color:#e0e6ed !important}
 </style>
