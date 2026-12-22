@@ -49,6 +49,8 @@ const FRAUD_PATTERNS = [
   'mule-velocity',
   'account-takeover',
   'qris-gadungan',
+  'judol-deposit',
+  'dormant-burst',
 ];
 
 export const PATTERN_LABELS = {
@@ -57,6 +59,8 @@ export const PATTERN_LABELS = {
   'mule-velocity': 'Mule velocity',
   'account-takeover': 'Account takeover',
   'qris-gadungan': 'QRIS merchant gadungan',
+  'judol-deposit': 'Deposit judi online',
+  'dormant-burst': 'Rekening dormant tiba-tiba aktif',
 };
 
 function pick(rng, list) {
@@ -151,6 +155,35 @@ function fraudTransaction(rng, id, pattern) {
     base.fanOutCount = 3 + Math.floor(rng() * 10);
     base.fanInCount = 1 + Math.floor(rng() * 3);
     base.fanMeshCount = 3 + Math.floor(rng() * 10);
+  } else if (pattern === 'judol-deposit') {
+    // Pola publik BI/PPATK: nominal kecil berulang, banyak pengirim ke satu
+    // penampung, aktif malam-dini hari, dominan QRIS.
+    base.amount = pick(rng, [30000, 50000, 100000, 100000, 200000, 300000]);
+    base.hour = rng() < 0.45 ? Math.floor(rng() * 5) : 18 + Math.floor(rng() * 6);
+    base.channel = pick(rng, ['Mobile Banking', 'Mobile Banking', 'Laku Pandai', 'Internet Banking Individual']);
+    base.velocityPerHour = 6 + Math.floor(rng() * 25);
+    base.velocityPerDay = 40 + Math.floor(rng() * 61);
+    base.beneficiaryNew = rng() < 0.6;
+    base.rapidRoundTrip = rng() < 0.7;
+    base.minutesToExit = base.rapidRoundTrip ? Math.floor(rng() * 8) : 60 + Math.floor(rng() * 600);
+    base.fanOutCount = 3 + Math.floor(rng() * 10);
+    base.fanInCount = 15 + Math.floor(rng() * 40);
+    base.fanMeshCount = 10 + Math.floor(rng() * 30);
+  } else if (pattern === 'dormant-burst') {
+    // Pola publik BI/PPATK: rekening lama tidak aktif, tiba-tiba transaksi
+    // besar dan cepat, perangkat baru.
+    base.amount = Math.max(1000000, logNormalAmount(rng, 15000000, 0.8));
+    base.hour = Math.floor(rng() * 24);
+    base.channel = pick(rng, ['Mobile Banking', 'Internet Banking Individual', 'ATM', 'CRM']);
+    base.newDevice = rng() < 0.85;
+    base.velocityPerHour = 3 + Math.floor(rng() * 12);
+    base.velocityPerDay = 10 + Math.floor(rng() * 40);
+    base.beneficiaryNew = rng() < 0.9;
+    base.rapidRoundTrip = rng() < 0.6;
+    base.minutesToExit = base.rapidRoundTrip ? 1 + Math.floor(rng() * 9) : 60 + Math.floor(rng() * 600);
+    base.fanOutCount = 4 + Math.floor(rng() * 12);
+    base.fanInCount = 2 + Math.floor(rng() * 8);
+    base.fanMeshCount = 4 + Math.floor(rng() * 12);
   } else {
     // QRIS merchant gadungan: nominal kecil-menengah, berulang.
     base.amount = Math.max(50000, logNormalAmount(rng, 750000, 0.7));

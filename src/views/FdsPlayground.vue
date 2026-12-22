@@ -5,7 +5,7 @@
         <div>
           <span class="sej-kicker"><i class="fas fa-sliders-h"></i>FDS Playground</span>
           <h1 class="sej-title">Mainkan Ambang Rule-nya</h1>
-          <p class="sej-lede">Ini ruang kontrol mini: 15.000 transaksi simulasi mengalir, sebagian fraud dari empat pola yang umum di Indonesia, termasuk pola jaringan 1 ke banyak rekening, banyak ke 1, dan banyak ke banyak dalam waktu yang tidak normal bagi manusia. Geser ambang rule-nya dan lihat sendiri tarik-menariknya. Makin ketat, makin banyak fraud tertangkap, tapi nasabah sah ikut terblokir. Tidak ada ambang yang sempurna, yang ada ambang yang jujur soal harganya.</p>
+          <p class="sej-lede">Ini ruang kontrol mini: 15.000 transaksi simulasi mengalir, sebagian fraud dari enam pola yang umum dilaporkan di Indonesia, termasuk pola jaringan 1 ke banyak rekening, banyak ke 1, dan banyak ke banyak dalam waktu yang tidak normal bagi manusia, deposit judi online nominal kecil berulang, dan rekening dormant yang tiba-tiba aktif. Geser ambang rule-nya dan lihat sendiri tarik-menariknya. Makin ketat, makin banyak fraud tertangkap, tapi nasabah sah ikut terblokir. Tidak ada ambang yang sempurna, yang ada ambang yang jujur soal harganya.</p>
           <div class="sej-metrics">
             <div class="sej-metric"><label>Transaksi</label><strong>{{ transactions.length }}</strong><span>Aliran simulasi satu hari.</span></div>
             <div class="sej-metric"><label>Fraud di Aliran</label><strong>{{ result.totalFraud }}</strong><span>Empat pola, label tersembunyi dari rule.</span></div>
