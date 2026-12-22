@@ -1766,4 +1766,13 @@ body {
 [data-bs-theme="dark"] .contact-panel{background:rgba(30,41,59,.92) !important;color:#e0e6ed !important;border-color:rgba(148,163,184,.25) !important}
 [data-bs-theme="dark"] .contact-panel *{color:inherit}
 [data-bs-theme="dark"] .contact-panel a{color:#7dd3fc !important}
+
+/* Sapu akhir dark mode: teks dan permukaan */
+[data-bs-theme="dark"] body,[data-bs-theme="dark"] .framework-page{color:#e0e6ed}
+[data-bs-theme="dark"] p,[data-bs-theme="dark"] li,[data-bs-theme="dark"] span,[data-bs-theme="dark"] label,
+[data-bs-theme="dark"] td,[data-bs-theme="dark"] th,[data-bs-theme="dark"] small{color:inherit}
+[data-bs-theme="dark"] .framework-page :is(p,li,td,th,label,small){color:#cbd5e1}
+[data-bs-theme="dark"] .framework-page :is(h1,h2,h3,h4,h5,h6,strong,b){color:#f1f5f9}
+[data-bs-theme="dark"] .framework-page a{color:#7dd3fc}
+[data-bs-theme="dark"] .framework-page :is(section,article,aside){border-color:rgba(148,163,184,.25)}
 </style>
