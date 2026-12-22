@@ -9,8 +9,8 @@
       </p>
       <div class="editorial-meta">
         <span><i class="fas fa-pen-nib"></i> Ditulis oleh Lintang, pengelola SibukPatuh</span>
-        <span><i class="fas fa-calendar-check"></i> Ditinjau 15 Agustus 2026</span>
-        <span><i class="fas fa-clock"></i> Waktu baca sekitar 9 menit</span>
+        <span><i class="fas fa-calendar-check"></i> Ditinjau 22 Desember 2026</span>
+        <span><i class="fas fa-clock"></i> Waktu baca sekitar 16 menit</span>
       </div>
     </header>
 
@@ -108,6 +108,94 @@
             <div><strong>Minggu 3</strong><span>Uji evidence, wawancarai pemilik proses, dan dokumentasikan gap yang terukur.</span></div>
             <div><strong>Minggu 4</strong><span>Sepakati rencana perbaikan, risk acceptance, metrik, dan tanggal review ulang.</span></div>
           </div>
+        </div>
+      </article>
+
+      <article class="guide-article accent-teal">
+        <div class="article-number">05</div>
+        <div>
+          <p class="section-kicker">Fraud detection di lapangan</p>
+          <h2>Kenapa rule FDS yang terlalu longgar sama saja tidak punya FDS</h2>
+          <p>
+            Kesalahan paling umum saat menyusun rule fraud detection system adalah memperlakukan ambang nominal sebagai batas total.
+            Ambang Rp20 juta per transfer dengan batas sepuluh transaksi per hari berarti satu rekening boleh mengeluarkan hampir
+            Rp200 juta dalam sehari tanpa satu pun transaksi melewati ambang, cukup dengan memecah nominal sedikit di bawah batas.
+            Pelaku yang memahami ambang akan selalu bekerja tepat di bawahnya, pola yang dikenal sebagai structuring. Karena itu
+            FDS yang matang melapis tiga jenis batas sekaligus: ambang per transaksi untuk menangkap transfer besar sekali jalan,
+            batas frekuensi atau velocity untuk menangkap pengurasan cepat, dan batas kumulatif per rekening per hari supaya totalnya
+            yang dijaga, bukan hanya potongannya.
+          </p>
+          <p>
+            Lapisan berikutnya adalah sinyal perilaku yang sulit dipalsukan manusia. Dana yang masuk lalu keluar lagi dalam hitungan
+            menit adalah ciri rekening penampung, karena uang nasabah normal mengendap, dipakai belanja, atau membayar tagihan.
+            Pola jaringan juga berbicara: satu rekening mengirim ke banyak rekening dalam hitungan detik, banyak rekening mengirim ke
+            satu penampung, atau banyak ke banyak, semuanya tidak mungkin dilakukan manusia dengan tangan. Di Indonesia pola ini
+            terlihat jelas pada deposit judi online, nominal kecil berulang dari banyak pengirim ke satu penampung, aktif malam sampai
+            dini hari, dan pada rekening dormant yang tiba-tiba aktif dengan perangkat baru. Bank Indonesia dan PPATK berulang kali
+            menyoroti ciri-ciri tersebut dalam publikasi mereka.
+          </p>
+          <p>
+            Pelajaran terpentingnya adalah soal sebaran bobot. Satu sinyal dengan skor sangat besar membuat sistem rapuh dua arah:
+            nasabah sah yang kebetulan menyentuh sinyal itu terblokir massal, dan pelaku yang berhasil menghindari satu sinyal itu
+            membuat skornya runtuh. Sistem yang sehat menyebar bobot ke banyak sinyal kecil sehingga keputusan blokir lahir dari
+            kombinasi, bukan satu pemicu. Pembaca bisa merasakan tarik-menariknya sendiri di
+            <router-link to="/anti-fraud/playground">FDS Playground</router-link>, dan membaca pola-polanya di
+            <router-link to="/anti-fraud">modul Anti-Fraud</router-link>.
+          </p>
+        </div>
+      </article>
+
+      <article class="guide-article accent-indigo">
+        <div class="article-number">06</div>
+        <div>
+          <p class="section-kicker">Menit pertama insiden</p>
+          <h2>Yang menentukan dana kembali atau hilang adalah jam pertama, bukan laporan minggu depan</h2>
+          <p>
+            Dalam fraud perbankan, uang bergerak dalam hitungan menit melewati rekening penampung, dompet elektronik, lalu penarikan
+            tunai. Setiap perpindahan membuat penelusuran lebih panjang dan peluang pemulihan lebih kecil. Karena itu kualitas respons
+            tidak diukur dari seberapa rapi laporan akhirnya, melainkan dari seberapa cepat tim mengenali alert yang benar, membekukan
+            jalur dana, dan berkoordinasi dengan bank penerima. Indonesia Anti-Scam Centre mencatat sebagian besar korban melapor lebih
+            dari dua belas jam setelah kejadian, dan keterlambatan itulah yang membuat banyak dana tidak kembali.
+          </p>
+          <p>
+            Praktiknya, tim operasi membutuhkan tiga hal sebelum insiden terjadi, bukan sesudahnya. Pertama, jalur eskalasi yang jelas
+            dengan nama dan nomor yang hidup di luar jam kerja, termasuk kontak bank penerima dan kanal pelaporan resmi. Kedua, kewenangan
+            yang sudah disepakati untuk memblokir sementara tanpa menunggu rapat, dengan batas nilai dan dokumentasi yang wajib menyusul.
+            Ketiga, pencatatan sejak menit pertama: siapa menerima alert, kapan validasi dilakukan, keputusan apa yang diambil, dan
+            koordinasi apa yang berjalan. Catatan itu yang membedakan organisasi yang belajar dari insiden dengan organisasi yang
+            mengulanginya.
+          </p>
+          <p>
+            Validasi manual tetap penting. Skor otomatis dari perangkat keamanan membantu memilah, tetapi keputusan akhir atas alert
+            berdampak besar perlu mata manusia yang memahami konteks nasabah dan pola transaksinya. Otomatisasi yang baik mempercepat
+            manusia, bukan menggantikan pertimbangannya.
+          </p>
+        </div>
+      </article>
+
+      <article class="guide-article accent-amber">
+        <div class="article-number">07</div>
+        <div>
+          <p class="section-kicker">Risiko pihak ketiga</p>
+          <h2>Vendor yang tidak bisa diaudit adalah risiko yang tidak bisa dikelola</h2>
+          <p>
+            Banyak insiden besar tidak berawal dari sistem inti, melainkan dari vendor, mitra, atau penyedia layanan yang terhubung ke
+            dalamnya. Akses jarak jauh vendor, komponen perangkat lunak dari pihak ketiga, dan layanan cloud yang dikonfigurasi longgar
+            adalah pintu yang sering luput karena dianggap urusan orang lain. Padahal bagi regulator dan nasabah, tanggung jawabnya
+            tetap pada institusi yang memakai layanan itu.
+          </p>
+          <p>
+            Mengelola risiko pihak ketiga mulai dari inventaris yang jujur: vendor apa saja yang menyentuh data atau sistem kritis,
+            akses apa yang mereka pegang, dan apa yang terjadi bila mereka berhenti beroperasi besok. Setelah itu, kontrak perlu memuat
+            hak audit, kewajiban pemberitahuan insiden dalam tenggat yang jelas, standar keamanan minimum, dan rencana keluar. Penilaian
+            berkala kemudian menguji apakah janji di kontrak benar-benar berjalan, bukan sekadar menumpuk kuesioner yang dijawab vendor
+            sendiri tanpa verifikasi.
+          </p>
+          <p>
+            Prinsip yang sama berlaku untuk komponen open source. Setiap pustaka yang dipakai adalah kode pihak ketiga yang berjalan
+            dengan hak akses aplikasi kita. Inventaris komponen, pemantauan kerentanan yang diketahui dieksploitasi, dan kebiasaan
+            memperbarui adalah bagian dari tata kelola, bukan pekerjaan sampingan tim pengembang.
+          </p>
         </div>
       </article>
     </main>
