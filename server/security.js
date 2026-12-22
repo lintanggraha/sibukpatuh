@@ -6,6 +6,7 @@ const ALLOWED_ORIGINS = new Set([
 
 const LOCAL_ORIGIN_PATTERN = /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/i;
 const rateLimitStore = new Map();
+const dailyQuotaStore = new Map();
 const DEFAULT_RATE_LIMIT = { windowMs: 60_000, max: 30 };
 
 function getHeader(headers = {}, name) {
@@ -67,6 +68,8 @@ export function guardRequest(req, res, {
   methods = ['GET'],
   rateLimit = DEFAULT_RATE_LIMIT,
   allowApiKeyHeader = false,
+  dailyQuota = null,
+  quotaKey = 'api',
 } = {}) {
   const origin = getRequestOrigin(req);
   if (!origin || !isAllowedOrigin(origin)) {
@@ -100,6 +103,23 @@ export function guardRequest(req, res, {
     res.setHeader('Retry-After', String(limit.retryAfter));
     res.status(429).json({ error: 'Too many requests. Please try again later.' });
     return false;
+  }
+
+  if (dailyQuota) {
+    const day = new Date().toISOString().slice(0, 10);
+    const key = `${quotaKey}:${day}`;
+    const used = (dailyQuotaStore.get(key) || 0) + 1;
+    dailyQuotaStore.set(key, used);
+    if (dailyQuotaStore.size > 64) {
+      for (const storedKey of dailyQuotaStore.keys()) {
+        if (!storedKey.endsWith(day)) dailyQuotaStore.delete(storedKey);
+      }
+    }
+    if (used > dailyQuota) {
+      res.setHeader('Retry-After', '3600');
+      res.status(429).json({ error: 'Kuota harian layanan ini sudah habis. Coba lagi besok.' });
+      return false;
+    }
   }
 
   return true;

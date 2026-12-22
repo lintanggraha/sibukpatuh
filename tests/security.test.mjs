@@ -60,3 +60,14 @@ test('guardRequest meloloskan permintaan sah dan memasang header keamanan', () =
   assert.equal(res.headers['X-Content-Type-Options'], 'nosniff');
   assert.equal(res.headers['Cache-Control'], 'no-store');
 });
+
+test('kuota harian global membatasi endpoint berbayar', async () => {
+  const { guardRequest } = await import('../server/security.js');
+  const makeRes = () => ({ headers: {}, statusCode: 200, setHeader(k, v) { this.headers[k] = v; }, status(c) { this.statusCode = c; return this; }, json() { return this; }, end() { return this; } });
+  const req = () => ({ method: 'GET', headers: { origin: 'https://sibukpatuh.net', 'x-vercel-forwarded-for': `198.51.100.${Math.floor(Math.random() * 200) + 1}` }, socket: {} });
+  assert.equal(guardRequest(req(), makeRes(), { methods: ['GET'], dailyQuota: 2, quotaKey: 'test-quota' }), true);
+  assert.equal(guardRequest(req(), makeRes(), { methods: ['GET'], dailyQuota: 2, quotaKey: 'test-quota' }), true);
+  const res = makeRes();
+  assert.equal(guardRequest(req(), res, { methods: ['GET'], dailyQuota: 2, quotaKey: 'test-quota' }), false);
+  assert.equal(res.statusCode, 429);
+});

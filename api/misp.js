@@ -36,7 +36,7 @@ function isSafeMispUrl(value) {
 export default async function handler(req, res) {
   if (!guardRequest(req, res, {
     methods: ['POST'],
-    rateLimit: { windowMs: 60_000, max: 20 },
+    rateLimit: { windowMs: 60_000, max: 20 }, dailyQuota: 1000, quotaKey: 'api/misp.js',
   })) {
     return;
   }

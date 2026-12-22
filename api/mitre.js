@@ -13,7 +13,7 @@ function buildSafeTarget(path) {
 }
 
 export default async function handler(req, res) {
-  if (!guardRequest(req, res, { methods: ['GET'], rateLimit: { windowMs: 60_000, max: 20 } })) {
+  if (!guardRequest(req, res, { methods: ['GET'], rateLimit: { windowMs: 60_000, max: 20 }, dailyQuota: 5000, quotaKey: 'api/mitre.js' })) {
     return;
   }
 
