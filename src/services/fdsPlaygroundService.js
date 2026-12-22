@@ -141,10 +141,10 @@ function fraudTransaction(rng, id, pattern) {
 /**
  * Bangun aliran transaksi simulasi.
  * @param {number} seed
- * @param {number} total jumlah transaksi (default 600)
+ * @param {number} total jumlah transaksi (default 15000)
  * @param {number} fraudRate proporsi fraud (default 0.08)
  */
-export function generateTransactions(seed = 42, total = 600, fraudRate = 0.08) {
+export function generateTransactions(seed = 42, total = 15000, fraudRate = 0.08) {
   const rng = createRng(seed);
   const fraudCount = Math.round(total * fraudRate);
   const transactions = [];

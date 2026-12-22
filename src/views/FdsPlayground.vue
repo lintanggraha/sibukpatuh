@@ -5,7 +5,7 @@
         <div>
           <span class="sej-kicker"><i class="fas fa-sliders-h"></i>FDS Playground</span>
           <h1 class="sej-title">Mainkan Ambang Rule-nya</h1>
-          <p class="sej-lede">Ini ruang kontrol mini: 600 transaksi simulasi mengalir, sebagian fraud dari empat pola yang umum di Indonesia. Geser ambang rule-nya dan lihat sendiri tarik-menariknya. Makin ketat, makin banyak fraud tertangkap, tapi nasabah sah ikut terblokir. Tidak ada ambang yang sempurna, yang ada ambang yang jujur soal harganya.</p>
+          <p class="sej-lede">Ini ruang kontrol mini: 15.000 transaksi simulasi mengalir, sebagian fraud dari empat pola yang umum di Indonesia. Geser ambang rule-nya dan lihat sendiri tarik-menariknya. Makin ketat, makin banyak fraud tertangkap, tapi nasabah sah ikut terblokir. Tidak ada ambang yang sempurna, yang ada ambang yang jujur soal harganya.</p>
           <div class="sej-metrics">
             <div class="sej-metric"><label>Transaksi</label><strong>{{ transactions.length }}</strong><span>Aliran simulasi satu hari.</span></div>
             <div class="sej-metric"><label>Fraud di Aliran</label><strong>{{ result.totalFraud }}</strong><span>Empat pola, label tersembunyi dari rule.</span></div>
@@ -41,10 +41,10 @@
 
           <div class="pg-scoring">
             <label class="pg-channels-label">Cara menentukan skor tiap parameter</label>
-            <span class="pg-channel-note">Tiap kanal batasnya sendiri, karena karakter salurannya beda: corporate nominalnya besar, laku pandai kecil tapi sering. Simulator menilai transaksi memakai batas kanalnya: nominal mencapai ambang kanal kena poin penuh, di atas separuhnya kena poin separuh. Velocity melewati batas kanal kena poin penuh, di atas separuhnya kena poin separuh. Angka di kanan nama kanal adalah jumlah transaksi kanal itu dari total 600 transaksi simulasi. Kanal yang tidak dicentang lolos tanpa skor, seolah rule tidak dipasang di kanal itu.</span>
+            <span class="pg-channel-note">Tiap kanal batasnya sendiri, karena karakter salurannya beda: corporate nominalnya besar, laku pandai kecil tapi sering. Simulator menilai transaksi memakai batas kanalnya: nominal mencapai ambang kanal kena poin penuh, di atas separuhnya kena poin separuh. Velocity melewati batas kanal kena poin penuh, di atas separuhnya kena poin separuh. Angka di kanan nama kanal adalah jumlah transaksi kanal itu dari total 15.000 transaksi simulasi. Kanal yang tidak dicentang lolos tanpa skor, seolah rule tidak dipasang di kanal itu.</span>
             <div class="pg-channel-rows">
               <div v-for="channel in channelOptions" :key="channel" class="pg-channel-row" :class="{ off: !rules.channels.includes(channel) }">
-                <label class="pg-toggle"><input type="checkbox" :value="channel" v-model="rules.channels" @change="activePreset = null"> <strong>{{ channel }}</strong> <span>{{ channelCount(channel) }} dari 600 transaksi</span></label>
+                <label class="pg-toggle"><input type="checkbox" :value="channel" v-model="rules.channels" @change="activePreset = null"> <strong>{{ channel }}</strong> <span>{{ channelCount(channel).toLocaleString('id-ID') }} dari {{ transactions.length.toLocaleString('id-ID') }} transaksi</span></label>
                 <div class="pg-channel-bounds">
                   <label>Ambang nominal Rp <input type="number" min="1" max="500" step="1" :value="Math.round(rules.channelRules[channel].amountThreshold/1000000)" @input="setChannelAmount(channel, $event.target.value)"> juta</label>
                   <label>Frekuensi maks <input type="number" min="1" max="100" step="1" v-model.number="rules.channelRules[channel].velocityLimit" @input="activePreset = null"> x
@@ -127,6 +127,13 @@
             <div><label>Estimasi kerugian lolos</label><strong>{{ formatRupiah(result.escapedLoss) }}</strong><span>total nominal fraud yang tidak tertangkap</span></div>
           </div>
 
+          <div class="pg-precision-note">
+            <strong>Kenapa presisinya {{ pct(result.precision) }}?</strong>
+            <p>Presisi adalah fraud tertangkap dibagi semua yang terblokir. Rule-mu memblokir {{ result.tp + result.fp }} transaksi: {{ result.tp }} di antaranya fraud beneran, {{ result.fp }} nasabah sah yang ikut kena. Jadi {{ result.tp }} dibagi {{ result.tp + result.fp }} sama dengan {{ pct(result.precision) }}. Artinya dari tiap 100 transaksi yang diblokir rule ini, sekitar {{ Math.round(result.precision * 100) }} adalah fraud dan {{ 100 - Math.round(result.precision * 100) }} adalah nasabah sah yang akan komplain.</p>
+            <p v-if="serviceOffChannels.length">Service {{ serviceOffChannels.join(', ') }} sedang dinonaktifkan pada jam tertentu. Itu memblokir semua transaksi di jam tersebut tanpa memilah perilaku, jadi nasabah sah di jam itu ikut terblokir dan presisi turun, sementara fraud jam ganjil umumnya sudah tertangkap rule skor biasa. Mematikan service masuk akal di kanal yang memang tidak punya kebutuhan bisnis di jam itu, misalnya corporate di luar jam kerja.</p>
+            <p v-else>Presisi naik bila nasabah sah yang terblokir berkurang tanpa kehilangan fraud, misalnya garis blokir dinaikkan atau bobot sinyal yang sering menimpa nasabah sah diturunkan. Presisi turun bila rule memblokir makin banyak transaksi tanpa memilah, misalnya garis blokir terlalu rendah atau service kanal dimatikan di jam nasabahnya masih aktif.</p>
+          </div>
+
           <h4 class="pg-subtitle">Kurva trade-off skor minimum</h4>
           <p class="pg-curve-guide">Cara baca: ke kanan artinya skor minimum untuk blokir makin tinggi, jadi blokirnya makin longgar. Ke atas artinya persentasenya makin besar. Makin ke kanan, nasabah sah yang ikut terblokir turun, tapi fraud yang tertangkap juga ikut turun. Titik adalah posisi kenopmu sekarang.</p>
           <svg class="pg-curve" viewBox="0 0 320 196" role="img" aria-label="Kurva persentase fraud tertangkap dan persentase nasabah sah terblokir terhadap skor risiko minimum untuk blokir">
@@ -179,7 +186,7 @@
 
       <article class="sej-panel" id="dummy-sampling">
         <div class="sej-head"><h3>Dummy Sampling</h3><span class="sej-chip">seed {{ seed }}</span></div>
-        <p class="sej-copy">Setelah rule FDS-mu ditentukan di atas, unduh dummy sampling-nya: 600 transaksi dari aliran ini lengkap dengan rekening dummy asal dan tujuan, label mana yang asli dan mana yang fraud, pola fraud-nya, plus skor risiko dan keputusan blokir atau lolos menurut rule yang baru kamu pasang. Ini sampling kasusnya, buka di Excel, saring yang fraud, dan lihat sendiri seperti apa transaksi yang tertangkap dan yang lolos dari rule-mu.</p>
+        <p class="sej-copy">Setelah rule FDS-mu ditentukan di atas, unduh dummy sampling-nya: 15.000 transaksi dari aliran ini lengkap dengan rekening dummy asal dan tujuan, label mana yang asli dan mana yang fraud, pola fraud-nya, plus skor risiko dan keputusan blokir atau lolos menurut rule yang baru kamu pasang. Ini sampling kasusnya, buka di Excel, saring yang fraud, dan lihat sendiri seperti apa transaksi yang tertangkap dan yang lolos dari rule-mu.</p>
         <div class="pg-export">
           <button type="button" class="pg-reseed" @click="exportTransactions('csv')"><i class="fas fa-file-csv"></i> Export dummy sampling (CSV)</button>
           <button type="button" class="pg-reseed" @click="exportTransactions('json')"><i class="fas fa-file-code"></i> Export dummy sampling (JSON)</button>
@@ -237,6 +244,9 @@ export default {
         this.rules.channelWeights[this.weightChannel] = { ...DEFAULT_WEIGHTS, ...(this.rules.weights || {}) };
       }
       return this.rules.channelWeights[this.weightChannel];
+    },
+    serviceOffChannels() {
+      return this.channelOptions.filter((channel) => this.rules.channelRules?.[channel]?.serviceOffEnabled);
     },
     weightTotal() {
       const w = this.rules.scoringMode === 'manual' ? this.selectedWeights : this.activeWeights;
@@ -414,6 +424,7 @@ export default {
 .pg-money label{display:block;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .pg-money strong{display:block;margin-top:.25rem;font-size:1.05rem;font-weight:800}
 .pg-money span{display:block;color:var(--muted);font-size:.7rem;margin-top:.15rem}
+.pg-precision-note{border:1px solid var(--line);border-radius:14px;padding:.75rem .85rem;margin-bottom:1rem;background:rgba(15,118,110,.06)}.pg-precision-note strong{font-size:.86rem}.pg-precision-note p{margin:.4rem 0 0;color:var(--muted);font-size:.8rem;line-height:1.55}
 .pg-subtitle{margin:0 0 .4rem;font-size:.86rem;font-weight:800}
 .pg-curve{width:100%;height:auto}
 .pg-axis{stroke:rgba(20,38,59,.25);stroke-width:1}
