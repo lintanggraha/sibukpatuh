@@ -273,7 +273,7 @@ export default {
 </script>
 
 <style scoped>
-.guides-page{max-width:1120px;margin:0 auto;padding:2.2rem 1rem 5rem;color:#172033}
+.guides-page{max-width:none;margin:0;width:100%;padding:2.2rem 1rem 5rem;color:#172033}
 .guides-hero{padding:2.8rem clamp(1.4rem,4vw,4.2rem);border-radius:30px;background:linear-gradient(135deg,#0f172a,#243b53 62%,#0f766e);color:#fff;box-shadow:0 24px 55px rgba(15,23,42,.2)}
 .eyebrow,.section-kicker{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800}
 .eyebrow{color:#99f6e4;margin-bottom:1rem}.guides-hero h1{max-width:820px;font-size:clamp(2rem,5vw,4rem);line-height:1.06;margin:0 0 1.2rem;letter-spacing:-.055em}.lead{max-width:800px;font-size:1.1rem;line-height:1.8;color:#dbeafe;margin:0}.editorial-meta{display:flex;gap:1rem;flex-wrap:wrap;margin-top:2rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,.2);font-size:.82rem;color:#cbd5e1}.editorial-meta i{color:#99f6e4;margin-right:.35rem}
