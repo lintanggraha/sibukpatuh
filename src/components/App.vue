@@ -1716,4 +1716,7 @@ body {
   .framework-nav-toggle{min-width:0 !important}
   .framework-nav-toggle .nav-label{overflow-wrap:anywhere}
 }
+
+[data-bs-theme="dark"] .frx-disclaimer,[data-bs-theme="dark"] .frx-disclaimer-copy,[data-bs-theme="dark"] .frx-disclaimer p{color:#fde68a !important}
+[data-bs-theme="dark"] .frx-disclaimer strong{color:#fbbf24 !important}
 </style>
