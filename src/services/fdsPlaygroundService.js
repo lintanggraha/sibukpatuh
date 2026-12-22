@@ -97,6 +97,8 @@ function legitTransaction(rng, id) {
     fanOutCount: 1 + Math.floor(Math.pow(rng(), 2) * 4),
     fanInCount: 1 + Math.floor(Math.pow(rng(), 2) * 4),
     fanMeshCount: 1 + Math.floor(Math.pow(rng(), 2) * 3),
+    smallRepeatCount: 1 + Math.floor(Math.pow(rng(), 2) * 5),
+    dormantDays: Math.floor(rng() * 20),
   };
 }
 
@@ -117,6 +119,8 @@ function fraudTransaction(rng, id, pattern) {
     fanOutCount: 2,
     fanInCount: 2,
     fanMeshCount: 2,
+    smallRepeatCount: 2,
+    dormantDays: 0,
   };
   if (pattern === 'social-engineering') {
     // Nasabah ditipu transfer besar, sering di luar jam wajar, penerima baru.
@@ -130,6 +134,8 @@ function fraudTransaction(rng, id, pattern) {
     base.fanOutCount = 2 + Math.floor(rng() * 6);
     base.fanInCount = 1 + Math.floor(rng() * 4);
     base.fanMeshCount = 2 + Math.floor(rng() * 6);
+    base.smallRepeatCount = 2 + Math.floor(rng() * 6);
+    base.dormantDays = Math.floor(rng() * 30);
   } else if (pattern === 'mule-velocity') {
     // Rekening penampung: banyak transaksi menengah dalam sejam.
     base.amount = Math.max(500000, logNormalAmount(rng, 4500000, 0.6));
@@ -142,6 +148,8 @@ function fraudTransaction(rng, id, pattern) {
     base.fanOutCount = 8 + Math.floor(rng() * 30);
     base.fanInCount = 8 + Math.floor(rng() * 30);
     base.fanMeshCount = 10 + Math.floor(rng() * 40);
+    base.smallRepeatCount = 10 + Math.floor(rng() * 40);
+    base.dormantDays = Math.floor(rng() * 60);
   } else if (pattern === 'account-takeover') {
     // Akun diambil alih: perangkat baru, jam ganjil, nominal menguras saldo.
     base.amount = Math.max(1000000, logNormalAmount(rng, 9000000, 0.8));
@@ -155,6 +163,8 @@ function fraudTransaction(rng, id, pattern) {
     base.fanOutCount = 3 + Math.floor(rng() * 10);
     base.fanInCount = 1 + Math.floor(rng() * 3);
     base.fanMeshCount = 3 + Math.floor(rng() * 10);
+    base.smallRepeatCount = 2 + Math.floor(rng() * 8);
+    base.dormantDays = Math.floor(rng() * 30);
   } else if (pattern === 'judol-deposit') {
     // Pola publik BI/PPATK: nominal kecil berulang, banyak pengirim ke satu
     // penampung, aktif malam-dini hari, dominan QRIS.
@@ -169,6 +179,8 @@ function fraudTransaction(rng, id, pattern) {
     base.fanOutCount = 3 + Math.floor(rng() * 10);
     base.fanInCount = 15 + Math.floor(rng() * 40);
     base.fanMeshCount = 10 + Math.floor(rng() * 30);
+    base.smallRepeatCount = 20 + Math.floor(rng() * 60);
+    base.dormantDays = Math.floor(rng() * 30);
   } else if (pattern === 'dormant-burst') {
     // Pola publik BI/PPATK: rekening lama tidak aktif, tiba-tiba transaksi
     // besar dan cepat, perangkat baru.
@@ -184,6 +196,8 @@ function fraudTransaction(rng, id, pattern) {
     base.fanOutCount = 4 + Math.floor(rng() * 12);
     base.fanInCount = 2 + Math.floor(rng() * 8);
     base.fanMeshCount = 4 + Math.floor(rng() * 12);
+    base.smallRepeatCount = 2 + Math.floor(rng() * 8);
+    base.dormantDays = 90 + Math.floor(rng() * 600);
   } else {
     // QRIS merchant gadungan: nominal kecil-menengah, berulang.
     base.amount = Math.max(50000, logNormalAmount(rng, 750000, 0.7));
@@ -197,6 +211,8 @@ function fraudTransaction(rng, id, pattern) {
     base.fanOutCount = 2 + Math.floor(rng() * 8);
     base.fanInCount = 5 + Math.floor(rng() * 20);
     base.fanMeshCount = 5 + Math.floor(rng() * 20);
+    base.smallRepeatCount = 8 + Math.floor(rng() * 25);
+    base.dormantDays = Math.floor(rng() * 60);
   }
   return base;
 }
@@ -239,15 +255,17 @@ export function generateTransactions(seed = 42, total = 15000, fraudRate = 0.08)
 export const DEFAULT_WEIGHTS = {
   amountOver: 15,
   amountHalf: 5,
-  velocityOver: 20,
+  velocityOver: 15,
   velocityHalf: 10,
   oddHour: 5,
-  newDevice: 15,
+  newDevice: 10,
   beneficiaryNew: 10,
   rapidRoundTrip: 15,
   fanOut: 5,
   fanIn: 5,
   fanMesh: 5,
+  smallRepeat: 5,
+  dormantBurst: 5,
 };
 
 // Batas bawaan per kanal mengikuti karakter salurannya: corporate
@@ -291,6 +309,11 @@ export const DEFAULT_RULES = {
   fanMeshEnabled: true,
   fanMeshMaxAccounts: 5, // banyak rekening ke banyak rekening
   fanMeshWindowSeconds: 5,
+  smallRepeatEnabled: true,
+  smallRepeatMaxAmount: 300000, // nominal kecil di bawah sekian rupiah
+  smallRepeatMinCount: 10, // berulang lebih dari sekian kali
+  dormantEnabled: true,
+  dormantMinDays: 90, // tidak aktif lebih dari sekian hari lalu transaksi
   minRiskScore: 30, // 0-100
   scoringMode: 'auto', // 'auto' bobot bawaan, 'manual' bobot diatur pengguna
   weights: { ...DEFAULT_WEIGHTS },
@@ -376,6 +399,8 @@ export function riskScore(tx, rules) {
   if (rules.fanOutEnabled !== false && (tx.fanOutCount ?? 1) > (rules.fanOutMaxAccounts ?? 5)) score += w.fanOut ?? 5;
   if (rules.fanInEnabled !== false && (tx.fanInCount ?? 1) > (rules.fanInMaxAccounts ?? 5)) score += w.fanIn ?? 5;
   if (rules.fanMeshEnabled !== false && (tx.fanMeshCount ?? 1) > (rules.fanMeshMaxAccounts ?? 5)) score += w.fanMesh ?? 5;
+  if (rules.smallRepeatEnabled !== false && tx.amount <= (rules.smallRepeatMaxAmount ?? 300000) && (tx.smallRepeatCount ?? 1) > (rules.smallRepeatMinCount ?? 10)) score += w.smallRepeat ?? 5;
+  if (rules.dormantEnabled !== false && (tx.dormantDays ?? 0) >= (rules.dormantMinDays ?? 90)) score += w.dormantBurst ?? 5;
   return Math.min(100, score);
 }
 
