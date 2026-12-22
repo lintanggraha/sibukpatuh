@@ -229,3 +229,20 @@ test('nominal kecil berulang dan dormant bisa diatur sendiri', async () => {
   assert.equal(riskScore({ ...base, dormantDays: 200 }, DEFAULT_RULES), 5);
   assert.equal(riskScore({ ...base, dormantDays: 200 }, { ...DEFAULT_RULES, dormantMinDays: 365 }), 0);
 });
+
+test('jendela detik pola jaringan benar-benar mengubah skor', async () => {
+  const { riskScore, DEFAULT_RULES, generateTransactions } = await import('../src/services/fdsPlaygroundService.js');
+  const base = { amount: 100000, velocityPerHour: 1, velocityPerDay: 1, hour: 12, newDevice: false, beneficiaryNew: false, minutesToExit: 9999, channel: 'Mobile Banking' };
+  // 20 rekening dalam 3 detik kena di jendela bawaan 5 detik.
+  assert.equal(riskScore({ ...base, fanOutCount: 20, fanOutSeconds: 3 }, DEFAULT_RULES), 5);
+  // Jumlah sama tapi menyebar 60 detik: lolos di jendela 5 detik,
+  // kena lagi begitu jendelanya dilebarkan ke 120 detik.
+  assert.equal(riskScore({ ...base, fanOutCount: 20, fanOutSeconds: 60 }, DEFAULT_RULES), 0);
+  assert.equal(riskScore({ ...base, fanOutCount: 20, fanOutSeconds: 60 }, { ...DEFAULT_RULES, fanOutWindowSeconds: 120 }), 5);
+  assert.equal(riskScore({ ...base, fanInCount: 20, fanInSeconds: 60 }, DEFAULT_RULES), 0);
+  assert.equal(riskScore({ ...base, fanMeshCount: 20, fanMeshSeconds: 60 }, { ...DEFAULT_RULES, fanMeshWindowSeconds: 120 }), 5);
+  // Generator mengisi detiknya untuk semua transaksi.
+  for (const tx of generateTransactions(42, 600)) {
+    assert.ok(tx.fanOutSeconds >= 1 && tx.fanInSeconds >= 1 && tx.fanMeshSeconds >= 1);
+  }
+});
