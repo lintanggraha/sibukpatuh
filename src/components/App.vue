@@ -1719,4 +1719,13 @@ body {
 
 [data-bs-theme="dark"] .frx-disclaimer,[data-bs-theme="dark"] .frx-disclaimer-copy,[data-bs-theme="dark"] .frx-disclaimer p{color:#fde68a !important}
 [data-bs-theme="dark"] .frx-disclaimer strong{color:#fbbf24 !important}
+
+/* Pembungkus grup melebar mengikuti submenu, satu permukaan */
+@media (min-width: 992px) {
+  .framework-nav-group{border-radius:12px}
+  .framework-nav-group.show{background:rgba(20,78,114,.08);padding-bottom:.35rem}
+  .framework-nav-group.show .framework-nav-toggle{background:transparent}
+  .framework-nav .framework-dropdown{border:0 !important;margin-left:0;padding:.1rem .35rem .2rem 1rem}
+  [data-bs-theme="dark"] .framework-nav-group.show{background:rgba(72,202,228,.10)}
+}
 </style>
