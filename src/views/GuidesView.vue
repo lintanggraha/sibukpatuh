@@ -245,6 +245,70 @@
           </p>
         </div>
       </article>
+
+      <article class="guide-article">
+        <div class="article-number">10</div>
+        <div>
+          <p class="section-kicker">Rekening penampung</p>
+          <h2>Rekening mule jarang terlihat seperti penjahat, ia terlihat seperti nasabah biasa yang tiba-tiba sibuk</h2>
+          <p>
+            Rekening penampung dana fraud hampir tidak pernah dibuka dengan niat jahat yang terlihat di formulir. Pemiliknya sering
+            orang biasa yang meminjamkan identitasnya, tergiur imbalan kecil, atau tidak sadar rekeningnya dipakai orang lain.
+            Karena itu menyaring mule hanya dari data pembukaan rekening hampir selalu gagal. Sinyal yang lebih jujur muncul dari
+            perilaku: rekening yang lama diam tiba-tiba menerima banyak kiriman kecil dari pengirim berbeda, lalu meneruskannya
+            keluar dalam hitungan menit, menyisakan saldo nyaris nol. Pola masuk dan keluar yang cepat, banyak lawan transaksi baru,
+            dan aktivitas di jam yang tidak wajar adalah sidik jari yang sulit dipalsukan.
+          </p>
+          <p>
+            Penanganannya juga tidak bisa hitam putih. Memblokir terlalu agresif menghukum nasabah yang sah, misalnya pedagang kecil
+            yang memang menerima banyak pembayaran. Pendekatan yang masuk akal adalah berjenjang: pantau, beri skor, batasi
+            sementara, lalu verifikasi dengan menghubungi pemiliknya. Coba sendiri pola banyak-ke-satu dan dana masuk-keluar cepat
+            di <router-link to="/anti-fraud/playground">FDS Playground</router-link>, dan baca pola lengkapnya di
+            <router-link to="/anti-fraud">modul Anti-Fraud</router-link>.
+          </p>
+        </div>
+      </article>
+
+      <article class="guide-article accent-indigo">
+        <div class="article-number">11</div>
+        <div>
+          <p class="section-kicker">Patch yang tertunda</p>
+          <h2>Setiap celah yang belum ditambal adalah utang, dan bunganya dibayar saat insiden</h2>
+          <p>
+            Alasan menunda patch hampir selalu masuk akal di permukaan: butuh waktu pengujian, operasional bisa terganggu, vendor
+            belum menyetujui, jendela maintenance berikutnya masih jauh. Masalahnya, penyerang tidak peduli satu pun alasan itu.
+            Mereka hanya butuh satu celah yang terbuka, dan gangguan operasional yang tadinya terjadwal dan terukur berubah menjadi
+            gangguan yang tidak ada yang tahu kapan selesainya.
+          </p>
+          <p>
+            Cara keluar dari lingkaran ini bukan memaksa semua patch masuk hari ini juga, melainkan membuat utangnya terlihat.
+            Inventaris aset yang akurat, prioritas berdasarkan paparan dan eksploitasi nyata di lapangan, bukan hanya skor CVSS,
+            serta batas waktu tambal yang disepakati untuk celah kritis yang sudah dieksploitasi. Ketika daftar utang itu dibaca
+            manajemen setiap bulan dengan angka yang sama, keputusan menunda berhenti menjadi kebiasaan dan mulai menjadi pilihan
+            yang harus dipertanggungjawabkan.
+          </p>
+        </div>
+      </article>
+
+      <article class="guide-article accent-amber">
+        <div class="article-number">12</div>
+        <div>
+          <p class="section-kicker">Bukti, bukan klaim</p>
+          <h2>Audit yang baik tidak bertanya apakah kontrol ada, tetapi apakah kontrol bekerja</h2>
+          <p>
+            Perbedaan antara organisasi yang patuh di atas kertas dan yang benar-benar terlindungi terletak pada satu pertanyaan:
+            buktinya mana? Kebijakan kata sandi yang indah tidak berarti apa-apa jika akun administrator bersama masih dipakai
+            bertahun-tahun. Prosedur pencabutan akses yang rapi tidak berguna jika mantan karyawan masih bisa masuk tiga bulan
+            setelah resign. Auditor yang berpengalaman selalu menguji sampel nyata, bukan membaca dokumen saja.
+          </p>
+          <p>
+            Kabar baiknya, tim yang menyiapkan bukti sepanjang tahun tidak pernah panik menjelang audit. Catat perubahan akses,
+            simpan hasil tinjau berkala, dokumentasikan pengecualian beserta alasannya, dan uji pemulihan cadangan secara nyata,
+            bukan hanya memastikan proses backup berjalan. Kepatuhan yang hidup seperti itu jauh lebih murah daripada kepatuhan
+            musiman yang dikejar dalam dua minggu sebelum auditor datang.
+          </p>
+        </div>
+      </article>
     </main>
 
     <section class="sources-panel" aria-labelledby="sources-title">
