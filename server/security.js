@@ -32,9 +32,13 @@ export function isAllowedOrigin(origin) {
 }
 
 function clientIp(req) {
-  const forwarded = String(getHeader(req.headers, 'x-forwarded-for') || '').trim();
-  if (forwarded) return forwarded.split(',')[0].trim();
-  return String(getHeader(req.headers, 'x-real-ip') || req.socket?.remoteAddress || 'unknown').trim();
+  // Header yang diisi platform lebih dipercaya daripada X-Forwarded-For
+  // yang bisa dikirim klien. Di Vercel, x-vercel-forwarded-for diisi edge.
+  const vercelForwarded = String(getHeader(req.headers, 'x-vercel-forwarded-for') || '').trim();
+  if (vercelForwarded) return vercelForwarded.split(',')[0].trim();
+  const realIp = String(getHeader(req.headers, 'x-real-ip') || '').trim();
+  if (realIp) return realIp;
+  return String(req.socket?.remoteAddress || 'unknown').trim();
 }
 
 function consumeRateLimit(key, config = DEFAULT_RATE_LIMIT) {
