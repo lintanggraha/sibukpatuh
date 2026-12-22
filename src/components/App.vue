@@ -1,5 +1,5 @@
 <template>
-  <div class="framework-shell">
+  <div class="framework-shell" :class="{ 'sidebar-minimized': sidebarMinimized }">
     <div class="container-xl">
       <header class="framework-header">
         <div class="framework-header-inner">
@@ -58,6 +58,10 @@
             </nav>
 
             <div class="framework-tools">
+              <button type="button" class="sidebar-toggle" @click="toggleSidebar" :aria-label="sidebarMinimized ? 'Perbesar sidebar' : 'Perkecil sidebar'" :title="sidebarMinimized ? 'Perbesar sidebar' : 'Perkecil sidebar'">
+                <i :class="sidebarMinimized ? 'fas fa-angles-right' : 'fas fa-angles-left'" aria-hidden="true"></i>
+                <span>{{ sidebarMinimized ? 'Perbesar' : 'Perkecil sidebar' }}</span>
+              </button>
               <button
                 type="button"
                 class="gsearch-trigger"
@@ -163,6 +167,7 @@ export default {
   data() {
     return {
       isDarkTheme: false,
+      sidebarMinimized: localStorage.getItem('sidebar-minimized') === '1',
       searchOpen: false,
       routeError: '',
       currentLang: localStorage.getItem('language') || 'id',
@@ -327,6 +332,10 @@ export default {
     },
   },
   methods: {
+    toggleSidebar() {
+      this.sidebarMinimized = !this.sidebarMinimized;
+      localStorage.setItem('sidebar-minimized', this.sidebarMinimized ? '1' : '0');
+    },
     toggleLanguage() {
       this.currentLang = this.currentLang === 'id' ? 'en' : 'id';
       if (this.$i18n?.locale && typeof this.$i18n.locale === 'object') {
@@ -1632,5 +1641,18 @@ body {
   .gsearch-trigger{width:100%;justify-content:center}
   .framework-page{padding:1.4rem clamp(1rem,2.5vw,2.4rem) 2rem;min-width:0}
   .site-footer{grid-column:2;margin:0 clamp(1rem,2.5vw,2.4rem) 1.4rem}
+}
+
+.sidebar-toggle{display:flex;align-items:center;gap:.5rem;width:100%;justify-content:center;padding:.55rem;border:1px solid rgba(20,78,114,.18);border-radius:10px;background:transparent;color:var(--muted);font-weight:700;font-size:.82rem;cursor:pointer;margin-bottom:.5rem}
+@media (min-width: 992px) {
+  .sidebar-minimized .framework-shell .container-xl,.framework-shell.sidebar-minimized .container-xl{grid-template-columns:76px minmax(0,1fr)}
+  .framework-shell.sidebar-minimized .framework-brand-copy,
+  .framework-shell.sidebar-minimized .framework-nav-toggle span,
+  .framework-shell.sidebar-minimized .framework-dropdown,
+  .framework-shell.sidebar-minimized .gsearch-trigger-text,
+  .framework-shell.sidebar-minimized .gsearch-trigger-kbd,
+  .framework-shell.sidebar-minimized .sidebar-toggle span{display:none}
+  .framework-shell.sidebar-minimized .framework-nav-toggle{justify-content:center;padding:.55rem 0}
+  .framework-shell.sidebar-minimized .framework-brand{justify-content:center}
 }
 </style>
