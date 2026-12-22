@@ -29,7 +29,7 @@ test('proporsi fraud sesuai parameter dan pola lengkap', () => {
   const fraud = tx.filter((t) => t.label === 'fraud');
   assert.equal(fraud.length, 48);
   const patterns = new Set(fraud.map((t) => t.pattern));
-  assert.equal(patterns.size, 4);
+  assert.equal(patterns.size, 6);
 });
 
 test('metrik konsisten: TP+FN total fraud, FP+TN total sah', () => {
