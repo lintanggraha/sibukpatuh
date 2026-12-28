@@ -36,7 +36,7 @@
   "devDependencies": {
     "@vercel/node": "^42.0.2",
     "@vitejs/plugin-vue": "^6.1.2",
-    "vite": "^8.4.5",
+    "vite": "^8.4.6",
     "vite-prerender-plugin": "^0.5.15"
   },
   "overrides": {
